@@ -36,7 +36,7 @@ Maps each source file at `gran/` root to distilled Markdown destinations.
 |-----|--------|-------|
 | Lesson bodies shorter than 160–300 words | Expand in CMS per content-authoring-pipeline | Content |
 | Only 1 quiz question/week in course PDF | Add 4 MCQ per week in CMS | Content |
-| Kenya location CSV not in repo | Source from KNBS; seed S0-41 | Backend |
+| Kenya location CSV not in repo | **Resolved:** counties + subcounties from [kmacharia/kenyanCounties](https://github.com/kmacharia/kenyanCounties); wards from [samAricha/Counties-County-Sub-county-wards-in-Kenya](https://github.com/samAricha/Counties-County-Sub-county-wards-in-Kenya) → `prisma/seeds/data/kenya/` | Backend |
 | Sprint 1–7 task detail | Add after Sprint 0 | PM |
 | Implementation monorepo | Separate repo — not in `project/` | Backend |
 

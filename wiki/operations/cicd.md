@@ -92,4 +92,4 @@ FEATURE_SMS_FALLBACK=true
 2. DB: no automatic rollback — forward migration required
 3. Notify #godai-incidents Slack channel
 
-See [infrastructure.md](./infrastructure.md) for IaC.
+See [infrastructure.md](./infrastructure.md) for IaC and [environment-runbook.md](./environment-runbook.md) for local/staging/prod parity steps.

@@ -16,7 +16,7 @@ Sprint 0 complete only when **ALL** items confirmed in Day 10 review.
 
 - [ ] Monorepo with branch protection
 - [ ] Backend TypeScript + ESLint + Husky
-- [ ] **18 tables** migrated on staging (see [database-schema.md](../../architecture/database-schema.md))
+- [ ] **23 tables** migrated on staging (see [database-schema.md](../../architecture/database-schema.md))
 - [ ] Kenya locations seeded
 - [ ] Avocado course skeleton seeded
 - [ ] docker-compose works for all devs

@@ -26,7 +26,7 @@ Agent-maintained list of unresolved decisions. Move to STATE decisions log when 
 |----|----------|---------|-------|
 | OQ-02 | Agro-Shop POS channel: USSD-only vs web/lightweight app? | Inventory complexity | Product |
 | OQ-03 | Salon/kinyozi: appointment booking vs walk-in only? | Service Ops UX | Product |
-| OQ-04 | Kenya location CSV source of truth? | KNBS list for seed data | Backend |
+| OQ-04 | Kenya location CSV source of truth? | **Resolved:** counties + subcounties → [kmacharia/kenyanCounties](https://github.com/kmacharia/kenyanCounties); wards → [samAricha/Counties-County-Sub-county-wards-in-Kenya](https://github.com/samAricha/Counties-County-Sub-county-wards-in-Kenya). Vendored in `prisma/seeds/data/kenya/` | Backend |
 | OQ-07 | Expand 50 lesson texts to 160–300 words — who authors? | Content gap; Sprint 3 blocker | Content |
 | OQ-08 | 4 additional MCQ per week — content deadline? | Due before Sprint 3 publish gate | Content |
 | OQ-09 | When to add Business Owner / Salon to registration user types? | Phase 2 routing | PM |

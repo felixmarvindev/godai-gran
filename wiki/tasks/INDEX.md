@@ -30,7 +30,7 @@ Master registry. Update status when work progresses.
 | S0-24 | Set up AT SMS sender ID (for SMS fallback) | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-03 |
 | S0-25 | Create GitHub organisation and project repository | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-04 |
 | S0-26 | Set up monorepo structure (backend / admin-web / docs) | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-04 |
-| S0-27 | Initialise Node.js backend project (Express, TypeScript) | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-04 |
+| S0-27 | Initialise Node.js backend project (Express, TypeScript) | Sprint 0 | done | — | wiki/sprints/sprint-0/tasks.md | E-04 |
 | S0-28 | Initialise Next.js admin web project (TypeScript + TailwindCSS) | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-04 |
 | S0-29 | Configure ESLint, Prettier, Husky pre-commit hooks | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-04 |
 | S0-30 | Create .env template and secrets management (AWS Secrets Manager) | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-04 |
@@ -42,11 +42,11 @@ Master registry. Update status when work progresses.
 | S0-36 | Set up staging ECS service and task definition | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-05 |
 | S0-37 | Configure Grafana + CloudWatch monitoring baseline | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-05 |
 | S0-38 | Verify end-to-end staging deployment — Hello World API returns 200 | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-05 |
-| S0-39 | Write all database migration files (schema from dev documentation) | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-06 |
+| S0-39 | Write all database migration files (schema from dev documentation) | Sprint 0 | done | — | wiki/sprints/sprint-0/tasks.md | E-06 |
 | S0-40 | Run migrations on staging RDS instance | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-06 |
-| S0-41 | Seed database with Kenya location data (47 Counties, Sub-counties, Wards) | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-06 |
-| S0-42 | Seed Avocado Course skeleton (course, 10 weeks, 50 lesson stubs) | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-06 |
-| S0-43 | Seed database with 10 quiz stubs (question placeholders) | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-06 |
+| S0-41 | Seed database with Kenya location data (47 Counties, Sub-counties, Wards) | Sprint 0 | done | — | wiki/sprints/sprint-0/tasks.md | E-06 |
+| S0-42 | Seed Avocado Course skeleton (course, 10 weeks, 50 lesson stubs) | Sprint 0 | done | — | wiki/sprints/sprint-0/tasks.md | E-06 |
+| S0-43 | Seed database with 10 quiz stubs (question placeholders) | Sprint 0 | done | — | wiki/sprints/sprint-0/tasks.md | E-06 |
 | S0-44 | Run 2-day requirements discovery workshop | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-07 |
 | S0-45 | Content readiness review — confirm all 50 lessons ready | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-07 |
 | S0-46 | Legal review — Kenya Data Protection Act compliance checklist | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-07 |
@@ -59,6 +59,6 @@ Master registry. Update status when work progresses.
 | S0-53 | Wire Spectral CI for OpenAPI in monorepo root | Sprint 0 | pending | S0-25 | wiki/sprints/sprint-0/tasks.md | E-09 |
 | S0-54 | Add dependency-cruiser boundary rules per ADR-003 | Sprint 0 | pending | S0-26 | wiki/sprints/sprint-0/tasks.md | E-09 |
 | S0-55 | Create wiki/adr/ index README linking ADR-001–007 | Sprint 0 | pending | — | wiki/sprints/sprint-0/tasks.md | E-09 |
-| S0-56 | Implement docker-compose (postgres + redis) | Sprint 0 | pending | S0-27 | wiki/sprints/sprint-0/tasks.md | E-04 |
+| S0-56 | Implement docker-compose (postgres + redis) | Sprint 0 | done | S0-27 | wiki/sprints/sprint-0/tasks.md | E-04 |
 | S0-57 | Scaffold ChannelGateway interface (no provider logic) | Sprint 0 | pending | S0-27 | wiki/sprints/sprint-0/tasks.md | E-09 |
-| S0-58 | Seed verticals table with farm-ops row | Sprint 0 | pending | S0-39 | wiki/sprints/sprint-0/tasks.md | E-06 |
+| S0-58 | Seed verticals table with farm-ops row | Sprint 0 | done | S0-39 | wiki/sprints/sprint-0/tasks.md | E-06 |

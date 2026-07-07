@@ -1,0 +1,126 @@
+# Environment Runbook — Local, Staging, Production
+
+**Date:** 2026-07-07  
+**Purpose:** Same operational steps in every environment; only targets and secrets change.
+
+Use this when onboarding, deploying, or recovering an environment.
+
+---
+
+## Parity matrix
+
+| Step | Local | Staging | Production |
+|------|-------|---------|------------|
+| **Secrets** | `.env` from `.env.example` | AWS Secrets Manager | AWS Secrets Manager |
+| **Postgres** | `docker compose up -d` (port **5433**) | RDS PostgreSQL 16 | RDS PostgreSQL 16 |
+| **Redis** | `docker compose up -d` (port 6379) | ElastiCache Redis 7 | ElastiCache Redis 7 |
+| **Install deps** | `npm install` | CI / Docker build | CI / Docker build |
+| **Generate client** | `npm run db:generate` | in Docker build | in Docker build |
+| **Migrations** | `npx prisma migrate dev --name <desc>` | `npx prisma migrate deploy` | `npx prisma migrate deploy` |
+| **Reference seed** | `npm run db:seed` | one-off job after migrate | reference data only (no demo users) |
+| **Run API** | `npm run dev` | ECS service | ECS service |
+| **Smoke test** | `GET /health` → 200 | `GET /health` → 200 | `GET /health` → 200 + alarms |
+| **CI gates** | run before push | PR required checks | merge to `main` + approval |
+
+See also: [cicd.md](./cicd.md), [infrastructure.md](./infrastructure.md), [observability.md](./observability.md).
+
+---
+
+## Local bootstrap (developer)
+
+```bash
+cd project
+cp .env.example .env
+docker compose up -d
+npm install
+npm run db:generate
+npx prisma migrate dev --name <change>   # or apply existing: npx prisma migrate deploy
+npm run db:seed
+npm run dev
+```
+
+**Verify**
+
+```bash
+curl http://localhost:3000/health
+# → {"status":"ok"}
+```
+
+**Notes**
+
+- Postgres is mapped to **host port 5433** (avoids conflict with a local Postgres on 5432).
+- Never commit `.env` — only `.env.example`.
+- Lesson content in `wiki/content/` is **seed/reference**; runtime content lives in PostgreSQL.
+
+---
+
+## Staging deploy (target — S0-34 / S0-38)
+
+1. Merge PR to `develop` → GitHub Actions CD runs.
+2. Build Docker image → push ECR.
+3. **Migration gate:** `prisma migrate deploy` against staging RDS **before** traffic shift.
+4. **Reference seed** (if new tables/reference data): run `npm run db:seed` as a one-off ECS task or CI job.
+5. Deploy ECS task definition → wait healthy.
+6. Smoke: `GET https://staging-api.godai.africa/health` → 200.
+7. Optional: AT/Meta sandbox webhook pointed at staging URL.
+
+---
+
+## Production deploy
+
+1. Merge to `main` → **manual approval** in GitHub Actions.
+2. `prisma migrate deploy` on production RDS (migration gate).
+3. Deploy ECS (blue/green or rolling per [cicd.md](./cicd.md)).
+4. Smoke: `GET https://api.godai.africa/health` → 200.
+5. Monitor Grafana/CloudWatch for 15 min ([observability.md](./observability.md)).
+6. **Do not** run full dev seed in production — only idempotent reference data (locations, verticals, published courses) via controlled migration/seed scripts.
+
+---
+
+## Database operations
+
+| Action | Local | Staging / Prod |
+|--------|-------|----------------|
+| Create migration | `prisma migrate dev --name <desc>` | PR review + CI |
+| Apply migrations | `prisma migrate dev` or `deploy` | `prisma migrate deploy` only |
+| Seed reference data | `npm run db:seed` | Job after migrate (documented in PR) |
+| Rollback app | restart / git revert | ECS task definition revert |
+| Rollback DB | reset volume (local only) | forward migration preferred; no auto-down |
+
+Destructive migrations require ADR link + manual approval ([cicd.md](./cicd.md)).
+
+---
+
+## Seed scope (Sprint 0)
+
+| Data | Task | Idempotent |
+|------|------|------------|
+| `verticals` (`farm-ops`) | S0-58 | upsert by slug |
+| Kenya counties | S0-41 | [kmacharia/kenyanCounties](https://github.com/kmacharia/kenyanCounties) |
+| Kenya sub-counties | S0-41 | same + constituency fallback from ward source |
+| Kenya wards | S0-41 | [samAricha/Counties-County-Sub-county-wards-in-Kenya](https://github.com/samAricha/Counties-County-Sub-county-wards-in-Kenya) |
+| Avocado course + 50 lesson stubs | S0-42 | upsert by course + lesson number |
+| 10 quiz stubs (5 questions each) | S0-43 | upsert by course + week |
+
+Counties, sub-counties, and wards are vendored from [kmacharia/kenyanCounties](https://github.com/kmacharia/kenyanCounties) and [samAricha/Counties-County-Sub-county-wards-in-Kenya](https://github.com/samAricha/Counties-County-Sub-county-wards-in-Kenya) in `prisma/seeds/data/kenya/`.
+
+---
+
+## Pre-development checklist (mirrors production)
+
+- [ ] `.env.example` documents all required vars
+- [ ] `docker compose up -d` brings Postgres + Redis
+- [ ] Migrations apply cleanly (`prisma migrate deploy`)
+- [ ] Seed runs without error (`npm run db:seed`)
+- [ ] API `/health` returns 200
+- [ ] CI runs lint + typecheck + test on PR ([ci.yml](../../.github/workflows/ci.yml))
+- [ ] Secrets not in git (`.gitignore` covers `.env*`)
+- [ ] Staging/prod secrets in AWS Secrets Manager only
+
+---
+
+## Session log
+
+| Date | Change |
+|------|--------|
+| 2026-07-07 | Initial runbook; local Postgres port 5433; seed tasks S0-41–43, S0-58 |

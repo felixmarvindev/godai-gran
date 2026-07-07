@@ -23,14 +23,17 @@ project/
 ```bash
 cd project
 cp .env.example .env
-docker compose up -d
+docker compose up -d          # Postgres on host :5433, Redis on :6379
 npm install
 npm run db:generate
-npm run db:migrate
+npx prisma migrate deploy     # apply migrations (use migrate dev when authoring)
+npm run db:seed               # reference data: verticals, locations, course, quizzes
 npm run dev
 ```
 
 Health check: `GET http://localhost:3000/health`
+
+**Environment parity:** local → staging → production steps are documented in [wiki/operations/environment-runbook.md](./wiki/operations/environment-runbook.md).
 
 ## Source PDFs
 

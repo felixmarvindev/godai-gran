@@ -19,7 +19,13 @@
 | TC-15 | Returning user skip registration | Main menu or enrolment | P1 |
 | TC-16 | STOP pauses lessons | status=paused | P2 |
 | TC-17 | Certificate eligibility | PDF + code | P1 |
-| TC-18 | County pagination (>7 counties) | More... works | P2 |
+| TC-18 | County browse fallback (>7 counties) | More... works | P2 |
+| TC-21 | County search single match | Type `muranga` → confirm `21 Murang'a` | P1 |
+| TC-22 | County search multiple matches | Type `ki` → pick from list | P1 |
+| TC-23 | County search no results | Retry or browse list | P2 |
+| TC-24 | Sub-county/ward search scoped | Results only under selected parent | P1 |
+| TC-25 | County number entry | Type `21` → confirm `21 Murang'a` | P1 |
+| TC-26 | Invalid county number | Type `48` → no match → retry | P2 |
 | TC-19 | SMS fallback user | SMS lesson not WA | P1 |
 | TC-20 | Real SIM Safaricom + Airtel | OTP works both | P1 |
 

@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Pre-development (ADR-003–007 accepted; Sprint 0 ready to start)
-- **Active sprint:** Sprint 0 (not started — scaffolding specs complete)
+- **Phase:** Pre-development (Sprint 0 engineering in progress)
+- **Active sprint:** Sprint 0
 - **Last updated:** 2026-07-07
-- **Last agent:** wiki folder consolidation
+- **Last agent:** Cursor — local bootstrap + DB seeds
 
 ## Completed
 
@@ -31,10 +31,19 @@
 - [x] Sprint 0 tasks remediated (S0-53–S0-58 added; spec ref guide + key acceptance criteria)
 - [x] database-schema.md extended (23 tables)
 - [x] Wiki consolidation — all specs/ADRs/sprints/OpenAPI under `wiki/`
+- [x] **S0-39** — Prisma schema (23 tables) + initial migration
+- [x] **S0-56** — docker-compose (Postgres host port **5433**, Redis 6379)
+- [x] **S0-27** — API boots; `GET /health` → 200
+- [x] **S0-58** — `farm-ops` vertical seeded
+- [x] **S0-41** — 47 counties + pilot subcounties/wards seeded
+- [x] **S0-42** — Avocado course + 50 lesson stubs seeded
+- [x] **S0-43** — 10 quiz stubs (5 questions each) seeded
+- [x] Git repo initialized; initial commit on `master`
+- [x] `wiki/operations/environment-runbook.md` — local/staging/prod parity steps
 
 ## In Progress
 
-- Sprint 0 — continue S0-08+ infrastructure, S0-39 full Prisma schema
+- Sprint 0 — CI/CD (S0-33+), staging infra (S0-07+), channel integrations (S0-15+)
 
 ## Blockers
 
@@ -42,10 +51,11 @@
 
 ## Next Actions (ordered)
 
-1. Verify local dev: `cd project && npm run dev` → `/health` ✅
-2. Execute S0-39 full Prisma schema (23 tables)
-3. Content lead: 50 lessons (160–300 words) + 40 MCQ — before Sprint 3
-4. Legal: DPIA + S0-46 (data-governance.md)
+1. **S0-33** — CI workflow (lint, typecheck, test, Spectral, boundaries)
+2. **S0-57** — ChannelGateway interface scaffold + unit test
+3. **S0-07+** — AWS staging infra (when DevOps ready)
+4. Content lead: 50 lessons (160–300 words) + 40 MCQ — before Sprint 3
+5. Legal: DPIA + S0-46 (data-governance.md)
 
 ## Decisions Log
 
@@ -73,3 +83,30 @@
 | 2026-07-04 | **Boundaries (ADR-003):** modular monolith monorepo | Extraction path documented |
 | 2026-07-04 | **Channels (ADR-005):** unified ChannelGateway + outbox/DLQ | Idempotency spec |
 | 2026-07-04 | **Multi-vertical (ADR-007):** verticals + business_profiles tables | Config-driven extensibility |
+| 2026-07-07 | **Local Postgres port 5433** | Avoid conflict with host Postgres on 5432 |
+| 2026-07-07 | **USSD location UX** | County: number (1–47) or name → confirm; browse shows `code name`; sub-county/ward: name search |
+
+### Session 2026-07-07
+
+**Agent:** Cursor
+
+**Worked on:** S0-39, S0-41–43, S0-58, git init, environment runbook
+
+**Completed:**
+- [x] Prisma 23-table schema + migration
+- [x] Reference seed (verticals, locations, course, quizzes)
+- [x] Local dev verified (`/health`)
+- [x] Git initialized + initial commit
+- [x] Environment parity runbook authored
+
+**In progress:**
+- [ ] S0-33 CI pipeline
+- [ ] S0-57 ChannelGateway scaffold
+
+**Blockers:**
+- GA-003 content stubs; OQ-04 full location CSV
+
+**Next actions:**
+1. S0-33 CI workflow
+2. S0-57 ChannelGateway
+3. Add git remote when URL available

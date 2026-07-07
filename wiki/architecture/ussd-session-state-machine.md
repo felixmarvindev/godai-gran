@@ -33,7 +33,11 @@ TTL: **180 seconds** (extend on every request)
   "userId": null,
   "context": {
     "fullName": "Jane Doe",
-    "countyId": 47
+    "countyId": 47,
+    "subcountyId": null,
+    "wardId": null,
+    "locationPage": 0,
+    "locationSearch": "muranga"
   },
   "updatedAt": "2026-07-07T07:00:00Z"
 }

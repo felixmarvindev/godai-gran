@@ -12,7 +12,7 @@ Product, architecture, ADRs, sprints, OpenAPI, content, and verification.
 | [api/](./api/) | OpenAPI 3.1 (`godai-v1.yaml`) |
 | [architecture/](./architecture/) | System design, schema, channels |
 | [product/](./product/) | PRD, personas, open questions |
-| [operations/](./operations/) | CI/CD, infra, playbooks |
+| [operations/](./operations/) | CI/CD, infra, environment runbook, playbooks |
 | [security/](./security/) | Threat model |
 | [commercial/](./commercial/) | Revenue, competitive |
 | [compliance/](./compliance/) | KDPA |
