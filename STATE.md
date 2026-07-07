@@ -40,10 +40,15 @@
 - [x] **S0-43** — 10 quiz stubs (5 questions each) seeded
 - [x] Git repo initialized; initial commit on `master`
 - [x] `wiki/operations/environment-runbook.md` — local/staging/prod parity steps
+- [x] Reference seeds + Kenya location data committed (`ca2db8a`)
+- [x] **S0-33** — CI workflow (lint, typecheck, test, boundaries, Spectral)
+- [x] **S0-53** — Spectral OpenAPI lint (`.spectral.yaml` + `npm run lint:openapi`)
+- [x] **S0-54** — dependency-cruiser boundary rules in CI
+- [x] **S0-57** — `ChannelGateway` / `UssdAdapter` interfaces + mock unit test
 
 ## In Progress
 
-- Sprint 0 — CI/CD (S0-33+), staging infra (S0-07+), channel integrations (S0-15+)
+- Sprint 0 — staging infra (S0-07+), channel integrations (S0-15+), CD (S0-34)
 
 ## Blockers
 
@@ -51,8 +56,8 @@
 
 ## Next Actions (ordered)
 
-1. **S0-33** — CI workflow (lint, typecheck, test, Spectral, boundaries)
-2. **S0-57** — ChannelGateway interface scaffold + unit test
+1. **S0-29** — Prettier + Husky pre-commit (ESLint baseline in place)
+2. **S0-34** — CD workflow (deploy staging on merge to `develop`)
 3. **S0-07+** — AWS staging infra (when DevOps ready)
 4. Content lead: 50 lessons (160–300 words) + 40 MCQ — before Sprint 3
 5. Legal: DPIA + S0-46 (data-governance.md)
@@ -86,27 +91,25 @@
 | 2026-07-07 | **Local Postgres port 5433** | Avoid conflict with host Postgres on 5432 |
 | 2026-07-07 | **USSD location UX** | County: number (1–47) or name → confirm; browse shows `code name`; sub-county/ward: name search |
 
-### Session 2026-07-07
+### Session 2026-07-07 (b)
 
 **Agent:** Cursor
 
-**Worked on:** S0-39, S0-41–43, S0-58, git init, environment runbook
+**Worked on:** Seeds commit, S0-33 CI, S0-53/54/57 verification
 
 **Completed:**
-- [x] Prisma 23-table schema + migration
-- [x] Reference seed (verticals, locations, course, quizzes)
-- [x] Local dev verified (`/health`)
-- [x] Git initialized + initial commit
-- [x] Environment parity runbook authored
+- [x] Commit `ca2db8a` — reference seeds, Kenya locations, USSD location UX specs
+- [x] ESLint flat config + Spectral ruleset; full CI in `.github/workflows/ci.yml`
+- [x] S0-33, S0-53, S0-54, S0-57 marked done in task INDEX
 
 **In progress:**
-- [ ] S0-33 CI pipeline
-- [ ] S0-57 ChannelGateway scaffold
+- [ ] S0-29 Prettier/Husky
+- [ ] S0-34 CD staging deploy
 
 **Blockers:**
-- GA-003 content stubs; OQ-04 full location CSV
+- GA-003 content stubs
 
 **Next actions:**
-1. S0-33 CI workflow
-2. S0-57 ChannelGateway
-3. Add git remote when URL available
+1. S0-29 or S0-34 (engineering)
+2. Add git remote when URL available
+3. Enable branch protection on GitHub once remote exists

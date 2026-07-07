@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [develop, main]
+    branches: [develop, main, master]
 
 jobs:
   ci:
@@ -15,6 +15,8 @@ jobs:
           node-version: "20"
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm run test
-      - run: npx @stoplight/spectral lint wiki/api/godai-v1.yaml
+      - run: npm run lint:boundaries
+      - run: npm run lint:openapi

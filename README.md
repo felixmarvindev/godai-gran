@@ -35,6 +35,22 @@ Health check: `GET http://localhost:3000/health`
 
 **Environment parity:** local → staging → production steps are documented in [wiki/operations/environment-runbook.md](./wiki/operations/environment-runbook.md).
 
+## CI checks
+
+Run locally before opening a PR:
+
+```bash
+npm run lint              # ESLint (TypeScript)
+npm run typecheck         # tsc -b
+npm run test              # Vitest
+npm run lint:boundaries   # dependency-cruiser (ADR-003)
+npm run lint:openapi      # Spectral on wiki/api/godai-v1.yaml
+```
+
+GitHub Actions runs the same steps on every PR (see [.github/workflows/ci.yml](./.github/workflows/ci.yml)).
+
+**OpenAPI:** edit [wiki/api/godai-v1.yaml](./wiki/api/godai-v1.yaml); ruleset in [.spectral.yaml](./.spectral.yaml) (`spectral:oas`). Extend paths/schemas as endpoints are implemented — see [wiki/architecture/api-spec.md](./wiki/architecture/api-spec.md).
+
 ## Source PDFs
 
 At `gran/` root → [wiki/sources/manifest.md](./wiki/sources/manifest.md)
