@@ -1,0 +1,38 @@
+import type { Channel } from "@godai/platform-kernel";
+
+export interface OutboundMessage {
+  idempotencyKey: string;
+  msisdn: string;
+  channel: Channel;
+  body: string;
+  templateId?: string;
+  templateParams?: Record<string, string>;
+  priority: "transactional" | "bulk";
+  correlationId: string;
+}
+
+export interface SendResult {
+  providerMessageId: string;
+  status: "queued" | "sent" | "failed";
+}
+
+export interface ChannelGateway {
+  send(request: OutboundMessage): Promise<SendResult>;
+}
+
+export interface UssdInbound {
+  sessionId: string;
+  msisdn: string;
+  text: string;
+  serviceCode: string;
+}
+
+export interface UssdOutbound {
+  message: string;
+  continueSession: boolean;
+}
+
+export interface UssdAdapter {
+  parseInbound(raw: unknown): UssdInbound;
+  formatOutbound(response: UssdOutbound): unknown;
+}

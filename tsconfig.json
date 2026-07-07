@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/platform-kernel" },
+    { "path": "./packages/channels" },
+    { "path": "./packages/gran" },
+    { "path": "./packages/scheduler" },
+    { "path": "./apps/api" }
+  ]
+}

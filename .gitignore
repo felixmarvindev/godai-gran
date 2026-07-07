@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.env
+*.log
+coverage/
+
+# Local env overrides / secrets
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Prisma
+prisma/migrations/**/migration_lock.toml
+
+# Build / tooling
+.turbo/
+.npm/
+.eslintcache
+
+# TypeScript
+*.tsbuildinfo

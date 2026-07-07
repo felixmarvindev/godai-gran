@@ -1,0 +1,545 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Full schema: see wiki/architecture/database-schema.md
+
+enum UserType {
+  smallholder
+  commercial
+  agri_youth
+  field_agent
+  admin
+}
+
+enum RegistrationChannel {
+  ussd
+  web
+  field_agent
+}
+
+enum UserStatus {
+  active
+  paused
+  suspended
+}
+
+enum CourseStatus {
+  draft
+  published
+  archived
+}
+
+enum LessonContentType {
+  text
+  audio
+  video
+}
+
+enum LessonStatus {
+  draft
+  published
+  archived
+}
+
+enum ChannelType {
+  ussd
+  whatsapp
+  sms
+}
+
+enum MessageChannel {
+  whatsapp
+  sms
+}
+
+enum DeliveryStatus {
+  sent
+  failed
+  delivered
+}
+
+enum EnrolmentStatus {
+  active
+  paused
+  completed
+  failed
+}
+
+enum QuizChannel {
+  ussd
+  whatsapp
+}
+
+enum ConsentType {
+  registration
+  whatsapp
+  credit_data
+}
+
+enum IdentityRecoveryMethod {
+  field_agent_vouch
+  admin_override
+}
+
+enum NotificationStatus {
+  pending
+  sent
+  failed
+}
+
+enum ActorType {
+  user
+  admin
+  system
+}
+
+model Location {
+  id            Int     @id @default(autoincrement())
+  level         Int
+  name          String
+  code          String? @unique
+  parentId      Int?    @map("parent_id")
+  parent        Location? @relation("LocationParent", fields: [parentId], references: [id])
+  children      Location[] @relation("LocationParent")
+
+  usersCounty    User[] @relation("UserCounty")
+  usersSubcounty User[] @relation("UserSubcounty")
+  usersWard      User[] @relation("UserWard")
+
+  businessCounty    BusinessProfile[] @relation("BusinessCounty")
+  businessSubcounty BusinessProfile[] @relation("BusinessSubcounty")
+  businessWard      BusinessProfile[] @relation("BusinessWard")
+
+  @@map("locations")
+}
+
+model User {
+  id                  String              @id @default(uuid())
+  msisdn              String              @unique
+  nationalId          String?             @map("national_id")
+  fullName            String              @map("full_name")
+  countyId            Int?                @map("county_id")
+  subcountyId         Int?                @map("subcounty_id")
+  wardId              Int?                @map("ward_id")
+  userType            UserType            @map("user_type")
+  whatsappOptedIn     Boolean             @default(false) @map("whatsapp_opted_in")
+  isVerified          Boolean             @default(false) @map("is_verified")
+  registrationChannel RegistrationChannel @map("registration_channel")
+  status              UserStatus          @default(active)
+  createdAt           DateTime            @default(now()) @map("created_at")
+
+  county    Location? @relation("UserCounty", fields: [countyId], references: [id])
+  subcounty Location? @relation("UserSubcounty", fields: [subcountyId], references: [id])
+  ward      Location? @relation("UserWard", fields: [wardId], references: [id])
+
+  businessProfiles      BusinessProfile[]
+  enrolments            Enrolment[]
+  lessonLogs            LessonLog[]
+  quizAttempts          QuizAttempt[]
+  assignments           Assignment[]
+  certificates          Certificate[]
+  deliveryAttempts      DeliveryAttempt[]
+  consentLogs           ConsentLog[]
+  msisdnHistory         MsisdnHistory[]
+  msisdnHistoryChangedBy MsisdnHistory[] @relation("UserMsisdnHistoryChangedBy")
+  identityRecoveryLogs  IdentityRecoveryLog[] @relation("IdentityRecoveryUser")
+  identityRecoveryAgent IdentityRecoveryLog[] @relation("IdentityRecoveryAgent")
+  auditEvents           AuditEvent[] @relation("AuditActor")
+
+  @@map("users")
+}
+
+model Vertical {
+  id             String   @id @default(uuid())
+  slug           String   @unique
+  name           String
+  active         Boolean  @default(true)
+  menuConfigJson Json?    @map("menu_config_json")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  businessProfiles BusinessProfile[]
+  courses          Course[]
+  lessons          Lesson[]
+
+  @@map("verticals")
+}
+
+model BusinessProfile {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  verticalId   String   @map("vertical_id")
+  businessName String?  @map("business_name")
+  countyId     Int?     @map("county_id")
+  subcountyId  Int?     @map("subcounty_id")
+  wardId       Int?     @map("ward_id")
+  metadataJson Json?    @map("metadata_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user     User     @relation(fields: [userId], references: [id])
+  vertical Vertical @relation(fields: [verticalId], references: [id])
+
+  county    Location? @relation("BusinessCounty", fields: [countyId], references: [id])
+  subcounty Location? @relation("BusinessSubcounty", fields: [subcountyId], references: [id])
+  ward      Location? @relation("BusinessWard", fields: [wardId], references: [id])
+
+  @@index([userId])
+  @@index([verticalId])
+  @@map("business_profiles")
+}
+
+model Course {
+  id              String       @id @default(uuid())
+  verticalId       String       @map("vertical_id")
+  title           String
+  category        String?
+  durationWeeks   Int          @map("duration_weeks")
+  totalLessons    Int          @map("total_lessons")
+  lessonsPerWeek  Int          @map("lessons_per_week")
+  passMarkPct     Decimal      @map("pass_mark_pct") @db.Decimal(5, 2)
+  minAssignments  Int          @map("min_assignments")
+  status          CourseStatus @default(draft)
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  vertical   Vertical   @relation(fields: [verticalId], references: [id])
+  lessons    Lesson[]
+  quizzes    Quiz[]
+  enrolments Enrolment[]
+  assignments Assignment[]
+  certificates Certificate[]
+
+  @@index([verticalId])
+  @@map("courses")
+}
+
+model Lesson {
+  id                String          @id @default(uuid())
+  courseId           String          @map("course_id")
+  weekNumber         Int             @map("week_number")
+  lessonNumber       Int             @map("lesson_number")
+  dayOfWeek          Int             @map("day_of_week")
+  verticalId         String          @map("vertical_id")
+  title              String
+  bodyText           String          @map("body_text")
+  contentType        LessonContentType @default(text) @map("content_type")
+  mediaUrl           String?         @map("media_url")
+  ussdScreens        Json?           @map("ussd_screens")
+  templateLogicalId  String?         @map("template_logical_id")
+  status             LessonStatus    @default(draft)
+  publishedAt        DateTime?       @map("published_at")
+  version            Int             @default(1)
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+
+  course   Course   @relation(fields: [courseId], references: [id])
+  vertical Vertical @relation(fields: [verticalId], references: [id])
+  lessonLogs LessonLog[]
+  deliveryAttempts DeliveryAttempt[]
+
+  @@unique([courseId, lessonNumber])
+  @@index([courseId])
+  @@index([verticalId])
+  @@map("lessons")
+}
+
+model Quiz {
+  id        String   @id @default(uuid())
+  courseId  String   @map("course_id")
+  weekNumber Int     @map("week_number")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  course     Course        @relation(fields: [courseId], references: [id])
+  questions  QuizQuestion[]
+  attempts   QuizAttempt[]
+
+  @@unique([courseId, weekNumber])
+  @@index([courseId])
+  @@map("quizzes")
+}
+
+model QuizQuestion {
+  id         String @id @default(uuid())
+  quizId     String @map("quiz_id")
+  position   Int
+  prompt     String
+  options    Json   // [{label,text,is_correct}]
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  quiz Quiz @relation(fields: [quizId], references: [id])
+
+  @@unique([quizId, position])
+  @@index([quizId])
+  @@map("quiz_questions")
+}
+
+model Enrolment {
+  id            String         @id @default(uuid())
+  userId        String         @map("user_id")
+  courseId      String         @map("course_id")
+  currentWeek   Int            @default(1) @map("current_week")
+  currentLesson Int            @default(1) @map("current_lesson")
+  status        EnrolmentStatus @default(active)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  user   User   @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+  @@index([status])
+  @@map("enrolments")
+}
+
+model LessonLog {
+  id              String        @id @default(uuid())
+  userId          String        @map("user_id")
+  lessonId        String        @map("lesson_id")
+  channel         MessageChannel
+  providerId      String?       @map("provider_id")
+  deliveredAt     DateTime?     @map("delivered_at")
+  readConfirmedAt DateTime?     @map("read_confirmed_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+
+  user        User            @relation(fields: [userId], references: [id])
+  lesson      Lesson          @relation(fields: [lessonId], references: [id])
+  provider    ChannelProvider? @relation(fields: [providerId], references: [id])
+
+  @@unique([userId, lessonId, channel])
+  @@index([userId])
+  @@index([lessonId])
+  @@map("lesson_logs")
+}
+
+model QuizAttempt {
+  id            String     @id @default(uuid())
+  userId        String     @map("user_id")
+  quizId        String     @map("quiz_id")
+  score         Int
+  passed        Boolean
+  attemptNumber Int        @map("attempt_number")
+  channel       QuizChannel
+  attemptedAt   DateTime   @default(now()) @map("attempted_at")
+
+  user User @relation(fields: [userId], references: [id])
+  quiz Quiz @relation(fields: [quizId], references: [id])
+
+  @@unique([userId, quizId, attemptNumber])
+  @@index([userId])
+  @@index([quizId])
+  @@map("quiz_attempts")
+}
+
+model Assignment {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  courseId    String   @map("course_id")
+  weekNumber  Int      @map("week_number")
+  submitted   Boolean  @default(false)
+  submittedAt DateTime? @map("submitted_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user   User   @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@unique([userId, courseId, weekNumber])
+  @@index([userId])
+  @@index([courseId])
+  @@map("assignments")
+}
+
+model Certificate {
+  id              String   @id @default(uuid())
+  userId          String   @map("user_id")
+  courseId        String   @map("course_id")
+  pdfUrl          String   @map("pdf_url")
+  certificateCode String   @unique @map("certificate_code")
+  issuedAt        DateTime @map("issued_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+  @@map("certificates")
+}
+
+model ChannelProvider {
+  id              String     @id
+  channelType     ChannelType @map("channel_type")
+  vendor          String
+  priority        Int
+  region          String?
+  configSecretRef String?    @map("config_secret_ref")
+  webhookPath     String?    @map("webhook_path")
+  isActive        Boolean    @default(true) @map("is_active")
+
+  messageTemplates MessageTemplate[]
+  deliveryAttempts DeliveryAttempt[]
+  webhookEvents    WebhookEvent[]
+  lessonLogs       LessonLog[]
+
+  @@map("channel_providers")
+}
+
+model MessageTemplate {
+  id           String        @id @default(uuid())
+  logicalName  String        @map("logical_name")
+  providerId   String        @map("provider_id")
+  externalName String        @map("external_name")
+  channel      MessageChannel
+  bodyPattern  String        @map("body_pattern")
+  variablesMap Json?         @map("variables_map")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  provider ChannelProvider @relation(fields: [providerId], references: [id])
+
+  @@unique([providerId, logicalName])
+  @@index([logicalName])
+  @@index([providerId])
+  @@map("message_templates")
+}
+
+model DeliveryAttempt {
+  id          String        @id @default(uuid())
+  userId      String        @map("user_id")
+  lessonId    String        @map("lesson_id")
+  channel     MessageChannel
+  providerId  String        @map("provider_id")
+  status      DeliveryStatus
+  attemptedAt DateTime      @default(now()) @map("attempted_at")
+
+  user     User           @relation(fields: [userId], references: [id])
+  lesson   Lesson         @relation(fields: [lessonId], references: [id])
+  provider ChannelProvider @relation(fields: [providerId], references: [id])
+
+  @@index([userId])
+  @@index([lessonId])
+  @@index([providerId])
+  @@map("delivery_attempts")
+}
+
+model ConsentLog {
+  id            String      @id @default(uuid())
+  userId        String      @map("user_id")
+  consentType   ConsentType @map("consent_type")
+  policyVersion String      @map("policy_version")
+  channel       RegistrationChannel
+  grantedAt     DateTime    @default(now()) @map("granted_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("consent_logs")
+}
+
+model MsisdnHistory {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  oldMsisdn  String   @map("old_msisdn")
+  newMsisdn  String   @map("new_msisdn")
+  changedBy  String?  @map("changed_by")
+  reason     String?
+  changedAt  DateTime @default(now()) @map("changed_at")
+
+  user  User  @relation(fields: [userId], references: [id])
+  admin User? @relation("UserMsisdnHistoryChangedBy", fields: [changedBy], references: [id])
+
+  @@index([userId])
+  @@index([changedBy])
+  @@map("msisdn_history")
+}
+
+model IdentityRecoveryLog {
+  id         String               @id @default(uuid())
+  userId     String               @map("user_id")
+  agentId    String?              @map("agent_id")
+  method     IdentityRecoveryMethod
+  verifiedAt DateTime             @default(now()) @map("verified_at")
+
+  user  User   @relation("IdentityRecoveryUser", fields: [userId], references: [id])
+  agent User?  @relation("IdentityRecoveryAgent", fields: [agentId], references: [id])
+
+  @@index([userId])
+  @@index([agentId])
+  @@map("identity_recovery_logs")
+}
+
+model WebhookEvent {
+  id             String   @id @default(uuid())
+  providerId     String   @map("provider_id")
+  idempotencyKey String   @unique @map("idempotency_key")
+  eventType      String   @map("event_type")
+  processedAt    DateTime? @map("processed_at")
+  payloadHash    String?  @map("payload_hash")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  provider ChannelProvider @relation(fields: [providerId], references: [id])
+
+  @@index([providerId])
+  @@map("webhook_events")
+}
+
+model NotificationOutbox {
+  id             String             @id @default(uuid())
+  idempotencyKey String             @unique @map("idempotency_key")
+  msisdn          String
+  channel        ChannelType
+  body           String
+  templateId     String?            @map("template_id")
+  status         NotificationStatus @default(pending)
+  attempts       Int                @default(0)
+  correlationId  String?            @map("correlation_id")
+  createdAt      DateTime           @default(now()) @map("created_at")
+
+  dlq NotificationDlq[]
+
+  @@index([msisdn])
+  @@index([status])
+  @@map("notification_outbox")
+}
+
+model NotificationDlq {
+  id       String   @id @default(uuid())
+  outboxId String   @map("outbox_id")
+  error    String
+  failedAt DateTime @default(now()) @map("failed_at")
+
+  outbox NotificationOutbox @relation(fields: [outboxId], references: [id])
+
+  @@index([outboxId])
+  @@map("notification_dlq")
+}
+
+model AuditEvent {
+  id           String    @id @default(uuid())
+  actorId      String?   @map("actor_id")
+  actorType    ActorType @map("actor_type")
+  action       String
+  resourceType String    @map("resource_type")
+  resourceId   String?   @map("resource_id")
+  payloadJson  Json?     @map("payload_json")
+  correlationId String?  @map("correlation_id")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id])
+
+  @@index([actorId])
+  @@index([resourceType])
+  @@index([resourceId])
+  @@map("audit_events")
+}

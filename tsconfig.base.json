@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "composite": true,
+    "baseUrl": ".",
+    "paths": {
+      "@godai/platform-kernel": ["packages/platform-kernel/src/index.ts"],
+      "@godai/channels": ["packages/channels/src/index.ts"],
+      "@godai/gran": ["packages/gran/src/index.ts"],
+      "@godai/scheduler": ["packages/scheduler/src/index.ts"]
+    }
+  }
+}
