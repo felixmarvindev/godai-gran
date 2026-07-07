@@ -9,15 +9,19 @@
 - **Variables:** {{1}} = ..., {{2}} = ...
 
 ## Body
+
 [Full text with {{variables}}]
 
 ## Buttons
+
 - Quick reply / CTA: ...
 
 ## Sample values
+
 | Variable | Sample |
 
 ## Meta checklist
+
 - [ ] UTILITY not MARKETING
 - [ ] Sample values provided
 ```

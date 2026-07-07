@@ -4,9 +4,9 @@ How authors produce content that lands in the **backend database** — the runti
 
 ## Critical distinction
 
-| Location | Purpose |
-|----------|---------|
-| **PostgreSQL + Admin CMS** | ✅ Runtime — scheduler, USSD, WhatsApp read from here |
+| Location                               | Purpose                                                |
+| -------------------------------------- | ------------------------------------------------------ |
+| **PostgreSQL + Admin CMS**             | ✅ Runtime — scheduler, USSD, WhatsApp read from here  |
 | **`project/content/avocado-farming/`** | ❌ Runtime — seed/import reference and agent docs only |
 
 See [content-delivery.md](../architecture/content-delivery.md).
@@ -36,12 +36,12 @@ After import, CMS is the editor; Markdown files are archival.
 
 ## Lesson requirements
 
-| Rule | Value | Enforced |
-|------|-------|----------|
-| Word count | 160–300 | CMS validation on save |
-| USSD screens | Max 5 | Auto-chunk `ussd_screens` |
-| Chars per screen | Max 182 | Chunk algorithm |
-| Status | published to deliver | API + scheduler |
+| Rule             | Value                | Enforced                  |
+| ---------------- | -------------------- | ------------------------- |
+| Word count       | 160–300              | CMS validation on save    |
+| USSD screens     | Max 5                | Auto-chunk `ussd_screens` |
+| Chars per screen | Max 182              | Chunk algorithm           |
+| Status           | published to deliver | API + scheduler           |
 
 ## Quiz & assignment pipeline
 

@@ -8,17 +8,17 @@ Daily business operations logging for **all SME types** — under 60 seconds per
 
 ## Verticals
 
-| Vertical | Doc |
-|----------|-----|
-| Agriculture | [verticals/farm-ops.md](./verticals/farm-ops.md) |
+| Vertical          | Doc                                                    |
+| ----------------- | ------------------------------------------------------ |
+| Agriculture       | [verticals/farm-ops.md](./verticals/farm-ops.md)       |
 | Personal services | [verticals/service-ops.md](./verticals/service-ops.md) |
-| Retail | [verticals/retail-ops.md](./verticals/retail-ops.md) |
+| Retail            | [verticals/retail-ops.md](./verticals/retail-ops.md)   |
 
 ## Two-persona pattern
 
-| Persona | Description |
-|---------|-------------|
-| **Operator** | Business owner (farmer, salon owner, shopkeeper) |
+| Persona            | Description                                                    |
+| ------------------ | -------------------------------------------------------------- |
+| **Operator**       | Business owner (farmer, salon owner, shopkeeper)               |
 | **Supplier / POS** | Sells inputs or products to operators (agro-shop, distributor) |
 
 ## Phase

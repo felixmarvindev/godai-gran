@@ -11,13 +11,13 @@
 
 Modular monolith per [ADR-003](../adr/ADR-003-modular-monolith.md). Packages:
 
-| Package | Owns | May import |
-|---------|------|------------|
-| `platform-kernel` | users, identity, consent, audit, outbox | — |
-| `channels` | adapters, webhooks, session store | `platform-kernel` |
-| `gran` | courses, learning, certs | `platform-kernel`, `channels` (interface only) |
-| `scheduler` | cron, workers | `platform-kernel`, `channels`, `gran` (service layer) |
-| `admin-api` | CMS REST | `gran`, `platform-kernel` |
+| Package           | Owns                                    | May import                                            |
+| ----------------- | --------------------------------------- | ----------------------------------------------------- |
+| `platform-kernel` | users, identity, consent, audit, outbox | —                                                     |
+| `channels`        | adapters, webhooks, session store       | `platform-kernel`                                     |
+| `gran`            | courses, learning, certs                | `platform-kernel`, `channels` (interface only)        |
+| `scheduler`       | cron, workers                           | `platform-kernel`, `channels`, `gran` (service layer) |
+| `admin-api`       | CMS REST                                | `gran`, `platform-kernel`                             |
 
 **Forbidden:** `gran` → `cedric` (Phase 2), direct provider SDK imports outside `channels`, cross-package DB table access (use service layer).
 
@@ -67,22 +67,22 @@ gran/project/                 # monorepo root
 
 ## 4. Code style
 
-| Tool | Config |
-|------|--------|
-| ESLint | `@typescript-eslint` + `@convex-dev/eslint-plugin` patterns adapted for Express |
-| Prettier | default; 100 char print width |
-| Import order | node builtins → external → `@godai/*` → relative |
+| Tool         | Config                                                                          |
+| ------------ | ------------------------------------------------------------------------------- |
+| ESLint       | `@typescript-eslint` + `@convex-dev/eslint-plugin` patterns adapted for Express |
+| Prettier     | default; 100 char print width                                                   |
+| Import order | node builtins → external → `@godai/*` → relative                                |
 
 ### Naming
 
-| Kind | Convention | Example |
-|------|------------|---------|
-| Files | kebab-case | `lesson-delivery.service.ts` |
-| Classes | PascalCase | `LessonDeliveryService` |
-| Functions | camelCase | `sendDailyLesson` |
-| DB tables | snake_case plural | `quiz_attempts` |
-| API routes | kebab-case plural | `/api/v1/quiz-attempts` |
-| Env vars | SCREAMING_SNAKE | `DATABASE_URL` |
+| Kind       | Convention        | Example                      |
+| ---------- | ----------------- | ---------------------------- |
+| Files      | kebab-case        | `lesson-delivery.service.ts` |
+| Classes    | PascalCase        | `LessonDeliveryService`      |
+| Functions  | camelCase         | `sendDailyLesson`            |
+| DB tables  | snake_case plural | `quiz_attempts`              |
+| API routes | kebab-case plural | `/api/v1/quiz-attempts`      |
+| Env vars   | SCREAMING_SNAKE   | `DATABASE_URL`               |
 
 ---
 
@@ -97,11 +97,11 @@ Base URL: `https://api.godai.africa/v1`
 
 ### Request headers
 
-| Header | Required | Purpose |
-|--------|----------|---------|
-| `Authorization` | Admin routes | `Bearer <jwt>` |
-| `X-Correlation-Id` | Recommended | UUID; generated if missing |
-| `Idempotency-Key` | POST mutations | UUID; 24h dedup window |
+| Header             | Required       | Purpose                    |
+| ------------------ | -------------- | -------------------------- |
+| `Authorization`    | Admin routes   | `Bearer <jwt>`             |
+| `X-Correlation-Id` | Recommended    | UUID; generated if missing |
+| `Idempotency-Key`  | POST mutations | UUID; 24h dedup window     |
 
 ### Error envelope
 
@@ -140,14 +140,14 @@ Cursor-based: `?cursor=<token>&limit=20` (max 100). Response:
 
 ## 6. Testing pyramid
 
-| Layer | Target | Tools |
-|-------|--------|-------|
-| Unit | 70%+ on domain logic | Vitest |
-| Integration | All API routes + DB | Vitest + Testcontainers (Postgres, Redis) |
-| Contract | OpenAPI compliance | Dredd or schemathesis |
-| Channel adapter | Mocked providers | Vitest mocks of AT/Meta payloads |
-| E2E USSD | Critical flows TC-01–TC-15 | AT sandbox + Maestro or scripted curl |
-| E2E WhatsApp | Template send/receive | Meta test number |
+| Layer           | Target                     | Tools                                     |
+| --------------- | -------------------------- | ----------------------------------------- |
+| Unit            | 70%+ on domain logic       | Vitest                                    |
+| Integration     | All API routes + DB        | Vitest + Testcontainers (Postgres, Redis) |
+| Contract        | OpenAPI compliance         | Dredd or schemathesis                     |
+| Channel adapter | Mocked providers           | Vitest mocks of AT/Meta payloads          |
+| E2E USSD        | Critical flows TC-01–TC-15 | AT sandbox + Maestro or scripted curl     |
+| E2E WhatsApp    | Template send/receive      | Meta test number                          |
 
 ### Coverage gates (CI)
 
@@ -163,12 +163,12 @@ Cursor-based: `?cursor=<token>&limit=20` (max 100). Response:
 
 ## 7. Git branching & commits
 
-| Branch | Purpose |
-|--------|---------|
-| `main` | Production-ready |
-| `develop` | Integration |
-| `feature/<ticket>-<slug>` | Feature work |
-| `fix/<ticket>-<slug>` | Bug fixes |
+| Branch                    | Purpose          |
+| ------------------------- | ---------------- |
+| `main`                    | Production-ready |
+| `develop`                 | Integration      |
+| `feature/<ticket>-<slug>` | Feature work     |
+| `fix/<ticket>-<slug>`     | Bug fixes        |
 
 - **Conventional commits:** `feat:`, `fix:`, `docs:`, `chore:`, `test:`
 - PR requires: 1 review, CI green, linked task ID (S0-xx)
@@ -201,13 +201,13 @@ A task is **done** when all apply:
 
 ### Metrics (Prometheus/CloudWatch)
 
-| Metric | Type |
-|--------|------|
-| `channel_send_total{channel,status}` | counter |
-| `ussd_session_duration_seconds` | histogram |
-| `webhook_dedup_total` | counter |
-| `lesson_delivery_lag_seconds` | gauge |
-| `quiz_completion_total` | counter |
+| Metric                               | Type      |
+| ------------------------------------ | --------- |
+| `channel_send_total{channel,status}` | counter   |
+| `ussd_session_duration_seconds`      | histogram |
+| `webhook_dedup_total`                | counter   |
+| `lesson_delivery_lag_seconds`        | gauge     |
+| `quiz_completion_total`              | counter   |
 
 ### Tracing
 

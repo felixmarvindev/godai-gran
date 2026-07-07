@@ -35,31 +35,31 @@
 
 ### `UssdGateway`
 
-| Method | Purpose |
-|--------|---------|
-| `parseInbound(rawWebhook)` | Normalize provider payload → `UssdSessionEvent` |
-| `formatResponse(session, screen)` | Return provider-specific CON/END body |
-| `validateSignature(headers, body)` | Webhook authenticity |
+| Method                             | Purpose                                         |
+| ---------------------------------- | ----------------------------------------------- |
+| `parseInbound(rawWebhook)`         | Normalize provider payload → `UssdSessionEvent` |
+| `formatResponse(session, screen)`  | Return provider-specific CON/END body           |
+| `validateSignature(headers, body)` | Webhook authenticity                            |
 
 **Normalized event:** `{ sessionId, msisdn, text, networkCode, providerId }`
 
 ### `WhatsAppGateway`
 
-| Method | Purpose |
-|--------|---------|
-| `parseInbound(rawWebhook)` | → `InboundMessage` |
-| `sendTemplate(msisdn, templateId, variables)` | Outbound template |
-| `sendInteractive(msisdn, listMessage)` | Quiz options |
-| `sendDocument(msisdn, url, caption)` | Certificate PDF |
-| `verifyWebhook(mode, token, challenge)` | GET challenge |
+| Method                                        | Purpose            |
+| --------------------------------------------- | ------------------ |
+| `parseInbound(rawWebhook)`                    | → `InboundMessage` |
+| `sendTemplate(msisdn, templateId, variables)` | Outbound template  |
+| `sendInteractive(msisdn, listMessage)`        | Quiz options       |
+| `sendDocument(msisdn, url, caption)`          | Certificate PDF    |
+| `verifyWebhook(mode, token, challenge)`       | GET challenge      |
 
 ### `SmsGateway`
 
-| Method | Purpose |
-|--------|---------|
-| `send(msisdn, body, senderId)` | Single SMS |
-| `sendBulk(messages[])` | Batch (admin broadcast) |
-| `getDeliveryStatus(messageId)` | Optional DLR |
+| Method                         | Purpose                 |
+| ------------------------------ | ----------------------- |
+| `send(msisdn, body, senderId)` | Single SMS              |
+| `sendBulk(messages[])`         | Batch (admin broadcast) |
+| `getDeliveryStatus(messageId)` | Optional DLR            |
 
 ## Provider configuration (database)
 
@@ -81,23 +81,23 @@ webhook_path      -- /webhooks/ussd/africas-talking (per-provider ingress)
 
 **Do not use a single opaque webhook per channel.** Use provider-specific ingress that normalizes immediately:
 
-| Path | Provider |
-|------|----------|
-| `POST /webhooks/ussd/africas-talking` | Africa's Talking |
-| `POST /webhooks/ussd/safaricom` | Direct operator (future) |
-| `POST /webhooks/whatsapp/meta` | Meta Cloud API |
-| `POST /webhooks/whatsapp/twilio` | Twilio WhatsApp (future) |
-| `POST /webhooks/sms/africas-talking` | SMS DLR / inbound |
+| Path                                  | Provider                 |
+| ------------------------------------- | ------------------------ |
+| `POST /webhooks/ussd/africas-talking` | Africa's Talking         |
+| `POST /webhooks/ussd/safaricom`       | Direct operator (future) |
+| `POST /webhooks/whatsapp/meta`        | Meta Cloud API           |
+| `POST /webhooks/whatsapp/twilio`      | Twilio WhatsApp (future) |
+| `POST /webhooks/sms/africas-talking`  | SMS DLR / inbound        |
 
 All paths delegate to the same **USSD state machine** / **message router** after normalization.
 
 ## Phase 1 vs future
 
-| Channel | Phase 1 implement | Interface ready for |
-|---------|-------------------|---------------------|
-| USSD | Africa's Talking adapter | Safaricom direct, other aggregators |
-| WhatsApp | Meta Cloud API adapter | Twilio, 360dialog, Gupshup |
-| SMS | Africa's Talking adapter | Twilio, Vonage, Telkom |
+| Channel  | Phase 1 implement        | Interface ready for                 |
+| -------- | ------------------------ | ----------------------------------- |
+| USSD     | Africa's Talking adapter | Safaricom direct, other aggregators |
+| WhatsApp | Meta Cloud API adapter   | Twilio, 360dialog, Gupshup          |
+| SMS      | Africa's Talking adapter | Twilio, Vonage, Telkom              |
 
 ## Sprint 0 implication
 

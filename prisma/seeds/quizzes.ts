@@ -6,10 +6,7 @@ const PLACEHOLDER_OPTIONS = [
   { label: "C", text: "Option C (correct stub)", is_correct: true },
 ] as const;
 
-export async function seedQuizzes(
-  prisma: PrismaClient,
-  courseId: string,
-): Promise<void> {
+export async function seedQuizzes(prisma: PrismaClient, courseId: string): Promise<void> {
   for (let week = 1; week <= 10; week += 1) {
     const quiz = await prisma.quiz.upsert({
       where: {

@@ -4,15 +4,15 @@ Documentation-only — implementation tests live in application repo.
 
 ## Layers
 
-| Layer | Scope | Tools (suggested) |
-|-------|-------|-------------------|
-| Unit | Quiz scoring, week gate, cert eligibility, USSD state transitions | Jest |
-| Integration | AT webhook, Meta webhook, DB repos | Supertest + test DB |
-| E2E USSD | Registration → enrol → lesson → quiz → cert | AT simulator + scripts |
-| E2E WhatsApp | Template delivery, DONE, quiz interactive | Meta test number |
-| UAT | 10 farmers field test | Manual + checklist |
-| Pilot | 50 users soft launch | Metrics in pilot-runbook |
-| Non-functional | 180s USSD timeout, <3s response, 99.5% uptime | Load + monitoring |
+| Layer          | Scope                                                             | Tools (suggested)        |
+| -------------- | ----------------------------------------------------------------- | ------------------------ |
+| Unit           | Quiz scoring, week gate, cert eligibility, USSD state transitions | Jest                     |
+| Integration    | AT webhook, Meta webhook, DB repos                                | Supertest + test DB      |
+| E2E USSD       | Registration → enrol → lesson → quiz → cert                       | AT simulator + scripts   |
+| E2E WhatsApp   | Template delivery, DONE, quiz interactive                         | Meta test number         |
+| UAT            | 10 farmers field test                                             | Manual + checklist       |
+| Pilot          | 50 users soft launch                                              | Metrics in pilot-runbook |
+| Non-functional | 180s USSD timeout, <3s response, 99.5% uptime                     | Load + monitoring        |
 
 ## Critical paths
 

@@ -6,17 +6,22 @@ Use for new Godai ecosystem modules (pattern from SME Ops).
 # [Module Name]
 
 ## Purpose
+
 ...
 
 ## Phase
+
 Phase 2 | Phase 3
 
 ## Personas
+
 | Persona | JTBD |
 
 ## USSD menu preview
 ```
+
 ...
+
 ```
 
 ## Dependencies

@@ -6,24 +6,24 @@ Product, architecture, ADRs, sprints, OpenAPI, content, and verification.
 
 ## Structure
 
-| Folder | Contents |
-|--------|----------|
-| [adr/](./adr/) | Architecture Decision Records |
-| [api/](./api/) | OpenAPI 3.1 (`godai-v1.yaml`) |
-| [architecture/](./architecture/) | System design, schema, channels |
-| [product/](./product/) | PRD, personas, open questions |
-| [operations/](./operations/) | CI/CD, infra, environment runbook, playbooks |
-| [security/](./security/) | Threat model |
-| [commercial/](./commercial/) | Revenue, competitive |
-| [compliance/](./compliance/) | KDPA |
-| [ecosystem/](./ecosystem/) | Phase 2 modules |
-| [ux/](./ux/) | USSD, WhatsApp, progression |
-| [sprints/](./sprints/) | Sprint backlogs |
-| [tasks/](./tasks/) | Task index |
-| [content/](./content/) | Seed course content |
-| [templates/](./templates/) | Doc templates |
-| [verification/](./verification/) | Tests & audits |
-| [sources/](./sources/) | PDF manifest |
+| Folder                           | Contents                                     |
+| -------------------------------- | -------------------------------------------- |
+| [adr/](./adr/)                   | Architecture Decision Records                |
+| [api/](./api/)                   | OpenAPI 3.1 (`godai-v1.yaml`)                |
+| [architecture/](./architecture/) | System design, schema, channels              |
+| [product/](./product/)           | PRD, personas, open questions                |
+| [operations/](./operations/)     | CI/CD, infra, environment runbook, playbooks |
+| [security/](./security/)         | Threat model                                 |
+| [commercial/](./commercial/)     | Revenue, competitive                         |
+| [compliance/](./compliance/)     | KDPA                                         |
+| [ecosystem/](./ecosystem/)       | Phase 2 modules                              |
+| [ux/](./ux/)                     | USSD, WhatsApp, progression                  |
+| [sprints/](./sprints/)           | Sprint backlogs                              |
+| [tasks/](./tasks/)               | Task index                                   |
+| [content/](./content/)           | Seed course content                          |
+| [templates/](./templates/)       | Doc templates                                |
+| [verification/](./verification/) | Tests & audits                               |
+| [sources/](./sources/)           | PDF manifest                                 |
 
 ## Conventions
 

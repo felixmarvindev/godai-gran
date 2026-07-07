@@ -16,10 +16,7 @@ const WEEK_TOPICS = [
   "Farm Business & Financial Management",
 ] as const;
 
-export async function seedCourse(
-  prisma: PrismaClient,
-  verticalId: string,
-): Promise<string> {
+export async function seedCourse(prisma: PrismaClient, verticalId: string): Promise<string> {
   const existing = await prisma.course.findFirst({
     where: { title: COURSE_TITLE, verticalId },
   });

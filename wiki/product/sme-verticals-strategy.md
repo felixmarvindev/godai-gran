@@ -6,17 +6,17 @@ Godai is **not agri-only**. It is an SME enablement platform. Agriculture (GRAN 
 
 ## Vertical map
 
-| Vertical | Examples | GRAN (learning) | SME Ops | Finance hook |
-|----------|----------|-----------------|---------|--------------|
-| **Agriculture** | Farmers, agro-shops | Avocado pilot; crop/livestock paths | Farm Ops | Input credit, harvest-linked repayment |
-| **Personal services** | Kinyozi, salons, barbershops | Future: business skills | Service Ops | Working capital, product credit |
-| **Retail** | Dukas, small shops | Future: financial literacy | Retail Ops | Stock financing |
-| *Future* | Boda, catering, tailoring | TBD | TBD | TBD |
+| Vertical              | Examples                     | GRAN (learning)                     | SME Ops     | Finance hook                           |
+| --------------------- | ---------------------------- | ----------------------------------- | ----------- | -------------------------------------- |
+| **Agriculture**       | Farmers, agro-shops          | Avocado pilot; crop/livestock paths | Farm Ops    | Input credit, harvest-linked repayment |
+| **Personal services** | Kinyozi, salons, barbershops | Future: business skills             | Service Ops | Working capital, product credit        |
+| **Retail**            | Dukas, small shops           | Future: financial literacy          | Retail Ops  | Stock financing                        |
+| _Future_              | Boda, catering, tailoring    | TBD                                 | TBD         | TBD                                    |
 
 ## Phase boundaries
 
-| Phase | Scope |
-|-------|-------|
+| Phase       | Scope                                                                      |
+| ----------- | -------------------------------------------------------------------------- |
 | **Phase 1** | GRAN learning MVP — avocado pilot only; registration user types ag-focused |
 | **Phase 2** | SME Ops (farm + service verticals first); vertical routing at registration |
 
@@ -44,9 +44,9 @@ Phase 1 implements Horticulture → Commercial Avocado Farming only.
 
 ## Two-persona pattern (all verticals)
 
-| Persona | Agri | Services |
-|---------|------|----------|
-| **Operator** | Farmer | Salon/kinyozi owner |
+| Persona          | Agri      | Services                   |
+| ---------------- | --------- | -------------------------- |
+| **Operator**     | Farmer    | Salon/kinyozi owner        |
 | **Supplier/POS** | Agro-shop | Beauty/product distributor |
 
 Embedded finance strongest at **supplier POS** (stakeholder input).

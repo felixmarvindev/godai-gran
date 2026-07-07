@@ -4,13 +4,13 @@ Shared across all verticals. Vertical-specific activity types plug into these pr
 
 ## Capabilities
 
-| Capability | USSD-first | Description |
-|------------|------------|-------------|
-| Log activity | Yes | Single action <60 seconds |
-| Record expense | Yes | Amount + category |
-| Record income/sale | Yes | Amount + optional customer MSISDN |
-| View summary | Yes | Weekly/monthly totals |
-| Customer link | Where applicable | MSISDN ties transaction to buyer |
+| Capability         | USSD-first       | Description                       |
+| ------------------ | ---------------- | --------------------------------- |
+| Log activity       | Yes              | Single action <60 seconds         |
+| Record expense     | Yes              | Amount + category                 |
+| Record income/sale | Yes              | Amount + optional customer MSISDN |
+| View summary       | Yes              | Weekly/monthly totals             |
+| Customer link      | Where applicable | MSISDN ties transaction to buyer  |
 
 ## Data outputs
 

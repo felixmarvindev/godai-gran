@@ -43,22 +43,22 @@ TTL: **180 seconds** (extend on every request)
 }
 ```
 
-| Field | Purpose |
-|-------|---------|
-| flow | `registration`, `enrolment`, `main_menu`, `lesson`, `quiz` |
-| screen | Integer step within flow |
+| Field       | Purpose                                                        |
+| ----------- | -------------------------------------------------------------- |
+| flow        | `registration`, `enrolment`, `main_menu`, `lesson`, `quiz`     |
+| screen      | Integer step within flow                                       |
 | menuVersion | Bump when USSD menu structure changes — stale sessions restart |
-| context | Flow-specific temp data (not yet persisted to DB) |
+| context     | Flow-specific temp data (not yet persisted to DB)              |
 
 ---
 
 ## Timeouts
 
-| Timer | Value | Behavior |
-|-------|-------|----------|
-| Inter-input | 180s | Safaricom session default |
-| Redis TTL | 180s | Matches session; refresh on each hit |
-| OTP validity | 10 min | Separate key `ussd:otp:{msisdn}` |
+| Timer            | Value             | Behavior                                         |
+| ---------------- | ----------------- | ------------------------------------------------ |
+| Inter-input      | 180s              | Safaricom session default                        |
+| Redis TTL        | 180s              | Matches session; refresh on each hit             |
+| OTP validity     | 10 min            | Separate key `ussd:otp:{msisdn}`                 |
 | Quiz in-progress | 180s per question | Context in session; abandon = restart quiz intro |
 
 ---
@@ -107,12 +107,12 @@ When `menuVersion` in code > session `menuVersion`:
 
 ## Error handling
 
-| Condition | USSD response |
-|-----------|---------------|
-| Redis down | END "Service temporarily unavailable. Try again." + alert |
-| DB timeout | END generic error; log correlation ID |
-| Invalid option | Re-show menu with "Invalid choice" prefix |
-| Rate limit | END "Too many attempts. Wait 5 minutes." |
+| Condition      | USSD response                                             |
+| -------------- | --------------------------------------------------------- |
+| Redis down     | END "Service temporarily unavailable. Try again." + alert |
+| DB timeout     | END generic error; log correlation ID                     |
+| Invalid option | Re-show menu with "Invalid choice" prefix                 |
+| Rate limit     | END "Too many attempts. Wait 5 minutes."                  |
 
 ---
 
@@ -122,13 +122,13 @@ When `menuVersion` in code > session `menuVersion`:
 interface UssdInbound {
   sessionId: string;
   msisdn: string;
-  text: string;       // cumulative user input e.g. "1*2*3"
+  text: string; // cumulative user input e.g. "1*2*3"
   serviceCode: string;
 }
 
 interface UssdOutbound {
   message: string;
-  continueSession: boolean;  // CON vs END
+  continueSession: boolean; // CON vs END
 }
 ```
 

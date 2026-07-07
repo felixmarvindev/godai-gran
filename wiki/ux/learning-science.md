@@ -5,31 +5,35 @@ Design principles for GRAN (and future Godai learning paths).
 ## Core principles
 
 ### Microlearning
+
 - 1 lesson = 1 concept
 - **160–300 words** or **max 5 USSD screens**
 - Rural learners: busy, multitasking, intermittent attention — design for **completion**
 
 ### Retrieval practice
+
 - Quiz immediately after lesson block
 - Improves retention vs passive reading alone
 
 ### Spaced schedule
+
 - 5 lessons/week over 10 weeks (Mon–Fri)
 - No weekend lessons in MVP scheduler
 - Not SM-2/Leitner spaced repetition — fixed weekly cadence only
 
 ### Mastery-based progression
+
 - **80%** weekly quiz pass to unlock next week
 - Do not advance without competence demonstrated
 
 ## USSD constraints
 
-| Rule | Limit |
-|------|-------|
-| Characters per screen | 182 (Safaricom) |
-| Screens per lesson | 5 max |
-| Menu options | 7 max |
-| Free-text | Minimise — numbered menus; free-text only Name + ID |
+| Rule                  | Limit                                               |
+| --------------------- | --------------------------------------------------- |
+| Characters per screen | 182 (Safaricom)                                     |
+| Screens per lesson    | 5 max                                               |
+| Menu options          | 7 max                                               |
+| Free-text             | Minimise — numbered menus; free-text only Name + ID |
 
 ## Registration (learning science)
 

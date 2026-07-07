@@ -20,40 +20,40 @@ Rules for any AI agent working in `gran/project/`.
 
 ## Task conventions
 
-| Field | Values |
-|-------|--------|
-| Task IDs | `S0-01` … `S0-52` (Sprint 0); `S1-`, `S2-`, … for later sprints |
-| Status | `pending` \| `in_progress` \| `blocked` \| `done` \| `deferred` |
+| Field    | Values                                                                 |
+| -------- | ---------------------------------------------------------------------- |
+| Task IDs | `S0-01` … `S0-52` (Sprint 0); `S1-`, `S2-`, … for later sprints        |
+| Status   | `pending` \| `in_progress` \| `blocked` \| `done` \| `deferred`        |
 | Registry | Update both `wiki/sprints/sprint-N/tasks.md` and `wiki/tasks/INDEX.md` |
 
 ## Definition of done (by doc type)
 
-| Doc type | Done when |
-|----------|-----------|
-| **PRD / FR** | Numbered requirements; channel matrix if multi-channel; links to canonical rules |
-| **Architecture spec** | Tables/diagrams; indexes noted; Phase 1 vs 2 boundary clear |
-| **UX flow** | Screen list; limits (182 chars, 7 items); resume/error paths |
-| **Acceptance criteria** | Given/When/Then; maps to PRD FR IDs |
-| **ADR** | Saved in `wiki/adr/`; summary row in STATE.md |
-| **Content lesson** | 160–300 words; CMS-ready; agronomist review if agri |
-| **Task (S0-xx)** | Owner, due, spec refs, **Done when** criteria |
-| **Handoff** | STATE.md updated per handoff-entry template |
+| Doc type                | Done when                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| **PRD / FR**            | Numbered requirements; channel matrix if multi-channel; links to canonical rules |
+| **Architecture spec**   | Tables/diagrams; indexes noted; Phase 1 vs 2 boundary clear                      |
+| **UX flow**             | Screen list; limits (182 chars, 7 items); resume/error paths                     |
+| **Acceptance criteria** | Given/When/Then; maps to PRD FR IDs                                              |
+| **ADR**                 | Saved in `wiki/adr/`; summary row in STATE.md                                    |
+| **Content lesson**      | 160–300 words; CMS-ready; agronomist review if agri                              |
+| **Task (S0-xx)**        | Owner, due, spec refs, **Done when** criteria                                    |
+| **Handoff**             | STATE.md updated per handoff-entry template                                      |
 
 ## File creation
 
-| Need | Template |
-|------|----------|
-| New task | `wiki/templates/agent/task-spec.md` |
-| API endpoint | `wiki/templates/agent/api-endpoint-spec.md` |
-| USSD screen | `wiki/templates/agent/ussd-screen-spec.md` |
+| Need              | Template                                         |
+| ----------------- | ------------------------------------------------ |
+| New task          | `wiki/templates/agent/task-spec.md`              |
+| API endpoint      | `wiki/templates/agent/api-endpoint-spec.md`      |
+| USSD screen       | `wiki/templates/agent/ussd-screen-spec.md`       |
 | WhatsApp template | `wiki/templates/agent/whatsapp-template-spec.md` |
-| Lesson content | `wiki/templates/agent/content-lesson-spec.md` |
-| DB migration | `wiki/templates/agent/db-migration-spec.md` |
-| New module | `wiki/templates/agent/module-spec.md` |
-| New SME vertical | `wiki/templates/agent/vertical-spec.md` |
-| Persona | `wiki/templates/agent/persona-spec.md` |
-| Decision | `wiki/templates/agent/decision-record.md` |
-| Handoff | `wiki/templates/agent/handoff-entry.md` |
+| Lesson content    | `wiki/templates/agent/content-lesson-spec.md`    |
+| DB migration      | `wiki/templates/agent/db-migration-spec.md`      |
+| New module        | `wiki/templates/agent/module-spec.md`            |
+| New SME vertical  | `wiki/templates/agent/vertical-spec.md`          |
+| Persona           | `wiki/templates/agent/persona-spec.md`           |
+| Decision          | `wiki/templates/agent/decision-record.md`        |
+| Handoff           | `wiki/templates/agent/handoff-entry.md`          |
 
 ## Naming
 

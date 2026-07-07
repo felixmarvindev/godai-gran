@@ -12,23 +12,23 @@ Summary from `SME_Platform_Technical_Quotation.docx` (June 2026). **Reference on
 
 ## Phase 1 quotation (Months 1–6)
 
-| Component | Cost (KES) |
-|-----------|------------|
-| Total development | 3,100,000 (~USD 23,900) |
-| Includes | Backend, USSD, mobile app, web admin, M-Pesa, SMS, QA |
+| Component         | Cost (KES)                                            |
+| ----------------- | ----------------------------------------------------- |
+| Total development | 3,100,000 (~USD 23,900)                               |
+| Includes          | Backend, USSD, mobile app, web admin, M-Pesa, SMS, QA |
 
 **Note:** GRAN MVP docs scope Phase 1 to learning module only — mobile app and loans deferred.
 
 ## Phase 2 operations (Months 7–24)
 
-| Item | Monthly (KES) |
-|------|---------------|
-| Cloud hosting | ~45,000 |
-| USSD rental | ~10,000 |
-| USSD sessions | ~7,500 |
-| SMS | ~5,000 |
-| Support retainer | ~35,000 |
-| **Total ~** | **~117,000/month** |
+| Item             | Monthly (KES)      |
+| ---------------- | ------------------ |
+| Cloud hosting    | ~45,000            |
+| USSD rental      | ~10,000            |
+| USSD sessions    | ~7,500             |
+| SMS              | ~5,000             |
+| Support retainer | ~35,000            |
+| **Total ~**      | **~117,000/month** |
 
 18-month ops total: ~KES 2,106,000
 
@@ -38,11 +38,11 @@ KES 5,726,600 (~USD 44,100) incl. 10% contingency
 
 ## USSD options
 
-| | Aggregator (AT) | Direct operator |
-|--|-----------------|-----------------|
-| Setup | KES 0–20k | KES 100k–500k+ |
-| Time to live | 2–4 weeks | 4–12 weeks |
-| **MVP choice** | **Recommended** | Phase 2+ |
+|                | Aggregator (AT) | Direct operator |
+| -------------- | --------------- | --------------- |
+| Setup          | KES 0–20k       | KES 100k–500k+  |
+| Time to live   | 2–4 weeks       | 4–12 weeks      |
+| **MVP choice** | **Recommended** | Phase 2+        |
 
 ## Payment terms (quotation)
 

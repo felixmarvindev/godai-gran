@@ -20,29 +20,29 @@ interface ChannelGateway {
 }
 
 interface OutboundMessage {
-  idempotencyKey: string;      // UUID v4, client-generated
+  idempotencyKey: string; // UUID v4, client-generated
   msisdn: string;
-  channel: 'ussd' | 'whatsapp' | 'sms';
+  channel: "ussd" | "whatsapp" | "sms";
   body: string;
-  templateId?: string;           // WA only
+  templateId?: string; // WA only
   templateParams?: Record<string, string>;
-  priority: 'transactional' | 'bulk';
+  priority: "transactional" | "bulk";
   correlationId: string;
 }
 
 interface SendResult {
   providerMessageId: string;
-  status: 'queued' | 'sent' | 'failed';
+  status: "queued" | "sent" | "failed";
 }
 ```
 
 ### Adapter registry
 
-| Channel | Phase 1 adapter | Interface |
-|---------|---------------|-----------|
-| USSD | Africa's Talking | `UssdAdapter` implements session push (response XML/JSON) |
-| WhatsApp | Meta Cloud API | `WhatsAppAdapter` |
-| SMS | AT SMS API | `SmsAdapter` |
+| Channel  | Phase 1 adapter  | Interface                                                 |
+| -------- | ---------------- | --------------------------------------------------------- |
+| USSD     | Africa's Talking | `UssdAdapter` implements session push (response XML/JSON) |
+| WhatsApp | Meta Cloud API   | `WhatsAppAdapter`                                         |
+| SMS      | AT SMS API       | `SmsAdapter`                                              |
 
 Adapters are selected via config (`CHANNEL_USSD_PROVIDER=at`). No domain code imports AT SDKs.
 

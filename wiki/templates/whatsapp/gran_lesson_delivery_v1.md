@@ -7,7 +7,7 @@
 
 ## Body (summary)
 
-Good morning {{1}}! {{2}}: *{{3}}* — {{4}}. Reply 1 to confirm.
+Good morning {{1}}! {{2}}: _{{3}}_ — {{4}}. Reply 1 to confirm.
 
 ## Meta submission
 

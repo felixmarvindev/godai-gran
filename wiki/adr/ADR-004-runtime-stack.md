@@ -11,20 +11,20 @@ OQ-06 (Express vs Spring Boot) and OQ-10 (Convex vs Node/Postgres) block Sprint 
 
 **Phase 1 implementation stack:**
 
-| Layer | Choice | Version |
-|-------|--------|---------|
-| Runtime | Node.js LTS | 20.x |
-| Language | TypeScript | strict mode |
-| HTTP API | Express | 4.x |
-| Validation | Zod | request/response |
-| ORM / migrations | Prisma | migrations + type-safe client |
-| Database | PostgreSQL | 16 |
-| Cache / sessions | Redis | 7 |
-| Object storage | AWS S3 | certs, media |
-| Admin UI | Next.js 14+ App Router | TypeScript + Tailwind |
-| Mobile (Phase 2) | React Native | deferred |
-| Hosting | AWS ECS Fargate | Docker |
-| CI/CD | GitHub Actions | lint, test, deploy |
+| Layer            | Choice                 | Version                       |
+| ---------------- | ---------------------- | ----------------------------- |
+| Runtime          | Node.js LTS            | 20.x                          |
+| Language         | TypeScript             | strict mode                   |
+| HTTP API         | Express                | 4.x                           |
+| Validation       | Zod                    | request/response              |
+| ORM / migrations | Prisma                 | migrations + type-safe client |
+| Database         | PostgreSQL             | 16                            |
+| Cache / sessions | Redis                  | 7                             |
+| Object storage   | AWS S3                 | certs, media                  |
+| Admin UI         | Next.js 14+ App Router | TypeScript + Tailwind         |
+| Mobile (Phase 2) | React Native           | deferred                      |
+| Hosting          | AWS ECS Fargate        | Docker                        |
+| CI/CD            | GitHub Actions         | lint, test, deploy            |
 
 **Reject for Phase 1:**
 

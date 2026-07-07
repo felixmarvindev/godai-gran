@@ -2,6 +2,7 @@
 
 ```markdown
 ### [ID] — [Title]
+
 - **Epic:** E-XX
 - **Status:** pending
 - **Owner:** [role]

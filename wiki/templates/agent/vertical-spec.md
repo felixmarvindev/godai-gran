@@ -6,25 +6,34 @@ For new SME verticals under SME Ops.
 # [Vertical Name] Ops
 
 ## Examples
+
 Kinyozi, boda, catering, ...
 
 ## Operator persona
+
 ### Core actions (USSD <60s)
+
 1. ...
 
 ## Supplier persona (if applicable)
+
 ### POS flows
+
 1. ...
 
 ## Finance hooks (Cedric)
+
 - ...
 
 ## GRAN learning paths (future)
+
 - ...
 
 ## USSD menu draft
 ```
+
 ...
+
 ```
 
 ## Phase target

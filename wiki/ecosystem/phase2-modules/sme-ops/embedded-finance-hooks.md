@@ -4,13 +4,13 @@ Integration points between **SME Ops** and **Cedric** finance module.
 
 ## Trigger points
 
-| Event | Finance action |
-|-------|----------------|
-| GRAN certification complete | Eligibility flag on user profile |
-| N days of farm/service logs | Credit limit pre-qualification |
-| POS sale at agro-shop/salon supplier | Offer input credit at checkout |
-| Harvest logged (farm) | Seasonal repayment schedule |
-| 30-day positive takings trend (salon) | Working capital offer |
+| Event                                 | Finance action                   |
+| ------------------------------------- | -------------------------------- |
+| GRAN certification complete           | Eligibility flag on user profile |
+| N days of farm/service logs           | Credit limit pre-qualification   |
+| POS sale at agro-shop/salon supplier  | Offer input credit at checkout   |
+| Harvest logged (farm)                 | Seasonal repayment schedule      |
+| 30-day positive takings trend (salon) | Working capital offer            |
 
 ## Data passed to Cedric
 
@@ -22,11 +22,11 @@ Integration points between **SME Ops** and **Cedric** finance module.
 
 ## Repayment signals
 
-| Vertical | Signal |
-|----------|--------|
-| Farm | Harvest date, volume, sale price |
-| Salon | Weekly takings trend |
-| Retail | Sales velocity |
+| Vertical | Signal                           |
+| -------- | -------------------------------- |
+| Farm     | Harvest date, volume, sale price |
+| Salon    | Weekly takings trend             |
+| Retail   | Sales velocity                   |
 
 ## Phase
 

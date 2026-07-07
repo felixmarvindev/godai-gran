@@ -8,18 +8,23 @@
 - **Goal:** [one sentence]
 
 ## Key deliverables
+
 - ...
 
 ## Milestones
+
 | Day | Milestone |
-|-----|-----------|
+| --- | --------- |
 
 ## Epics
+
 | # | Epic | Description |
 
 ## Exit criteria
+
 - [ ] ...
 
 ## Tasks
+
 See wiki/sprints/sprint-N/tasks.md
 ```

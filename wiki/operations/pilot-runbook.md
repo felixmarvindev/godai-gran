@@ -36,11 +36,11 @@ Recruitment channels: farmer groups, county extension offices, NGO partner lists
 
 ## Support escalation
 
-| Tier | Channel | Response |
-|------|---------|----------|
-| L1 | USSD HELP keyword | Auto message + USSD code |
-| L2 | Field agent | In-person — see field-agent-playbook |
-| L3 | Farmer support MSISDN | Published hotline (not Slack) |
+| Tier | Channel               | Response                             |
+| ---- | --------------------- | ------------------------------------ |
+| L1   | USSD HELP keyword     | Auto message + USSD code             |
+| L2   | Field agent           | In-person — see field-agent-playbook |
+| L3   | Farmer support MSISDN | Published hotline (not Slack)        |
 
 ## Dropout handling
 
@@ -51,12 +51,12 @@ Recruitment channels: farmer groups, county extension offices, NGO partner lists
 
 ## Success metrics
 
-| Metric | Target |
-|--------|--------|
-| Registration completion | >75% |
-| Day 1 lesson confirm | >80% |
-| Week 1 quiz attempt | >70% |
-| Week 4 retention | >50% |
+| Metric                     | Target                                                      |
+| -------------------------- | ----------------------------------------------------------- |
+| Registration completion    | >75%                                                        |
+| Day 1 lesson confirm       | >80%                                                        |
+| Week 1 quiz attempt        | >70%                                                        |
+| Week 4 retention           | >50%                                                        |
 | Certification rate (10 wk) | **30%** working hypothesis (revise after literature review) |
 
 ## Rollback

@@ -7,7 +7,9 @@
 **Precondition:** [state]  
 **Prompt:**
 ```
+
 [Max 182 chars]
+
 ```
 **Options:**
 1. [label] → [next state]

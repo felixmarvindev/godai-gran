@@ -6,13 +6,13 @@ Channels are **behaviour contracts**. **Providers** are **vendor implementations
 
 ## USSD
 
-| Aspect | Detail |
-|--------|--------|
-| Ingress | `POST /webhooks/ussd/{vendor}` — normalized to `UssdSessionEvent` |
-| Response | `CON` / `END` — formatted per provider by adapter |
-| Session store | Redis (sessionId + MSISDN) — see [ussd-session-state-machine.md](./ussd-session-state-machine.md) |
-| Content source | `lessons.ussd_screens` from **database** at runtime |
-| Limits | 182 chars/screen, 7 menu items, 180s timeout |
+| Aspect         | Detail                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| Ingress        | `POST /webhooks/ussd/{vendor}` — normalized to `UssdSessionEvent`                                 |
+| Response       | `CON` / `END` — formatted per provider by adapter                                                 |
+| Session store  | Redis (sessionId + MSISDN) — see [ussd-session-state-machine.md](./ussd-session-state-machine.md) |
+| Content source | `lessons.ussd_screens` from **database** at runtime                                               |
+| Limits         | 182 chars/screen, 7 menu items, 180s timeout                                                      |
 
 **Phase 1 provider:** Africa's Talking  
 **Future:** Safaricom direct, other aggregators
@@ -21,12 +21,12 @@ Channels are **behaviour contracts**. **Providers** are **vendor implementations
 
 ## WhatsApp
 
-| Aspect | Detail |
-|--------|--------|
-| Ingress | `POST /webhooks/whatsapp/{vendor}` |
-| Outbound | Template + interactive + document via `WhatsAppGateway` |
+| Aspect         | Detail                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Ingress        | `POST /webhooks/whatsapp/{vendor}`                         |
+| Outbound       | Template + interactive + document via `WhatsAppGateway`    |
 | Content source | `lessons.body_text`, `message_templates` from **database** |
-| Templates | Logical name → provider external ID mapping table |
+| Templates      | Logical name → provider external ID mapping table          |
 
 **Phase 1 provider:** Meta Cloud API  
 **Future:** Twilio, 360dialog, Gupshup
@@ -35,10 +35,10 @@ Channels are **behaviour contracts**. **Providers** are **vendor implementations
 
 ## SMS
 
-| Aspect | Detail |
-|--------|--------|
-| Outbound | `SmsGateway.send()` via orchestrator |
-| Failover | Secondary provider if primary fails |
+| Aspect         | Detail                                                     |
+| -------------- | ---------------------------------------------------------- |
+| Outbound       | `SmsGateway.send()` via orchestrator                       |
+| Failover       | Secondary provider if primary fails                        |
 | Content source | Condensed `body_text` from DB or SMS-specific template row |
 
 **Phase 1 provider:** Africa's Talking  
@@ -74,12 +74,12 @@ Business services call **orchestrator** and **gateways** only — never `africas
 
 ## Idempotency, retry & DLQ
 
-| Concern | Implementation |
-|---------|----------------|
-| Inbound dedup | `webhook_events.idempotency_key` UNIQUE; reject replay if timestamp >5 min skew |
-| Outbound dedup | `notification_outbox.idempotency_key` UNIQUE per msisdn |
-| Retry | Exponential backoff 1s→16s, max 5 attempts (BullMQ) |
-| DLQ | `notification_dlq` after max attempts; alert if depth >10 |
-| Signature | AT HMAC + Meta app secret on all webhooks |
+| Concern        | Implementation                                                                  |
+| -------------- | ------------------------------------------------------------------------------- |
+| Inbound dedup  | `webhook_events.idempotency_key` UNIQUE; reject replay if timestamp >5 min skew |
+| Outbound dedup | `notification_outbox.idempotency_key` UNIQUE per msisdn                         |
+| Retry          | Exponential backoff 1s→16s, max 5 attempts (BullMQ)                             |
+| DLQ            | `notification_dlq` after max attempts; alert if depth >10                       |
+| Signature      | AT HMAC + Meta app secret on all webhooks                                       |
 
 See [ADR-005](../adr/ADR-005-channel-abstraction.md) and [threat-model.md](../security/threat-model.md).

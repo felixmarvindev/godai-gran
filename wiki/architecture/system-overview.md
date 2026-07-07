@@ -11,15 +11,15 @@ Cloud-native, **API-first**, **provider-agnostic**, **content-driven** architect
 
 ## Layers
 
-| Layer | Components | Technology |
-|-------|------------|------------|
-| Admin CMS | Course/lesson/quiz authoring, publish workflow | Next.js + TailwindCSS |
-| API gateway | REST API, JWT, rate limiter | Node.js / Kong |
-| Business services | Auth, Enrolment, Lesson, Quiz, Certificate | Node.js (modular packages) |
-| Channel orchestrator | Routing, retries, failover, delivery logs | Node.js + queue |
-| Provider adapters | `UssdGateway`, `WhatsAppGateway`, `SmsGateway` | Per-vendor implementations |
-| Scheduler / workers | Lesson push, reminders, cert jobs | BullMQ / SQS |
-| Data | PostgreSQL (content + users), Redis (sessions + queue), S3 | PG + Redis + S3 |
+| Layer                | Components                                                 | Technology                 |
+| -------------------- | ---------------------------------------------------------- | -------------------------- |
+| Admin CMS            | Course/lesson/quiz authoring, publish workflow             | Next.js + TailwindCSS      |
+| API gateway          | REST API, JWT, rate limiter                                | Node.js / Kong             |
+| Business services    | Auth, Enrolment, Lesson, Quiz, Certificate                 | Node.js (modular packages) |
+| Channel orchestrator | Routing, retries, failover, delivery logs                  | Node.js + queue            |
+| Provider adapters    | `UssdGateway`, `WhatsAppGateway`, `SmsGateway`             | Per-vendor implementations |
+| Scheduler / workers  | Lesson push, reminders, cert jobs                          | BullMQ / SQS               |
+| Data                 | PostgreSQL (content + users), Redis (sessions + queue), S3 | PG + Redis + S3            |
 
 ## Channel flow (runtime)
 

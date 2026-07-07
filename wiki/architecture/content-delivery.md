@@ -10,12 +10,12 @@ Admin CMS (authoring) → PostgreSQL (storage) → API (delivery) → Channel ad
 
 ## Source of truth hierarchy
 
-| Layer | Role | Runtime? |
-|-------|------|----------|
-| **PostgreSQL** (`courses`, `lessons`, `quizzes`, …) | Canonical content | ✅ Yes |
-| **Admin CMS** | Create, edit, publish, schedule | ✅ Yes |
-| **`project/content/avocado-farming/`** | Migration seed / agent reference | ❌ No — dev & import only |
-| **PDF source docs** | Historical import source | ❌ No |
+| Layer                                               | Role                             | Runtime?                  |
+| --------------------------------------------------- | -------------------------------- | ------------------------- |
+| **PostgreSQL** (`courses`, `lessons`, `quizzes`, …) | Canonical content                | ✅ Yes                    |
+| **Admin CMS**                                       | Create, edit, publish, schedule  | ✅ Yes                    |
+| **`project/content/avocado-farming/`**              | Migration seed / agent reference | ❌ No — dev & import only |
+| **PDF source docs**                                 | Historical import source         | ❌ No                     |
 
 ## Content lifecycle
 
@@ -23,11 +23,11 @@ Admin CMS (authoring) → PostgreSQL (storage) → API (delivery) → Channel ad
 Draft → Review → Published → Scheduled → Delivered → Archived
 ```
 
-| State | Behaviour |
-|-------|-----------|
-| `draft` | Visible in admin only; not deliverable |
-| `published` | Eligible for scheduler; API returns content |
-| `archived` | Hidden from new enrolments; historical logs retained |
+| State       | Behaviour                                            |
+| ----------- | ---------------------------------------------------- |
+| `draft`     | Visible in admin only; not deliverable               |
+| `published` | Eligible for scheduler; API returns content          |
+| `archived`  | Hidden from new enrolments; historical logs retained |
 
 ## Runtime delivery flow
 
@@ -49,11 +49,11 @@ Template `gran_lesson_delivery_v1` receives `{{4}}` = `lesson.body_text` from da
 
 When admin saves a lesson:
 
-| Field | Computation |
-|-------|-------------|
-| `ussd_screens` | Auto-chunk `body_text` into ≤5 arrays of ≤182 chars |
-| `word_count` | Validated 160–300 for CMS warning |
-| `estimated_read_time` | Derived from word count |
+| Field                 | Computation                                         |
+| --------------------- | --------------------------------------------------- |
+| `ussd_screens`        | Auto-chunk `body_text` into ≤5 arrays of ≤182 chars |
+| `word_count`          | Validated 160–300 for CMS warning                   |
+| `estimated_read_time` | Derived from word count                             |
 
 Recompute on every content update — do not hand-maintain chunks in static files.
 
@@ -83,15 +83,15 @@ Decouple template **logical name** from **provider external ID** so Meta → Twi
 
 ## API endpoints (content runtime)
 
-| Method | Endpoint | Use |
-|--------|----------|-----|
-| GET | `/courses` | List published courses |
-| GET | `/courses/:id/lessons` | Lessons for enrolment/scheduler |
-| GET | `/lessons/:id` | Full lesson + ussd_screens |
-| GET | `/quizzes/:courseId/:week` | Active quiz questions |
-| CRUD | `/admin/lessons` | CMS authoring |
-| POST | `/admin/lessons/:id/publish` | Publish workflow |
-| POST | `/admin/lessons/:id/preview` | Preview USSD/WA render |
+| Method | Endpoint                     | Use                             |
+| ------ | ---------------------------- | ------------------------------- |
+| GET    | `/courses`                   | List published courses          |
+| GET    | `/courses/:id/lessons`       | Lessons for enrolment/scheduler |
+| GET    | `/lessons/:id`               | Full lesson + ussd_screens      |
+| GET    | `/quizzes/:courseId/:week`   | Active quiz questions           |
+| CRUD   | `/admin/lessons`             | CMS authoring                   |
+| POST   | `/admin/lessons/:id/publish` | Publish workflow                |
+| POST   | `/admin/lessons/:id/preview` | Preview USSD/WA render          |
 
 ## Seeding (one-time)
 

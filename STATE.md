@@ -7,7 +7,7 @@
 - **Phase:** Pre-development (Sprint 0 engineering in progress)
 - **Active sprint:** Sprint 0
 - **Last updated:** 2026-07-07
-- **Last agent:** Cursor — local bootstrap + DB seeds
+- **Last agent:** Cursor — CI/CD + pre-commit hooks
 
 ## Completed
 
@@ -45,10 +45,13 @@
 - [x] **S0-53** — Spectral OpenAPI lint (`.spectral.yaml` + `npm run lint:openapi`)
 - [x] **S0-54** — dependency-cruiser boundary rules in CI
 - [x] **S0-57** — `ChannelGateway` / `UssdAdapter` interfaces + mock unit test
+- [x] **S0-29** — Prettier, Husky pre-commit (lint-staged), `format:check` in CI
+- [x] **S0-34** — staging CD workflow (`deploy-staging.yml`; ECS gated on `STAGING_DEPLOY_ENABLED`)
+- [x] **S0-35** — API `Dockerfile` + `.dockerignore` (multi-stage monorepo build)
 
 ## In Progress
 
-- Sprint 0 — staging infra (S0-07+), channel integrations (S0-15+), CD (S0-34)
+- Sprint 0 — staging infra (S0-07+), channel integrations (S0-15+)
 
 ## Blockers
 
@@ -56,60 +59,66 @@
 
 ## Next Actions (ordered)
 
-1. **S0-29** — Prettier + Husky pre-commit (ESLint baseline in place)
-2. **S0-34** — CD workflow (deploy staging on merge to `develop`)
-3. **S0-07+** — AWS staging infra (when DevOps ready)
+1. **S0-07+** — AWS staging infra (VPC, RDS, ECS, ECR) — enables live CD deploy job
+2. **S0-31** — Branch strategy (`main` / `develop` / feature branches) + branch protection
+3. **S0-38** — End-to-end staging deployment smoke test
 4. Content lead: 50 lessons (160–300 words) + 40 MCQ — before Sprint 3
 5. Legal: DPIA + S0-46 (data-governance.md)
 
 ## Decisions Log
 
-| Date | Decision | Rationale |
-|------|----------|-----------|
-| 2026-07-04 | Use **SME Ops** as canonical ops module; Farm Ops = agri vertical | Platform serves kinyozi, salons, retail — not agri-only |
-| 2026-07-04 | Monorepo in `gran/project/` (`apps/` + `packages/` + `wiki/`) | Single workspace — code under apps/packages, specs under wiki/ |
-| 2026-06-28 | Agro-Shop positioned as POS; embedded finance at supplier | Stakeholder input (Izaq Kamau) |
-| 2026-07-04 | Provider-agnostic channel adapters (USSD/WA/SMS) | No vendor lock-in; AT/Meta = Phase 1 defaults |
-| 2026-07-04 | All lesson content from DB/CMS at runtime | `wiki/content/` is seed only; scalable content ops |
-| 2026-07-04 | Modular monolith + async queue for delivery | Horizontal scale; 50k learners target |
-| 2026-07-04 | Red-team gap analysis completed | 73 findings in `verification/gap-analysis-2026-07-04.md` |
-| 2026-07-04 | **Cert criteria (OQ-13):** 7/10 weeks @ 80%, ≥7 assignments, all quizzes, ≥40 confirmations | ADR-001; unified PRD/AS-09 |
-| 2026-07-04 | **Channel (OQ-18):** WhatsApp-primary opt-in; SMS fallback; USSD reg/quiz/pull | Resolves north star vs persona conflict |
-| 2026-07-04 | **Assignments (OQ-16):** Honor DONE for pilot | R-11 fraud risk accepted |
-| 2026-07-04 | **Revenue (OQ-20):** Grant-funded pilot; commercial TBD post-pilot | revenue-model.md |
-| 2026-07-04 | **Identity (OQ-14/15):** One MSISDN owner; agent vouch recovery | ADR-002 |
-| 2026-07-04 | **USSD label (OQ-01):** Run Business | Multi-SME menu |
-| 2026-07-04 | **Cert verify API (OQ-17):** Phase 1 public endpoint | api-spec.md |
-| 2026-07-04 | **Voice/IVR (OQ-19):** Phase 2 defer | Pilot scope |
-| 2026-07-04 | Engineering audit complete — 42 findings, Top 10 pre-Sprint-0 gates | `verification/engineering-audit-2026-07-04.md` |
-| 2026-07-07 | **ADR-003–007 accepted** | Modular monolith, Node/Prisma stack, ChannelGateway, BullMQ→SQS, multi-vertical |
-| 2026-07-07 | Agent core at project root | BRAIN, AGENTS, STATE outside `wiki/`; specs stay in `wiki/` |
-| 2026-07-04 | **Queue (ADR-006):** BullMQ pilot → SQS at 50k+ | OQ-11 closed |
-| 2026-07-04 | **Boundaries (ADR-003):** modular monolith monorepo | Extraction path documented |
-| 2026-07-04 | **Channels (ADR-005):** unified ChannelGateway + outbox/DLQ | Idempotency spec |
-| 2026-07-04 | **Multi-vertical (ADR-007):** verticals + business_profiles tables | Config-driven extensibility |
-| 2026-07-07 | **Local Postgres port 5433** | Avoid conflict with host Postgres on 5432 |
-| 2026-07-07 | **USSD location UX** | County: number (1–47) or name → confirm; browse shows `code name`; sub-county/ward: name search |
+| Date       | Decision                                                                                    | Rationale                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 2026-07-04 | Use **SME Ops** as canonical ops module; Farm Ops = agri vertical                           | Platform serves kinyozi, salons, retail — not agri-only                                         |
+| 2026-07-04 | Monorepo in `gran/project/` (`apps/` + `packages/` + `wiki/`)                               | Single workspace — code under apps/packages, specs under wiki/                                  |
+| 2026-06-28 | Agro-Shop positioned as POS; embedded finance at supplier                                   | Stakeholder input (Izaq Kamau)                                                                  |
+| 2026-07-04 | Provider-agnostic channel adapters (USSD/WA/SMS)                                            | No vendor lock-in; AT/Meta = Phase 1 defaults                                                   |
+| 2026-07-04 | All lesson content from DB/CMS at runtime                                                   | `wiki/content/` is seed only; scalable content ops                                              |
+| 2026-07-04 | Modular monolith + async queue for delivery                                                 | Horizontal scale; 50k learners target                                                           |
+| 2026-07-04 | Red-team gap analysis completed                                                             | 73 findings in `verification/gap-analysis-2026-07-04.md`                                        |
+| 2026-07-04 | **Cert criteria (OQ-13):** 7/10 weeks @ 80%, ≥7 assignments, all quizzes, ≥40 confirmations | ADR-001; unified PRD/AS-09                                                                      |
+| 2026-07-04 | **Channel (OQ-18):** WhatsApp-primary opt-in; SMS fallback; USSD reg/quiz/pull              | Resolves north star vs persona conflict                                                         |
+| 2026-07-04 | **Assignments (OQ-16):** Honor DONE for pilot                                               | R-11 fraud risk accepted                                                                        |
+| 2026-07-04 | **Revenue (OQ-20):** Grant-funded pilot; commercial TBD post-pilot                          | revenue-model.md                                                                                |
+| 2026-07-04 | **Identity (OQ-14/15):** One MSISDN owner; agent vouch recovery                             | ADR-002                                                                                         |
+| 2026-07-04 | **USSD label (OQ-01):** Run Business                                                        | Multi-SME menu                                                                                  |
+| 2026-07-04 | **Cert verify API (OQ-17):** Phase 1 public endpoint                                        | api-spec.md                                                                                     |
+| 2026-07-04 | **Voice/IVR (OQ-19):** Phase 2 defer                                                        | Pilot scope                                                                                     |
+| 2026-07-04 | Engineering audit complete — 42 findings, Top 10 pre-Sprint-0 gates                         | `verification/engineering-audit-2026-07-04.md`                                                  |
+| 2026-07-07 | **ADR-003–007 accepted**                                                                    | Modular monolith, Node/Prisma stack, ChannelGateway, BullMQ→SQS, multi-vertical                 |
+| 2026-07-07 | Agent core at project root                                                                  | BRAIN, AGENTS, STATE outside `wiki/`; specs stay in `wiki/`                                     |
+| 2026-07-04 | **Queue (ADR-006):** BullMQ pilot → SQS at 50k+                                             | OQ-11 closed                                                                                    |
+| 2026-07-04 | **Boundaries (ADR-003):** modular monolith monorepo                                         | Extraction path documented                                                                      |
+| 2026-07-04 | **Channels (ADR-005):** unified ChannelGateway + outbox/DLQ                                 | Idempotency spec                                                                                |
+| 2026-07-04 | **Multi-vertical (ADR-007):** verticals + business_profiles tables                          | Config-driven extensibility                                                                     |
+| 2026-07-07 | **Local Postgres port 5433**                                                                | Avoid conflict with host Postgres on 5432                                                       |
+| 2026-07-07 | **USSD location UX**                                                                        | County: number (1–47) or name → confirm; browse shows `code name`; sub-county/ward: name search |
 
-### Session 2026-07-07 (b)
+### Session 2026-07-07 (c)
 
 **Agent:** Cursor
 
-**Worked on:** Seeds commit, S0-33 CI, S0-53/54/57 verification
+**Worked on:** S0-29 Prettier/Husky, S0-34 staging CD, S0-35 Dockerfile
 
 **Completed:**
-- [x] Commit `ca2db8a` — reference seeds, Kenya locations, USSD location UX specs
-- [x] ESLint flat config + Spectral ruleset; full CI in `.github/workflows/ci.yml`
-- [x] S0-33, S0-53, S0-54, S0-57 marked done in task INDEX
+
+- [x] Prettier + Husky + lint-staged pre-commit; `format:check` in CI
+- [x] `deploy-staging.yml` — build, Docker validate, migration gate, optional ECS deploy
+- [x] Multi-stage `Dockerfile` verified (`docker build` succeeds)
+- [x] S0-29, S0-34, S0-35 marked done in task INDEX
 
 **In progress:**
-- [ ] S0-29 Prettier/Husky
-- [ ] S0-34 CD staging deploy
+
+- [ ] S0-07+ AWS staging infra
+- [ ] S0-38 staging E2E deploy verification
 
 **Blockers:**
+
 - GA-003 content stubs
+- Live ECS deploy blocked until AWS + `STAGING_DEPLOY_ENABLED=true`
 
 **Next actions:**
-1. S0-29 or S0-34 (engineering)
-2. Add git remote when URL available
-3. Enable branch protection on GitHub once remote exists
+
+1. S0-07+ AWS staging (DevOps)
+2. Add git remote + branch protection
+3. S0-31 branch strategy

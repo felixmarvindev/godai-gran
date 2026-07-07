@@ -7,19 +7,25 @@
 **Status:** proposed | accepted | superseded
 
 ## Context
+
 ...
 
 ## Decision
+
 ...
 
 ## Consequences
+
 **Positive:**
+
 - ...
 
 **Negative:**
+
 - ...
 
 ## Alternatives considered
+
 - ...
 ```
 

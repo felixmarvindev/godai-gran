@@ -7,7 +7,7 @@
 
 ## Body (summary)
 
-Great news, {{1}}! Enrolled in *{{2}}*. Duration: {{3}}. First lesson: {{4}} at 8:00 AM.
+Great news, {{1}}! Enrolled in _{{2}}_. Duration: {{3}}. First lesson: {{4}} at 8:00 AM.
 
 ## Meta submission
 

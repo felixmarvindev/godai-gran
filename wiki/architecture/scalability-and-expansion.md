@@ -4,13 +4,13 @@
 
 Build a **formidable, scalable, expandable** platform — not a single-course prototype tied to one vendor or one static content bundle.
 
-| Goal | How |
-|------|-----|
-| Horizontal scale | Stateless API; session state in Redis; workers scale independently |
-| Provider independence | Gateway interfaces — see [provider-abstraction.md](./provider-abstraction.md) |
-| Dynamic content | DB-driven CMS — see [content-delivery.md](./content-delivery.md) |
-| Module expansion | GRAN → SME Ops → Cedric → HIREDD without monolith rewrite |
-| Multi-SME / multi-region | Config-driven verticals and regional providers |
+| Goal                     | How                                                                           |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| Horizontal scale         | Stateless API; session state in Redis; workers scale independently            |
+| Provider independence    | Gateway interfaces — see [provider-abstraction.md](./provider-abstraction.md) |
+| Dynamic content          | DB-driven CMS — see [content-delivery.md](./content-delivery.md)              |
+| Module expansion         | GRAN → SME Ops → Cedric → HIREDD without monolith rewrite                     |
+| Multi-SME / multi-region | Config-driven verticals and regional providers                                |
 
 ## Service boundaries (modular monolith → microservices)
 
@@ -41,59 +41,64 @@ Scheduler (trigger)
             → log delivery
 ```
 
-| Queue option | Phase |
-|--------------|-------|
-| Redis Bull/BullMQ | Phase 1 MVP |
-| AWS SQS + Lambda workers | Scale path |
+| Queue option                | Phase                    |
+| --------------------------- | ------------------------ |
+| Redis Bull/BullMQ           | Phase 1 MVP              |
+| AWS SQS + Lambda workers    | Scale path               |
 | EventBridge scheduled rules | Lesson schedule triggers |
 
 ## Stateless API scaling
 
-| Component | Scaling |
-|-----------|---------|
-| API servers (ECS tasks) | Auto-scale on CPU / request count |
-| Redis | Session cache; consider Redis Cluster at high USSD concurrency |
-| PostgreSQL | Read replicas for reporting; connection pooling (PgBouncer) |
-| Workers | Scale independently from API |
+| Component               | Scaling                                                        |
+| ----------------------- | -------------------------------------------------------------- |
+| API servers (ECS tasks) | Auto-scale on CPU / request count                              |
+| Redis                   | Session cache; consider Redis Cluster at high USSD concurrency |
+| PostgreSQL              | Read replicas for reporting; connection pooling (PgBouncer)    |
+| Workers                 | Scale independently from API                                   |
 
 Target from PRD: 5,000 concurrent USSD sessions; 50,000 enrolled learners Phase 1.
 
 ## Expansion dimensions
 
 ### 1. New courses (content)
+
 Admin CMS only — no deploy. Scheduler picks up published courses.
 
 ### 2. New channels
+
 Implement new `XxxGateway` adapter; register in `channel_providers`. Business logic unchanged.
 
 ### 3. New SME modules
+
 Add package + Godai menu entry + progressive profiling fields. Shared `users` table and MSISDN identity.
 
 ### 4. New regions / MNOs
+
 Add `channel_providers` row per region; webhook ingress per vendor.
 
 ### 5. New languages (future)
+
 `lessons.body_text` keyed by `locale`; template variants per language in `message_templates`.
 
 ## Configuration over code
 
-| Configurable without deploy | Stored in |
-|----------------------------|-----------|
-| Active USSD/SMS/WA provider | `channel_providers` |
-| Lesson schedule time (8 AM) | `system_config` or env |
-| Quiz pass threshold | `courses.pass_mark_pct` |
-| WhatsApp template mapping | `message_templates` |
+| Configurable without deploy   | Stored in                             |
+| ----------------------------- | ------------------------------------- |
+| Active USSD/SMS/WA provider   | `channel_providers`                   |
+| Lesson schedule time (8 AM)   | `system_config` or env                |
+| Quiz pass threshold           | `courses.pass_mark_pct`               |
+| WhatsApp template mapping     | `message_templates`                   |
 | Feature flags (module on/off) | `feature_flags` table or LaunchDarkly |
 
 ## Observability (scale requirement)
 
-| Metric | Alert |
-|--------|-------|
-| API p95 latency | >3s USSD path |
-| Queue depth | Lesson jobs backing up |
-| Provider error rate | Per-provider failover trigger |
-| Delivery success rate | WA/SMS per provider |
-| DB connection pool | Exhaustion |
+| Metric                | Alert                         |
+| --------------------- | ----------------------------- |
+| API p95 latency       | >3s USSD path                 |
+| Queue depth           | Lesson jobs backing up        |
+| Provider error rate   | Per-provider failover trigger |
+| Delivery success rate | WA/SMS per provider           |
+| DB connection pool    | Exhaustion                    |
 
 ## Phase 1 implementation checklist for agents
 

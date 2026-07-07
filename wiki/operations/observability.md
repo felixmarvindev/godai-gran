@@ -28,17 +28,17 @@ All services JSON to stdout → CloudWatch Logs.
 
 ## Metrics catalog
 
-| Metric | Type | Labels | Alert |
-|--------|------|--------|-------|
+| Metric                          | Type      | Labels                | Alert                |
+| ------------------------------- | --------- | --------------------- | -------------------- |
 | `http_request_duration_seconds` | histogram | method, route, status | p95 > 2s USSD routes |
-| `channel_send_total` | counter | channel, status | fail rate > 5% |
-| `ussd_session_duration_seconds` | histogram | flow | p95 > 2s |
-| `ussd_session_drop_total` | counter | flow, reason | spike > 2x baseline |
-| `webhook_dedup_total` | counter | provider | — |
-| `notification_dlq_depth` | gauge | queue | > 10 |
-| `lesson_delivery_lag_seconds` | gauge | — | > 3600 |
-| `quiz_completion_total` | counter | week, passed | — |
-| `enrolment_active_total` | gauge | course | — |
+| `channel_send_total`            | counter   | channel, status       | fail rate > 5%       |
+| `ussd_session_duration_seconds` | histogram | flow                  | p95 > 2s             |
+| `ussd_session_drop_total`       | counter   | flow, reason          | spike > 2x baseline  |
+| `webhook_dedup_total`           | counter   | provider              | —                    |
+| `notification_dlq_depth`        | gauge     | queue                 | > 10                 |
+| `lesson_delivery_lag_seconds`   | gauge     | —                     | > 3600               |
+| `quiz_completion_total`         | counter   | week, passed          | —                    |
+| `enrolment_active_total`        | gauge     | course                | —                    |
 
 ---
 
@@ -53,13 +53,13 @@ All services JSON to stdout → CloudWatch Logs.
 
 ## Alerts & runbooks
 
-| Alert | Severity | Runbook |
-|-------|----------|---------|
-| DLQ depth > 10 | P2 | Retry failed jobs; check provider status |
-| USSD p95 > 2s | P1 | Scale API tasks; check Redis latency |
-| RDS CPU > 80% | P2 | [capacity-plan.md](../architecture/capacity-plan.md) |
-| Webhook sig failures spike | P1 | [threat-model.md](../security/threat-model.md) T-03 |
-| Health check fail | P1 | ECS task restart; check RDS |
+| Alert                      | Severity | Runbook                                              |
+| -------------------------- | -------- | ---------------------------------------------------- |
+| DLQ depth > 10             | P2       | Retry failed jobs; check provider status             |
+| USSD p95 > 2s              | P1       | Scale API tasks; check Redis latency                 |
+| RDS CPU > 80%              | P2       | [capacity-plan.md](../architecture/capacity-plan.md) |
+| Webhook sig failures spike | P1       | [threat-model.md](../security/threat-model.md) T-03  |
+| Health check fail          | P1       | ECS task restart; check RDS                          |
 
 Runbook links: `wiki/operations/runbooks/` (create per alert in Sprint 1).
 

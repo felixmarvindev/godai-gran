@@ -12,11 +12,11 @@ Embedded micro-finance tied to learning completion and operational data.
 
 ## Products (draft)
 
-| Product | Trigger |
-|---------|---------|
-| Input credit at POS | Agro-shop or salon supplier checkout |
-| Working capital | Ops history + certification |
-| Seasonal farm credit | Harvest cycle data |
+| Product              | Trigger                              |
+| -------------------- | ------------------------------------ |
+| Input credit at POS  | Agro-shop or salon supplier checkout |
+| Working capital      | Ops history + certification          |
+| Seasonal farm credit | Harvest cycle data                   |
 
 ## Channels
 

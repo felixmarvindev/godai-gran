@@ -27,11 +27,11 @@ Hire Workers (employer side)
 
 ## Pathways
 
-| Pathway | Flow |
-|---------|------|
-| Graduate | Qualification → field of study → profile |
-| Apprenticeship | Interest area → available programs |
-| Skilled jobs | Certification-based matching |
+| Pathway        | Flow                                     |
+| -------------- | ---------------------------------------- |
+| Graduate       | Qualification → field of study → profile |
+| Apprenticeship | Interest area → available programs       |
+| Skilled jobs   | Certification-based matching             |
 
 ## Portable credential
 

@@ -9,18 +9,18 @@ Use this when onboarding, deploying, or recovering an environment.
 
 ## Parity matrix
 
-| Step | Local | Staging | Production |
-|------|-------|---------|------------|
-| **Secrets** | `.env` from `.env.example` | AWS Secrets Manager | AWS Secrets Manager |
-| **Postgres** | `docker compose up -d` (port **5433**) | RDS PostgreSQL 16 | RDS PostgreSQL 16 |
-| **Redis** | `docker compose up -d` (port 6379) | ElastiCache Redis 7 | ElastiCache Redis 7 |
-| **Install deps** | `npm install` | CI / Docker build | CI / Docker build |
-| **Generate client** | `npm run db:generate` | in Docker build | in Docker build |
-| **Migrations** | `npx prisma migrate dev --name <desc>` | `npx prisma migrate deploy` | `npx prisma migrate deploy` |
-| **Reference seed** | `npm run db:seed` | one-off job after migrate | reference data only (no demo users) |
-| **Run API** | `npm run dev` | ECS service | ECS service |
-| **Smoke test** | `GET /health` → 200 | `GET /health` → 200 | `GET /health` → 200 + alarms |
-| **CI gates** | run before push | PR required checks | merge to `main` + approval |
+| Step                | Local                                  | Staging                     | Production                          |
+| ------------------- | -------------------------------------- | --------------------------- | ----------------------------------- |
+| **Secrets**         | `.env` from `.env.example`             | AWS Secrets Manager         | AWS Secrets Manager                 |
+| **Postgres**        | `docker compose up -d` (port **5433**) | RDS PostgreSQL 16           | RDS PostgreSQL 16                   |
+| **Redis**           | `docker compose up -d` (port 6379)     | ElastiCache Redis 7         | ElastiCache Redis 7                 |
+| **Install deps**    | `npm install`                          | CI / Docker build           | CI / Docker build                   |
+| **Generate client** | `npm run db:generate`                  | in Docker build             | in Docker build                     |
+| **Migrations**      | `npx prisma migrate dev --name <desc>` | `npx prisma migrate deploy` | `npx prisma migrate deploy`         |
+| **Reference seed**  | `npm run db:seed`                      | one-off job after migrate   | reference data only (no demo users) |
+| **Run API**         | `npm run dev`                          | ECS service                 | ECS service                         |
+| **Smoke test**      | `GET /health` → 200                    | `GET /health` → 200         | `GET /health` → 200 + alarms        |
+| **CI gates**        | run before push                        | PR required checks          | merge to `main` + approval          |
 
 See also: [cicd.md](./cicd.md), [infrastructure.md](./infrastructure.md), [observability.md](./observability.md).
 
@@ -79,13 +79,13 @@ curl http://localhost:3000/health
 
 ## Database operations
 
-| Action | Local | Staging / Prod |
-|--------|-------|----------------|
-| Create migration | `prisma migrate dev --name <desc>` | PR review + CI |
-| Apply migrations | `prisma migrate dev` or `deploy` | `prisma migrate deploy` only |
-| Seed reference data | `npm run db:seed` | Job after migrate (documented in PR) |
-| Rollback app | restart / git revert | ECS task definition revert |
-| Rollback DB | reset volume (local only) | forward migration preferred; no auto-down |
+| Action              | Local                              | Staging / Prod                            |
+| ------------------- | ---------------------------------- | ----------------------------------------- |
+| Create migration    | `prisma migrate dev --name <desc>` | PR review + CI                            |
+| Apply migrations    | `prisma migrate dev` or `deploy`   | `prisma migrate deploy` only              |
+| Seed reference data | `npm run db:seed`                  | Job after migrate (documented in PR)      |
+| Rollback app        | restart / git revert               | ECS task definition revert                |
+| Rollback DB         | reset volume (local only)          | forward migration preferred; no auto-down |
 
 Destructive migrations require ADR link + manual approval ([cicd.md](./cicd.md)).
 
@@ -93,14 +93,14 @@ Destructive migrations require ADR link + manual approval ([cicd.md](./cicd.md))
 
 ## Seed scope (Sprint 0)
 
-| Data | Task | Idempotent |
-|------|------|------------|
-| `verticals` (`farm-ops`) | S0-58 | upsert by slug |
-| Kenya counties | S0-41 | [kmacharia/kenyanCounties](https://github.com/kmacharia/kenyanCounties) |
-| Kenya sub-counties | S0-41 | same + constituency fallback from ward source |
-| Kenya wards | S0-41 | [samAricha/Counties-County-Sub-county-wards-in-Kenya](https://github.com/samAricha/Counties-County-Sub-county-wards-in-Kenya) |
-| Avocado course + 50 lesson stubs | S0-42 | upsert by course + lesson number |
-| 10 quiz stubs (5 questions each) | S0-43 | upsert by course + week |
+| Data                             | Task  | Idempotent                                                                                                                    |
+| -------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `verticals` (`farm-ops`)         | S0-58 | upsert by slug                                                                                                                |
+| Kenya counties                   | S0-41 | [kmacharia/kenyanCounties](https://github.com/kmacharia/kenyanCounties)                                                       |
+| Kenya sub-counties               | S0-41 | same + constituency fallback from ward source                                                                                 |
+| Kenya wards                      | S0-41 | [samAricha/Counties-County-Sub-county-wards-in-Kenya](https://github.com/samAricha/Counties-County-Sub-county-wards-in-Kenya) |
+| Avocado course + 50 lesson stubs | S0-42 | upsert by course + lesson number                                                                                              |
+| 10 quiz stubs (5 questions each) | S0-43 | upsert by course + week                                                                                                       |
 
 Counties, sub-counties, and wards are vendored from [kmacharia/kenyanCounties](https://github.com/kmacharia/kenyanCounties) and [samAricha/Counties-County-Sub-county-wards-in-Kenya](https://github.com/samAricha/Counties-County-Sub-county-wards-in-Kenya) in `prisma/seeds/data/kenya/`.
 
@@ -121,6 +121,6 @@ Counties, sub-counties, and wards are vendored from [kmacharia/kenyanCounties](h
 
 ## Session log
 
-| Date | Change |
-|------|--------|
+| Date       | Change                                                                |
+| ---------- | --------------------------------------------------------------------- |
 | 2026-07-07 | Initial runbook; local Postgres port 5433; seed tasks S0-41–43, S0-58 |

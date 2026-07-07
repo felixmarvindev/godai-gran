@@ -11,6 +11,7 @@ By continuing, you agree to our Terms & Data Policy.
 ```
 
 Godai registration equivalent:
+
 ```
 Godai collects your data to provide learning, jobs, farming and finance services.
 1. Accept
@@ -19,21 +20,21 @@ Godai collects your data to provide learning, jobs, farming and finance services
 
 On **Agree**, persist row in `consent_logs`:
 
-| Field | Value |
-|-------|-------|
-| `consent_type` | `registration` |
+| Field            | Value                                         |
+| ---------------- | --------------------------------------------- |
+| `consent_type`   | `registration`                                |
 | `policy_version` | Current published version (e.g. `2026-07-01`) |
-| `channel` | `ussd` \| `field_agent` |
-| `granted_at` | Timestamp |
+| `channel`        | `ussd` \| `field_agent`                       |
+| `granted_at`     | Timestamp                                     |
 
 ## PII collected
 
-| Field | Purpose | Retention |
-|-------|---------|-----------|
-| Full name | Identification | Active account + policy period |
-| National ID | KYC, reporting | Encrypted; not in logs |
-| MSISDN | Identity, delivery | Active account |
-| Location | Targeting, reporting | Active account |
+| Field       | Purpose              | Retention                      |
+| ----------- | -------------------- | ------------------------------ |
+| Full name   | Identification       | Active account + policy period |
+| National ID | KYC, reporting       | Encrypted; not in logs         |
+| MSISDN      | Identity, delivery   | Active account                 |
+| Location    | Targeting, reporting | Active account                 |
 
 ## Cross-module consent (Phase 2 — Cedric)
 

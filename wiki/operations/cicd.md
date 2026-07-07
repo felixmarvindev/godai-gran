@@ -8,11 +8,11 @@
 
 ## Environments
 
-| Env | Branch trigger | URL |
-|-----|----------------|-----|
-| local | — | `http://localhost:3000` |
-| staging | merge to `develop` | `https://staging-api.godai.africa` |
-| production | merge to `main` + manual approval | `https://api.godai.africa` |
+| Env        | Branch trigger                    | URL                                |
+| ---------- | --------------------------------- | ---------------------------------- |
+| local      | —                                 | `http://localhost:3000`            |
+| staging    | merge to `develop`                | `https://staging-api.godai.africa` |
+| production | merge to `main` + manual approval | `https://api.godai.africa`         |
 
 ---
 
@@ -32,7 +32,7 @@ jobs:
   openapi:
     - npx @stoplight/spectral lint wiki/api/godai-v1.yaml
   boundaries:
-    - npm run lint:boundaries  # dependency-cruiser
+    - npm run lint:boundaries # dependency-cruiser
   security:
     - npm audit --audit-level=critical
 ```
@@ -51,7 +51,7 @@ jobs:
     - npm run build
     - docker build + push ECR
     - ecs deploy godai-api-staging
-    - run prisma migrate deploy  # migration gate
+    - run prisma migrate deploy # migration gate
     - smoke: GET /health → 200
 ```
 
@@ -67,10 +67,10 @@ jobs:
 
 ## Secrets
 
-| Secret | Store |
-|--------|-------|
-| DATABASE_URL | AWS Secrets Manager |
-| Provider keys | Secrets Manager per provider |
+| Secret        | Store                                |
+| ------------- | ------------------------------------ |
+| DATABASE_URL  | AWS Secrets Manager                  |
+| Provider keys | Secrets Manager per provider         |
 | GITHUB deploy | OIDC → IAM role (no long-lived keys) |
 
 ---
@@ -93,3 +93,21 @@ FEATURE_SMS_FALLBACK=true
 3. Notify #godai-incidents Slack channel
 
 See [infrastructure.md](./infrastructure.md) for IaC and [environment-runbook.md](./environment-runbook.md) for local/staging/prod parity steps.
+
+---
+
+## Staging deploy gate (GitHub)
+
+The `deploy` job in `.github/workflows/deploy-staging.yml` runs only when repository variable **`STAGING_DEPLOY_ENABLED`** is `true`.
+
+| Name                     | Type     | Purpose                                                     |
+| ------------------------ | -------- | ----------------------------------------------------------- |
+| `STAGING_DEPLOY_ENABLED` | variable | Set `true` when AWS staging exists                          |
+| `AWS_DEPLOY_ROLE_ARN`    | secret   | OIDC IAM role for GitHub Actions                            |
+| `AWS_REGION`             | variable | Default `af-south-1`                                        |
+| `ECR_REPOSITORY`         | variable | Default `godai-api`                                         |
+| `ECS_CLUSTER`            | variable | Default `godai-staging`                                     |
+| `ECS_SERVICE`            | variable | Default `godai-api-staging`                                 |
+| `STAGING_API_URL`        | variable | Smoke test URL (default `https://staging-api.godai.africa`) |
+
+Until AWS is provisioned (S0-07+), pushes to `develop` still run **verify** (build + Docker) and **migrate** (CI Postgres migration gate) jobs.

@@ -16,7 +16,7 @@ async function main() {
   const wardCount = await prisma.location.count({ where: { level: 3 } });
   const subcountyCount = await prisma.location.count({ where: { level: 2 } });
   console.log(
-    `  locations: ${locationStats.counties} counties, ${subcountyCount} subcounties (${locationStats.subcounties} admin + ${locationStats.constituenciesAdded} from ward source), ${wardCount} wards`,
+    `  locations: ${locationStats.counties} counties, ${subcountyCount} subcounties (${locationStats.subcounties} admin + ${locationStats.constituenciesAdded} from ward source), ${wardCount} wards`
   );
 
   const courseId = await seedCourse(prisma, verticalId);

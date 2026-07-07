@@ -4,13 +4,13 @@ Reference competitors for GRAN positioning. Validate differentiation in 50-user 
 
 ## Comparison matrix
 
-| Platform | Channels | Primary focus | Certification | Multi-SME / finance flywheel | GRAN differentiation |
-|----------|----------|---------------|---------------|------------------------------|----------------------|
-| **Arifu** | SMS, app | Microlearning, partnerships | Partner certs | Limited ops/finance | Godai USSD depth + SME Ops roadmap |
-| **DigiFarm** (Safaricom) | USSD, app | Safaricom farmer services, inputs | DigiFarm records | Input credit via Safaricom | Independent multi-SME platform; not MNO-tied |
-| **iShamba** | SMS, call centre | Agronomy Q&A | Informal | None | Structured 10-week curriculum + cert |
-| **M-Kulima** | Varies | Agri extension content | Varies | Limited | Unified MSISDN across learn → ops → finance |
-| **GRAN / Godai** | USSD, WhatsApp, SMS | Structured courses + cert | GRAN platform cert + verify API | Phase 2: SME Ops, Cedric, HIREDD, Mama Fresh | End-to-end SME flywheel on one *384# code |
+| Platform                 | Channels            | Primary focus                     | Certification                   | Multi-SME / finance flywheel                 | GRAN differentiation                         |
+| ------------------------ | ------------------- | --------------------------------- | ------------------------------- | -------------------------------------------- | -------------------------------------------- |
+| **Arifu**                | SMS, app            | Microlearning, partnerships       | Partner certs                   | Limited ops/finance                          | Godai USSD depth + SME Ops roadmap           |
+| **DigiFarm** (Safaricom) | USSD, app           | Safaricom farmer services, inputs | DigiFarm records                | Input credit via Safaricom                   | Independent multi-SME platform; not MNO-tied |
+| **iShamba**              | SMS, call centre    | Agronomy Q&A                      | Informal                        | None                                         | Structured 10-week curriculum + cert         |
+| **M-Kulima**             | Varies              | Agri extension content            | Varies                          | Limited                                      | Unified MSISDN across learn → ops → finance  |
+| **GRAN / Godai**         | USSD, WhatsApp, SMS | Structured courses + cert         | GRAN platform cert + verify API | Phase 2: SME Ops, Cedric, HIREDD, Mama Fresh | End-to-end SME flywheel on one *384# code    |
 
 ## Arifu
 

@@ -43,7 +43,10 @@ const replacements = [
   ["specs in `wiki/`", "specs in `wiki/`"],
   ["+ `wiki/`", "+ `wiki/`"],
   ["under wiki/", "under wiki/"],
-  ["gran/project/` (`apps/` + `packages/` + `wiki/`)", "gran/project/` (`apps/` + `packages/` + `wiki/`)"] ,
+  [
+    "gran/project/` (`apps/` + `packages/` + `wiki/`)",
+    "gran/project/` (`apps/` + `packages/` + `wiki/`)",
+  ],
 ];
 
 const exts = new Set([".md", ".yml", ".yaml", ".ts", ".prisma", ".mjs", ".cjs"]);

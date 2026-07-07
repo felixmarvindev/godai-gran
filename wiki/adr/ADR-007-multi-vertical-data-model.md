@@ -37,12 +37,12 @@ courses.vertical_id  -- FK to verticals (nullable for cross-cutting)
 
 ### Extensibility test: "Add Boda Ops"
 
-| Change | Location |
-|--------|----------|
-| Insert vertical row | DB seed / admin |
-| Add course content | CMS |
+| Change                     | Location                                           |
+| -------------------------- | -------------------------------------------------- |
+| Insert vertical row        | DB seed / admin                                    |
+| Add course content         | CMS                                                |
 | Add `metadata_json` schema | `packages/sme-ops/verticals/boda-ops.ts` (Phase 2) |
-| Menu entries | `menu_config_json` on vertical |
+| Menu entries               | `menu_config_json` on vertical                     |
 
 **Target:** ≤1 new package module + config, not edits to GRAN core.
 

@@ -6,11 +6,11 @@ Generic pattern for **input suppliers** and **product distributors** across vert
 
 **Point-of-sale system** for merchants who sell to SME operators.
 
-| Vertical | Supplier example |
-|----------|------------------|
+| Vertical    | Supplier example                        |
+| ----------- | --------------------------------------- |
 | Agriculture | Agro-shop (seed, fertilizer, pesticide) |
-| Services | Beauty/product distributor to salons |
-| Retail | Wholesaler to dukas |
+| Services    | Beauty/product distributor to salons    |
+| Retail      | Wholesaler to dukas                     |
 
 ## Core flows
 

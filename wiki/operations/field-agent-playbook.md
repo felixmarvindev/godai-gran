@@ -6,13 +6,13 @@ See also: [pilot-runbook.md](./pilot-runbook.md), [ADR-002](../adr/ADR-002-ident
 
 ## Role
 
-| Responsibility | Detail |
-|----------------|--------|
+| Responsibility           | Detail                                                    |
+| ------------------------ | --------------------------------------------------------- |
 | Bulk assist registration | Help farmers complete USSD *384# or agent-assisted signup |
-| Identity vouch | Verify National ID in person for SIM swap recovery |
-| L2 support | Troubleshoot lesson delivery, quiz access, OTP issues |
-| Dropout outreach | Call farmers inactive 14+ days (from admin export) |
-| Progress monitoring | Weekly check: registrations, Week 1 confirm rate |
+| Identity vouch           | Verify National ID in person for SIM swap recovery        |
+| L2 support               | Troubleshoot lesson delivery, quiz access, OTP issues     |
+| Dropout outreach         | Call farmers inactive 14+ days (from admin export)        |
+| Progress monitoring      | Weekly check: registrations, Week 1 confirm rate          |
 
 ## Agent-assisted registration
 
@@ -37,20 +37,20 @@ Use when farmer cannot complete USSD alone (literacy, shared phone, OTP failure)
 
 ## KPIs (pilot)
 
-| Metric | Target |
-|--------|--------|
-| Assisted registrations / week | Per county plan |
-| Registration completion (assisted) | >90% |
-| Day 1 lesson confirm (assisted cohort) | >85% |
-| Week 4 retention (assisted) | >55% |
+| Metric                                 | Target          |
+| -------------------------------------- | --------------- |
+| Assisted registrations / week          | Per county plan |
+| Registration completion (assisted)     | >90%            |
+| Day 1 lesson confirm (assisted cohort) | >85%            |
+| Week 4 retention (assisted)            | >55%            |
 
 ## Escalation
 
-| Tier | Channel | Who |
-|------|---------|-----|
-| L1 | USSD HELP keyword | Auto message |
-| L2 | Field agent (this playbook) | Agnes / county agents |
-| L3 | Farmer support MSISDN | **+254 XXX XXX XXX** (TBD — publish before pilot) |
+| Tier | Channel                     | Who                                               |
+| ---- | --------------------------- | ------------------------------------------------- |
+| L1   | USSD HELP keyword           | Auto message                                      |
+| L2   | Field agent (this playbook) | Agnes / county agents                             |
+| L3   | Farmer support MSISDN       | **+254 XXX XXX XXX** (TBD — publish before pilot) |
 
 Do **not** direct farmers to internal Slack.
 

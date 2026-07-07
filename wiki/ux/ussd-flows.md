@@ -4,11 +4,11 @@ Short code: `*384#`
 
 ## Entry routing
 
-| Condition | Route |
-|-----------|-------|
-| New MSISDN | Registration flow |
-| Registered, no enrolment | Enrolment flow |
-| Active enrolment | Main learning menu |
+| Condition                | Route              |
+| ------------------------ | ------------------ |
+| New MSISDN               | Registration flow  |
+| Registered, no enrolment | Enrolment flow     |
+| Active enrolment         | Main learning menu |
 
 ## Registration (screens 1–10)
 
@@ -39,12 +39,12 @@ Short code: `*384#`
 
 ### Flow (county)
 
-| Step | Screen | Type | Content |
-|------|--------|------|---------|
-| A | Entry prompt | CON + text | `Enter county no. (1-47) or name:` |
-| B | Results / lookup | CON | See rules below |
-| C | Confirm (single match) | CON | `21 Murang'a County? 1. Yes 2. No, try again` |
-| D | No results | CON | `No match. 1. Try again 2. Browse list` |
+| Step | Screen                 | Type       | Content                                       |
+| ---- | ---------------------- | ---------- | --------------------------------------------- |
+| A    | Entry prompt           | CON + text | `Enter county no. (1-47) or name:`            |
+| B    | Results / lookup       | CON        | See rules below                               |
+| C    | Confirm (single match) | CON        | `21 Murang'a County? 1. Yes 2. No, try again` |
+| D    | No results             | CON        | `No match. 1. Try again 2. Browse list`       |
 
 ### Flow (sub-county → ward)
 
@@ -52,23 +52,23 @@ Same A–D pattern; prompt is name only (`Enter sub-county name:` / `Enter ward 
 
 ### Input rules (county step A)
 
-| Input | Behaviour |
-|-------|-----------|
+| Input                                 | Behaviour                                                                  |
+| ------------------------------------- | -------------------------------------------------------------------------- |
 | **1–47** (or `01`, `021` zero-padded) | Lookup `locations` where `level = 1` and `code` matches → step C (confirm) |
-| **2+ letter text** | Name search → step B |
-| **Invalid number** (0, 48, 99) | Step D (no match) |
-| **1 digit that is 1–9** | Treat as county code `01`–`09` (not as menu selection) |
+| **2+ letter text**                    | Name search → step B                                                       |
+| **Invalid number** (0, 48, 99)        | Step D (no match)                                                          |
+| **1 digit that is 1–9**               | Treat as county code `01`–`09` (not as menu selection)                     |
 
 Display county code on confirm and in browse lists: **`{code} {name}`** (e.g. `21 Murang'a`).
 
 ### Result rules (name search — step B)
 
-| Matches | Behaviour |
-|---------|-----------|
-| **0** | Go to step D (retry or browse) |
-| **1** | Go to step C (confirm Yes/No) |
+| Matches | Behaviour                                                                           |
+| ------- | ----------------------------------------------------------------------------------- |
+| **0**   | Go to step D (retry or browse)                                                      |
+| **1**   | Go to step C (confirm Yes/No)                                                       |
 | **2–6** | Numbered list with `code name` where code exists; user picks → store ID, next level |
-| **>6** | Show top 6 by relevance + `7. Refine search` |
+| **>6**  | Show top 6 by relevance + `7. Refine search`                                        |
 
 ### Matching (backend)
 
@@ -96,15 +96,15 @@ From step D option 2: paginated list **`{code} {name}`** — 6 items + `7. More.
 
 ### UAT focus
 
-| ID | Scenario |
-|----|----------|
+| ID    | Scenario                                         |
+| ----- | ------------------------------------------------ |
 | TC-18 | Browse fallback: More...; items show `code name` |
-| TC-21 | Name `muranga` → confirm `21 Murang'a` |
-| TC-22 | Name `ki` → multiple results → pick one |
-| TC-23 | Name `zzzz` → no results → retry |
-| TC-24 | Sub-county/ward scoped to selected parent |
-| TC-25 | Number `21` → confirm `21 Murang'a` |
-| TC-26 | Invalid number `48` → no match |
+| TC-21 | Name `muranga` → confirm `21 Murang'a`           |
+| TC-22 | Name `ki` → multiple results → pick one          |
+| TC-23 | Name `zzzz` → no results → retry                 |
+| TC-24 | Sub-county/ward scoped to selected parent        |
+| TC-25 | Number `21` → confirm `21 Murang'a`              |
+| TC-26 | Invalid number `48` → no match                   |
 
 Pilot UAT (`pilot-runbook.md`): primary paths **Murang'a** and **Kisii** — no need to walk all 47 counties manually.
 

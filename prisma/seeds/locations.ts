@@ -49,9 +49,7 @@ function parseCountyCsv(content: string): Array<{ code: string; name: string }> 
     });
 }
 
-function parseSubcountyCsv(
-  content: string,
-): Array<{ countyCode: string; name: string }> {
+function parseSubcountyCsv(content: string): Array<{ countyCode: string; name: string }> {
   return content
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -104,12 +102,8 @@ export async function seedLocations(prisma: PrismaClient): Promise<{
   wards: number;
   constituenciesAdded: number;
 }> {
-  const counties = parseCountyCsv(
-    readFileSync(join(dataDir, COUNTY_CSV), "utf8"),
-  );
-  const subcounties = parseSubcountyCsv(
-    readFileSync(join(dataDir, SUBCOUNTY_CSV), "utf8"),
-  );
+  const counties = parseCountyCsv(readFileSync(join(dataDir, COUNTY_CSV), "utf8"));
+  const subcounties = parseSubcountyCsv(readFileSync(join(dataDir, SUBCOUNTY_CSV), "utf8"));
   const wards = parseWardsCsv(readFileSync(join(dataDir, WARDS_CSV), "utf8"));
 
   const countyIdByCode = new Map<string, number>();
@@ -152,10 +146,7 @@ export async function seedLocations(prisma: PrismaClient): Promise<{
       },
     });
 
-    subcountyIdByKey.set(
-      subcountyMapKey(subcounty.countyCode, subcounty.name),
-      record.id,
-    );
+    subcountyIdByKey.set(subcountyMapKey(subcounty.countyCode, subcounty.name), record.id);
   }
 
   let constituenciesAdded = 0;
@@ -179,13 +170,10 @@ export async function seedLocations(prisma: PrismaClient): Promise<{
     constituenciesAdded += 1;
   }
 
-  const wardCreates: Array<{ level: number; name: string; parentId: number }> =
-    [];
+  const wardCreates: Array<{ level: number; name: string; parentId: number }> = [];
 
   for (const row of wards) {
-    const parentId = subcountyIdByKey.get(
-      subcountyMapKey(row.countyCode, row.constituency),
-    );
+    const parentId = subcountyIdByKey.get(subcountyMapKey(row.countyCode, row.constituency));
     if (!parentId) continue;
 
     wardCreates.push({

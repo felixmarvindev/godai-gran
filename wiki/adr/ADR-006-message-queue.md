@@ -15,12 +15,12 @@ Lesson fan-out to N users, WhatsApp template sends, and SMS fallback must not bl
 
 ### Queue topology (Phase 1)
 
-| Queue | Purpose | Concurrency |
-|-------|---------|-------------|
-| `notifications:high` | USSD-related, OTP, quiz results | 10 workers |
-| `notifications:bulk` | Daily lesson push, reminders | 5 workers (rate-limited) |
-| `webhooks:ingress` | Async webhook processing | 20 workers |
-| `scheduler:lessons` | Cron-triggered lesson selection | 2 workers |
+| Queue                | Purpose                         | Concurrency              |
+| -------------------- | ------------------------------- | ------------------------ |
+| `notifications:high` | USSD-related, OTP, quiz results | 10 workers               |
+| `notifications:bulk` | Daily lesson push, reminders    | 5 workers (rate-limited) |
+| `webhooks:ingress`   | Async webhook processing        | 20 workers               |
+| `scheduler:lessons`  | Cron-triggered lesson selection | 2 workers                |
 
 ### Job payload standard
 

@@ -21,7 +21,7 @@
 
 1. ...
 2. ...
-(max 5 screens, 182 chars each)
+   (max 5 screens, 182 chars each)
 
 ## Quiz link
 

@@ -36,11 +36,11 @@ project/
 
 ### Extraction path (when to split)
 
-| Trigger | Action |
-|---------|--------|
-| >50k DAU or team >5 engineers on one module | Extract hottest module to separate deployable |
-| Independent scaling need (e.g. Cedric batch jobs) | Move module + its tables to separate service |
-| Different compliance zone (finance) | Cedric → isolated service with event-only coupling |
+| Trigger                                           | Action                                             |
+| ------------------------------------------------- | -------------------------------------------------- |
+| >50k DAU or team >5 engineers on one module       | Extract hottest module to separate deployable      |
+| Independent scaling need (e.g. Cedric batch jobs) | Move module + its tables to separate service       |
+| Different compliance zone (finance)               | Cedric → isolated service with event-only coupling |
 
 Until then: single ECS service, single PostgreSQL, Redis, queue workers as separate processes.
 

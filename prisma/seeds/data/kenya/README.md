@@ -2,11 +2,11 @@
 
 ## Sources
 
-| Level | Source | File |
-|-------|--------|------|
-| Counties | [kmacharia/kenyanCounties](https://github.com/kmacharia/kenyanCounties) | `county.csv` |
-| Sub-counties (admin) | [kmacharia/kenyanCounties](https://github.com/kmacharia/kenyanCounties) | `subcounties.csv` |
-| Wards | [samAricha/Counties-County-Sub-county-wards-in-Kenya](https://github.com/samAricha/Counties-County-Sub-county-wards-in-Kenya) | `counties-constituencies-wards.csv` |
+| Level                | Source                                                                                                                        | File                                |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Counties             | [kmacharia/kenyanCounties](https://github.com/kmacharia/kenyanCounties)                                                       | `county.csv`                        |
+| Sub-counties (admin) | [kmacharia/kenyanCounties](https://github.com/kmacharia/kenyanCounties)                                                       | `subcounties.csv`                   |
+| Wards                | [samAricha/Counties-County-Sub-county-wards-in-Kenya](https://github.com/samAricha/Counties-County-Sub-county-wards-in-Kenya) | `counties-constituencies-wards.csv` |
 
 Wards are linked to sub-counties by matching **constituency** names (samAricha) to administrative sub-county names (kmacharia) within the same county code. Unmatched constituencies are inserted as additional level-2 rows so every ward has a parent.
 

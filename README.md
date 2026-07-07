@@ -49,7 +49,19 @@ npm run lint:openapi      # Spectral on wiki/api/godai-v1.yaml
 
 GitHub Actions runs the same steps on every PR (see [.github/workflows/ci.yml](./.github/workflows/ci.yml)).
 
+Pre-commit hooks (Husky + lint-staged) run `prettier` and `eslint --fix` on staged files after `npm install`.
+
 **OpenAPI:** edit [wiki/api/godai-v1.yaml](./wiki/api/godai-v1.yaml); ruleset in [.spectral.yaml](./.spectral.yaml) (`spectral:oas`). Extend paths/schemas as endpoints are implemented — see [wiki/architecture/api-spec.md](./wiki/architecture/api-spec.md).
+
+## Staging CD
+
+Pushes to `develop` trigger [.github/workflows/deploy-staging.yml](./.github/workflows/deploy-staging.yml):
+
+1. Build + Docker image validation
+2. `prisma migrate deploy` against a CI Postgres service (migration gate)
+3. ECS deploy (only when `STAGING_DEPLOY_ENABLED=true` repo variable is set and AWS secrets configured)
+
+See [wiki/operations/cicd.md](./wiki/operations/cicd.md) for required GitHub secrets/variables.
 
 ## Source PDFs
 

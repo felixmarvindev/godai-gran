@@ -2,24 +2,24 @@
 
 ## Africa's Talking
 
-| Task | Owner | Notes |
-|------|-------|-------|
-| Sandbox funding | PM | Day 1 Sprint 0 |
-| USSD app + shortcode | Integration | Simulator then real SIM test Day 8 |
-| Live shortcode request | PM | Day 3 — lead time variable |
-| SMS sender ID "GRAN" | Integration | 3–5 business days |
-| Webhook URL | DevOps | staging → production cutover |
-| Session cost monitoring | PM | ~KES 0.50–2.00/session |
+| Task                    | Owner       | Notes                              |
+| ----------------------- | ----------- | ---------------------------------- |
+| Sandbox funding         | PM          | Day 1 Sprint 0                     |
+| USSD app + shortcode    | Integration | Simulator then real SIM test Day 8 |
+| Live shortcode request  | PM          | Day 3 — lead time variable         |
+| SMS sender ID "GRAN"    | Integration | 3–5 business days                  |
+| Webhook URL             | DevOps      | staging → production cutover       |
+| Session cost monitoring | PM          | ~KES 0.50–2.00/session             |
 
 ## Meta WhatsApp
 
-| Task | Owner | Notes |
-|------|-------|-------|
-| Business verification | PM | Dedicated SIM |
-| Template submission | Integration | Day 5 — all 12 |
-| Approval tracking | Integration | Daily Days 6–10 |
-| Rejection resubmit | Integration | Within 24h |
-| Escalation | PM | If >14 days delayed |
+| Task                  | Owner       | Notes               |
+| --------------------- | ----------- | ------------------- |
+| Business verification | PM          | Dedicated SIM       |
+| Template submission   | Integration | Day 5 — all 12      |
+| Approval tracking     | Integration | Daily Days 6–10     |
+| Rejection resubmit    | Integration | Within 24h          |
+| Escalation            | PM          | If >14 days delayed |
 
 ## SMS costs
 

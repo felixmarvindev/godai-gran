@@ -4,21 +4,21 @@ Integrations are **pluggable providers** configured in `channel_providers`, not 
 
 ## USSD providers
 
-| Vendor | Phase | Sprint 0 | Adapter package |
-|--------|-------|----------|-----------------|
-| **Africa's Talking** | 1 (default) | S0-15–S0-18 | `channels/ussd/africas-talking` |
-| Safaricom direct | 2+ | — | `channels/ussd/safaricom` |
-| Other aggregators | 2+ | — | New adapter implementing `UssdGateway` |
+| Vendor               | Phase       | Sprint 0    | Adapter package                        |
+| -------------------- | ----------- | ----------- | -------------------------------------- |
+| **Africa's Talking** | 1 (default) | S0-15–S0-18 | `channels/ussd/africas-talking`        |
+| Safaricom direct     | 2+          | —           | `channels/ussd/safaricom`              |
+| Other aggregators    | 2+          | —           | New adapter implementing `UssdGateway` |
 
 Webhook: `/webhooks/ussd/africas-talking` (not generic `/api/ussd/session` without vendor scope).
 
 ## WhatsApp providers
 
-| Vendor | Phase | Sprint 0 | Adapter package |
-|--------|-------|----------|-----------------|
-| **Meta Cloud API** | 1 (default) | S0-19–S0-23 | `channels/whatsapp/meta` |
-| Twilio WhatsApp | 2+ | — | `channels/whatsapp/twilio` |
-| 360dialog / Gupshup | 2+ | — | New adapter |
+| Vendor              | Phase       | Sprint 0    | Adapter package            |
+| ------------------- | ----------- | ----------- | -------------------------- |
+| **Meta Cloud API**  | 1 (default) | S0-19–S0-23 | `channels/whatsapp/meta`   |
+| Twilio WhatsApp     | 2+          | —           | `channels/whatsapp/twilio` |
+| 360dialog / Gupshup | 2+          | —           | New adapter                |
 
 Webhook: `/webhooks/whatsapp/meta`
 
@@ -26,24 +26,24 @@ Templates stored in `message_templates` with `provider` + `external_name` — sc
 
 ## SMS providers
 
-| Vendor | Phase | Sprint 0 | Adapter package |
-|--------|-------|----------|-----------------|
-| **Africa's Talking** | 1 (default) | S0-24 | `channels/sms/africas-talking` |
-| Twilio / Vonage | 2+ | — | New adapter |
+| Vendor               | Phase       | Sprint 0 | Adapter package                |
+| -------------------- | ----------- | -------- | ------------------------------ |
+| **Africa's Talking** | 1 (default) | S0-24    | `channels/sms/africas-talking` |
+| Twilio / Vonage      | 2+          | —        | New adapter                    |
 
 Sender ID `GRAN` per provider registration rules.
 
 ## AWS (infrastructure — not swappable at app level)
 
-| Service | Use |
-|---------|-----|
-| RDS PostgreSQL | Content, users, providers config |
-| ElastiCache Redis | USSD sessions, job queue |
-| S3 | Certificates, assets |
-| ECS + ALB | Stateless API |
-| SQS (scale path) | Lesson delivery workers |
-| Secrets Manager | Provider API keys |
-| CloudWatch + Grafana | Per-provider metrics |
+| Service              | Use                              |
+| -------------------- | -------------------------------- |
+| RDS PostgreSQL       | Content, users, providers config |
+| ElastiCache Redis    | USSD sessions, job queue         |
+| S3                   | Certificates, assets             |
+| ECS + ALB            | Stateless API                    |
+| SQS (scale path)     | Lesson delivery workers          |
+| Secrets Manager      | Provider API keys                |
+| CloudWatch + Grafana | Per-provider metrics             |
 
 ## M-Pesa / Airtel Money (Phase 2)
 

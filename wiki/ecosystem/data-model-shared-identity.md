@@ -2,14 +2,14 @@
 
 ## Primary identity
 
-| Field | When collected | Storage |
-|-------|----------------|---------|
-| MSISDN | USSD session (automatic) | `users.msisdn` UNIQUE |
-| Full name | Registration screen 2 | `users.full_name` |
-| National ID | Registration screen 3 | Encrypted |
-| County, Sub-county, Ward | Screens 4–6 | FK → locations |
-| User type | Screen 7 | ENUM |
-| OTP verified | Screen 9 | `is_verified` |
+| Field                    | When collected           | Storage               |
+| ------------------------ | ------------------------ | --------------------- |
+| MSISDN                   | USSD session (automatic) | `users.msisdn` UNIQUE |
+| Full name                | Registration screen 2    | `users.full_name`     |
+| National ID              | Registration screen 3    | Encrypted             |
+| County, Sub-county, Ward | Screens 4–6              | FK → locations        |
+| User type                | Screen 7                 | ENUM                  |
+| OTP verified             | Screen 9                 | `is_verified`         |
 
 ## Mandatory at registration (all modules)
 
@@ -21,23 +21,23 @@
 
 Collected when user enters each module — **not** at registration.
 
-| Module | Future fields |
-|--------|---------------|
-| GRAN | Education level, learning interests, progress, scores |
-| SME Ops | Business name, size, enterprise type, production records |
-| HIREDD | Skills, qualifications, experience, certifications |
-| Cedric | Business type, revenue band, transaction history, credit score |
+| Module  | Future fields                                                  |
+| ------- | -------------------------------------------------------------- |
+| GRAN    | Education level, learning interests, progress, scores          |
+| SME Ops | Business name, size, enterprise type, production records       |
+| HIREDD  | Skills, qualifications, experience, certifications             |
+| Cedric  | Business type, revenue band, transaction history, credit score |
 
 ## SME vertical routing (Phase 2)
 
 Extend `user_type` or add `business_vertical` + `persona`:
 
-| Value | Routes to |
-|-------|-----------|
-| farmer | GRAN + Farm Ops operator |
-| agro_shop | SME Ops supplier/POS |
-| salon_kinyozi | Service Ops operator |
-| retail_shop | Retail Ops operator |
+| Value         | Routes to                |
+| ------------- | ------------------------ |
+| farmer        | GRAN + Farm Ops operator |
+| agro_shop     | SME Ops supplier/POS     |
+| salon_kinyozi | Service Ops operator     |
+| retail_shop   | Retail Ops operator      |
 
 ## Cross-module user journey example
 

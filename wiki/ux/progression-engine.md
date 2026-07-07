@@ -6,12 +6,12 @@ See also: [learning-science.md](./learning-science.md), [certification-rules.md]
 
 ## Scheduler
 
-| Rule | Value |
-|------|-------|
-| Delivery days | Monday–Friday only |
-| Delivery time | 8:00 AM EAT (configurable per course) |
-| Lessons per week | 5 (one per weekday) |
-| Weekend | No lesson delivery in MVP |
+| Rule             | Value                                 |
+| ---------------- | ------------------------------------- |
+| Delivery days    | Monday–Friday only                    |
+| Delivery time    | 8:00 AM EAT (configurable per course) |
+| Lessons per week | 5 (one per weekday)                   |
+| Weekend          | No lesson delivery in MVP             |
 
 Flow: cron/queue worker → query active `enrolments` → load published `lessons` for `current_lesson` → orchestrator sends via WhatsApp or SMS.
 
@@ -24,13 +24,13 @@ Flow: cron/queue worker → query active `enrolments` → load published `lesson
 
 ## Weekly quiz gate (mastery)
 
-| Rule | Value |
-|------|-------|
-| Unlock | After 5 lessons in week N delivered |
-| Questions | 5 MCQ per week |
-| Pass mark | 80% (4/5 correct) |
-| Retakes | Max 1 retake per week (2 attempts total) |
-| On pass | Unlock week N+1; send `gran_quiz_result_pass_v1` |
+| Rule          | Value                                                            |
+| ------------- | ---------------------------------------------------------------- |
+| Unlock        | After 5 lessons in week N delivered                              |
+| Questions     | 5 MCQ per week                                                   |
+| Pass mark     | 80% (4/5 correct)                                                |
+| Retakes       | Max 1 retake per week (2 attempts total)                         |
+| On pass       | Unlock week N+1; send `gran_quiz_result_pass_v1`                 |
 | On fail twice | Week N+1 **blocked**; notify admin (TC-09); user stays on week N |
 
 ## Assignments
@@ -63,11 +63,11 @@ ELSE:
 
 ## Enrolment state
 
-| Field | Purpose |
-|-------|---------|
-| `current_week` | Highest week unlocked (1–10) |
-| `current_lesson` | Next lesson number to deliver (1–50) |
-| `status` | active \| paused \| completed \| failed |
+| Field            | Purpose                                 |
+| ---------------- | --------------------------------------- |
+| `current_week`   | Highest week unlocked (1–10)            |
+| `current_lesson` | Next lesson number to deliver (1–50)    |
+| `status`         | active \| paused \| completed \| failed |
 
 ## Pause / re-engagement
 

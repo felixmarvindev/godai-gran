@@ -3,11 +3,13 @@
 ## Operator: Shop owner
 
 ### Core actions
+
 - Log services (cuts, treatments)
 - Record daily takings
 - Simple product stock (shampoo, supplies)
 
 ### USSD-first flows (draft)
+
 ```
 Log Service
 1. Haircut

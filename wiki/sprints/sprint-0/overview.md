@@ -6,11 +6,11 @@
 
 ## Key milestones
 
-| Day | Milestone |
-|-----|-----------|
-| 5 | All 12 WhatsApp templates submitted to Meta |
-| 8 | "Hello World" USSD live on staging; CI/CD green |
-| 10 | Sprint 0 exit criteria met; Sprint 1 planned |
+| Day | Milestone                                       |
+| --- | ----------------------------------------------- |
+| 5   | All 12 WhatsApp templates submitted to Meta     |
+| 8   | "Hello World" USSD live on staging; CI/CD green |
+| 10  | Sprint 0 exit criteria met; Sprint 1 planned    |
 
 ## Epics
 

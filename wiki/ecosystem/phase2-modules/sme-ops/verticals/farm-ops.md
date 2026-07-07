@@ -3,6 +3,7 @@
 ## Operator: Farmer
 
 ### Activities (USSD)
+
 1. Planting
 2. Irrigation
 3. Fertilizer
@@ -10,6 +11,7 @@
 5. Harvesting
 
 ### Example flow
+
 ```
 Fertilizer Applied
 Acres? → 2
@@ -18,6 +20,7 @@ Saved Successfully
 ```
 
 ### Goals
+
 - Complete log in <60 seconds
 - Build traceability for markets and certification
 - Feed Cedric repayment/harvest signals

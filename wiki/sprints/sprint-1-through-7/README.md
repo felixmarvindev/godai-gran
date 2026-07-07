@@ -3,24 +3,31 @@
 Detailed task breakdown added after Sprint 0 completes. Goals from dev documentation:
 
 ## Sprint 1 (Weeks 3–4)
+
 **Core Backend + Auth** — User service, OTP, JWT, MSISDN identity, admin auth, unit tests.
 
 ## Sprint 2 (Weeks 5–6)
+
 **USSD Engine + Registration** — AT webhook, state machine, 10-screen registration, locations, errors.
 
 ## Sprint 3 (Weeks 7–8)
+
 **Enrolment + Content + WhatsApp Inbound** — Course model, 50 lessons in CMS, enrolment USSD, keyword parser.
 
 ## Sprint 4 (Weeks 9–10)
+
 **Lesson Delivery** — Scheduler 8AM Mon–Fri, WA push, SMS fallback, read confirm, USSD lesson pull.
 
 ## Sprint 5 (Weeks 11–12)
+
 **Quiz + Progress** — USSD + WA quiz, scoring, mastery gate, My Progress, weekly summary.
 
 ## Sprint 6 (Weeks 13–14)
+
 **Certification + Admin** — PDF cert, assignment DONE tracking, admin CRUD, dashboards.
 
 ## Sprint 7 (Weeks 15–16)
+
 **QA, UAT, Pilot** — E2E tests, 10 farmer UAT, production deploy, 50-user soft launch.
 
 ---
