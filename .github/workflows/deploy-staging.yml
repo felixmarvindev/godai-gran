@@ -55,7 +55,7 @@ jobs:
       - run: npm ci
       - run: npx prisma migrate deploy
 
-  deploy:
+  deploy-aws:
     needs: migrate
     if: vars.STAGING_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
@@ -107,3 +107,24 @@ jobs:
           done
           echo "Staging health check failed"
           exit 1
+
+  deploy-vps:
+    needs: migrate
+    if: vars.STAGING_VPS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Deploy to VPS via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            set -e
+            cd "${{ vars.VPS_APP_PATH || '/opt/godai' }}"
+            git fetch origin develop
+            git checkout develop
+            git pull origin develop
+            chmod +x scripts/*.sh
+            ./scripts/deploy-vps.sh

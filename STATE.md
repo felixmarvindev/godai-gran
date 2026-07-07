@@ -7,7 +7,7 @@
 - **Phase:** Pre-development (Sprint 0 engineering in progress)
 - **Active sprint:** Sprint 0
 - **Last updated:** 2026-07-07
-- **Last agent:** Cursor — CI/CD + pre-commit hooks
+- **Last agent:** Cursor — branch strategy + VPS staging
 
 ## Completed
 
@@ -48,20 +48,23 @@
 - [x] **S0-29** — Prettier, Husky pre-commit (lint-staged), `format:check` in CI
 - [x] **S0-34** — staging CD workflow (`deploy-staging.yml`; ECS gated on `STAGING_DEPLOY_ENABLED`)
 - [x] **S0-35** — API `Dockerfile` + `.dockerignore` (multi-stage monorepo build)
+- [x] **S0-31** — Branch strategy (`main` / `develop` / `feat/*`); [branch-strategy.md](wiki/operations/branch-strategy.md)
+- [x] **S0-38** — VPS staging deploy path + smoke checklist (tooling ready)
 
 ## In Progress
 
-- Sprint 0 — staging infra (S0-07+), channel integrations (S0-15+)
+- Sprint 0 — channel integrations (S0-15+), VPS first deploy sign-off
 
 ## Blockers
 
 - **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; Sprint 3 gate (OQ-07, OQ-08)
+- **VPS sign-off** — run `scripts/deploy-vps.sh` on server once; set GitHub `STAGING_VPS_ENABLED` for auto-deploy
 
 ## Next Actions (ordered)
 
-1. **S0-07+** — AWS staging infra (VPC, RDS, ECS, ECR) — enables live CD deploy job
-2. **S0-31** — Branch strategy (`main` / `develop` / feature branches) + branch protection
-3. **S0-38** — End-to-end staging deployment smoke test
+1. **VPS** — clone repo, `.env.staging`, first `./scripts/deploy-vps.sh` → confirm `/health` 200
+2. **S0-15+** — AT/Meta sandbox accounts + webhooks pointed at VPS staging URL
+3. **S0-08+** — AWS infra at **production go-live** (S0-07 deferred)
 4. Content lead: 50 lessons (160–300 words) + 40 MCQ — before Sprint 3
 5. Legal: DPIA + S0-46 (data-governance.md)
 
@@ -93,6 +96,26 @@
 | 2026-07-04 | **Multi-vertical (ADR-007):** verticals + business_profiles tables                          | Config-driven extensibility                                                                     |
 | 2026-07-07 | **Local Postgres port 5433**                                                                | Avoid conflict with host Postgres on 5432                                                       |
 | 2026-07-07 | **USSD location UX**                                                                        | County: number (1–47) or name → confirm; browse shows `code name`; sub-county/ward: name search |
+| 2026-07-07 | **Staging on VPS** (S0-07 deferred)                                                         | AWS at prod go-live; `develop` → VPS Docker Compose via `deploy-vps.sh`                         |
+
+### Session 2026-07-07 (d)
+
+**Agent:** Cursor
+
+**Worked on:** S0-31 branch strategy, S0-38 VPS staging path, S0-07 deferral
+
+**Completed:**
+
+- [x] `wiki/operations/branch-strategy.md`
+- [x] `docker-compose.staging.yml`, `scripts/deploy-vps.sh`, `scripts/smoke-health.sh`
+- [x] `deploy-vps` job in GitHub Actions; staging deploy checklist
+- [x] S0-31, S0-38 done; S0-07 deferred to prod go-live
+
+**Next actions:**
+
+1. First VPS deploy + `/health` sign-off
+2. GitHub secrets for auto-deploy (`VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`)
+3. Channel sandbox webhooks → staging URL
 
 ### Session 2026-07-07 (c)
 
@@ -106,19 +129,3 @@
 - [x] `deploy-staging.yml` — build, Docker validate, migration gate, optional ECS deploy
 - [x] Multi-stage `Dockerfile` verified (`docker build` succeeds)
 - [x] S0-29, S0-34, S0-35 marked done in task INDEX
-
-**In progress:**
-
-- [ ] S0-07+ AWS staging infra
-- [ ] S0-38 staging E2E deploy verification
-
-**Blockers:**
-
-- GA-003 content stubs
-- Live ECS deploy blocked until AWS + `STAGING_DEPLOY_ENABLED=true`
-
-**Next actions:**
-
-1. S0-07+ AWS staging (DevOps)
-2. Add git remote + branch protection
-3. S0-31 branch strategy

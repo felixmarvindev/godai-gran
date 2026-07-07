@@ -53,15 +53,18 @@ Pre-commit hooks (Husky + lint-staged) run `prettier` and `eslint --fix` on stag
 
 **OpenAPI:** edit [wiki/api/godai-v1.yaml](./wiki/api/godai-v1.yaml); ruleset in [.spectral.yaml](./.spectral.yaml) (`spectral:oas`). Extend paths/schemas as endpoints are implemented — see [wiki/architecture/api-spec.md](./wiki/architecture/api-spec.md).
 
+See [wiki/operations/branch-strategy.md](./wiki/operations/branch-strategy.md) for `main` / `develop` / feature branch workflow.
+
 ## Staging CD
 
 Pushes to `develop` trigger [.github/workflows/deploy-staging.yml](./.github/workflows/deploy-staging.yml):
 
 1. Build + Docker image validation
 2. `prisma migrate deploy` against a CI Postgres service (migration gate)
-3. ECS deploy (only when `STAGING_DEPLOY_ENABLED=true` repo variable is set and AWS secrets configured)
+3. **VPS deploy** (when `STAGING_VPS_ENABLED=true`) — SSH + `scripts/deploy-vps.sh`
+4. **AWS ECS deploy** (when `STAGING_DEPLOY_ENABLED=true`, at prod go-live)
 
-See [wiki/operations/cicd.md](./wiki/operations/cicd.md) for required GitHub secrets/variables.
+**VPS one-time setup:** clone repo on server, `cp .env.staging.example .env.staging`, run `./scripts/deploy-vps.sh`.
 
 ## Source PDFs
 

@@ -12,13 +12,13 @@ Use this when onboarding, deploying, or recovering an environment.
 | Step                | Local                                  | Staging                     | Production                          |
 | ------------------- | -------------------------------------- | --------------------------- | ----------------------------------- |
 | **Secrets**         | `.env` from `.env.example`             | AWS Secrets Manager         | AWS Secrets Manager                 |
-| **Postgres**        | `docker compose up -d` (port **5433**) | RDS PostgreSQL 16           | RDS PostgreSQL 16                   |
-| **Redis**           | `docker compose up -d` (port 6379)     | ElastiCache Redis 7         | ElastiCache Redis 7                 |
+| **Postgres**        | `docker compose up -d` (port **5433**) | VPS Docker Compose          | AWS RDS PostgreSQL 16 (at go-live)  |
+| **Redis**           | `docker compose up -d` (port 6379)     | VPS Docker Compose          | ElastiCache Redis 7                 |
 | **Install deps**    | `npm install`                          | CI / Docker build           | CI / Docker build                   |
 | **Generate client** | `npm run db:generate`                  | in Docker build             | in Docker build                     |
 | **Migrations**      | `npx prisma migrate dev --name <desc>` | `npx prisma migrate deploy` | `npx prisma migrate deploy`         |
-| **Reference seed**  | `npm run db:seed`                      | one-off job after migrate   | reference data only (no demo users) |
-| **Run API**         | `npm run dev`                          | ECS service                 | ECS service                         |
+| **Reference seed**  | `npm run db:seed`                      | one-off after migrate       | reference data only (no demo users) |
+| **Run API**         | `npm run dev`                          | VPS `docker compose`        | AWS ECS (at go-live)                |
 | **Smoke test**      | `GET /health` → 200                    | `GET /health` → 200         | `GET /health` → 200 + alarms        |
 | **CI gates**        | run before push                        | PR required checks          | merge to `main` + approval          |
 
@@ -54,7 +54,48 @@ curl http://localhost:3000/health
 
 ---
 
-## Staging deploy (target — S0-34 / S0-38)
+## Staging deploy (VPS — interim)
+
+**Decision (2026-07-07):** AWS infra (S0-07) deferred to production go-live. Staging runs on the team VPS until then.
+
+### One-time VPS setup
+
+```bash
+# On VPS
+sudo mkdir -p /opt/godai && sudo chown "$USER" /opt/godai
+git clone <repo-url> /opt/godai
+cd /opt/godai
+git checkout develop
+cp .env.staging.example .env.staging   # edit secrets
+chmod +x scripts/*.sh
+```
+
+### Deploy (manual or via GitHub Actions)
+
+```bash
+./scripts/deploy-vps.sh
+```
+
+Or merge to `develop` with `STAGING_VPS_ENABLED=true` (see [cicd.md](./cicd.md)).
+
+**Verify:** [staging-deploy-checklist.md](../verification/staging-deploy-checklist.md)
+
+```bash
+curl https://staging-api.godai.africa/health
+# → {"status":"ok"}
+```
+
+### Optional reference seed (first deploy)
+
+```bash
+docker compose -f docker-compose.staging.yml --env-file .env.staging \
+  --profile tools run --rm -e DATABASE_URL=postgresql://godai:$POSTGRES_PASSWORD@postgres:5432/godai \
+  migrate sh -c "npx prisma db seed"
+```
+
+---
+
+## Staging deploy (AWS — at production go-live)
 
 1. Merge PR to `develop` → GitHub Actions CD runs.
 2. Build Docker image → push ECR.

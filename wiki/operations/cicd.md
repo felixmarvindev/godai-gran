@@ -98,11 +98,27 @@ See [infrastructure.md](./infrastructure.md) for IaC and [environment-runbook.md
 
 ## Staging deploy gate (GitHub)
 
-The `deploy` job in `.github/workflows/deploy-staging.yml` runs only when repository variable **`STAGING_DEPLOY_ENABLED`** is `true`.
+### VPS (interim — Sprint 0)
+
+The `deploy-vps` job runs when **`STAGING_VPS_ENABLED`** is `true`.
+
+| Name                  | Type     | Purpose                                    |
+| --------------------- | -------- | ------------------------------------------ |
+| `STAGING_VPS_ENABLED` | variable | Set `true` to deploy on merge to `develop` |
+| `VPS_HOST`            | secret   | VPS hostname or IP                         |
+| `VPS_USER`            | secret   | SSH user                                   |
+| `VPS_SSH_KEY`         | secret   | Private key (PEM)                          |
+| `VPS_APP_PATH`        | variable | Repo path on VPS (default `/opt/godai`)    |
+
+On VPS: `scripts/deploy-vps.sh` (migrate gate + smoke `/health`).
+
+### AWS (production go-live — S0-07 deferred)
+
+The `deploy-aws` job runs when **`STAGING_DEPLOY_ENABLED`** is `true`.
 
 | Name                     | Type     | Purpose                                                     |
 | ------------------------ | -------- | ----------------------------------------------------------- |
-| `STAGING_DEPLOY_ENABLED` | variable | Set `true` when AWS staging exists                          |
+| `STAGING_DEPLOY_ENABLED` | variable | Set `true` when AWS ECS staging exists                      |
 | `AWS_DEPLOY_ROLE_ARN`    | secret   | OIDC IAM role for GitHub Actions                            |
 | `AWS_REGION`             | variable | Default `af-south-1`                                        |
 | `ECR_REPOSITORY`         | variable | Default `godai-api`                                         |
@@ -110,4 +126,4 @@ The `deploy` job in `.github/workflows/deploy-staging.yml` runs only when reposi
 | `ECS_SERVICE`            | variable | Default `godai-api-staging`                                 |
 | `STAGING_API_URL`        | variable | Smoke test URL (default `https://staging-api.godai.africa`) |
 
-Until AWS is provisioned (S0-07+), pushes to `develop` still run **verify** (build + Docker) and **migrate** (CI Postgres migration gate) jobs.
+Until AWS is provisioned, use VPS staging or rely on **verify** + **migrate** CI jobs on push to `develop`.
