@@ -97,7 +97,7 @@ S2-01 INDEX
 ### S2-05 — Entry router (new vs registered)
 
 - **Epic:** E-03
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1

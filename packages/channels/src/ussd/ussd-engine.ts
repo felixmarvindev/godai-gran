@@ -1,7 +1,8 @@
 import type { UssdInbound, UssdOutbound } from "../index.js";
+import { parseUssdInput } from "./ussd-input.js";
+import { createUssdEntryResolver } from "./ussd-entry-resolver.js";
 import type { UssdFlow, UssdSessionState, UssdSessionStore } from "./ussd-session-store.js";
 import { USSD_MENU_VERSION } from "./ussd-session-store.js";
-import { parseUssdInput } from "./ussd-input.js";
 
 export const MAX_INVALID_RETRIES = 3;
 
@@ -154,18 +155,9 @@ export class UssdEngine {
   }
 }
 
-/** Default new-session bootstrap until S2-05 entry router is wired */
+/** Default new-session bootstrap — always registration (tests only) */
 export function createRegistrationEntryResolver(): UssdEntryResolver {
-  return {
-    resolve() {
-      return {
-        flow: "registration",
-        screen: 1,
-        menuVersion: USSD_MENU_VERSION,
-        userId: null,
-        context: {},
-        updatedAt: new Date().toISOString(),
-      };
-    },
-  };
+  return createUssdEntryResolver({
+    findByMsisdn: async () => null,
+  });
 }

@@ -32,6 +32,12 @@ export {
   MAX_INVALID_RETRIES,
   UssdEngine,
 } from "./ussd/ussd-engine.js";
+export {
+  createUssdEntryResolver,
+  ENROLMENT_COMING_SOON_MESSAGE,
+  type UssdUserLookup,
+} from "./ussd/ussd-entry-resolver.js";
+export { RegisteredPlaceholderHandler } from "./ussd/registered-placeholder-handler.js";
 
 export interface OutboundMessage {
   idempotencyKey: string;
