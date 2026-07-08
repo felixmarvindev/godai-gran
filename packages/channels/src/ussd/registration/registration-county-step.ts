@@ -60,6 +60,8 @@ function advanceToScreen5(session: UssdSessionState, countyId: number): UssdHand
         pendingCountyId: undefined,
         pendingCountyLabel: undefined,
         pickOptions: undefined,
+        subcountyPhase: "entry",
+        locationPage: 0,
       },
     },
   };

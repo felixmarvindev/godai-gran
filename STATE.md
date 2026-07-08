@@ -60,10 +60,11 @@
 - [x] **S2-05** — Entry router + registered placeholder (4 tests)
 - [x] **S2-06** — `LocationSearchService` (11 tests, TC-21–26)
 - [x] **S2-07** — Registration USSD screens 1–4 (9 tests, TC-14/25/26)
+- [x] **S2-08** — Registration USSD screens 5–8 (11 tests, sub-county/ward/user type/channel)
 
 ## In Progress
 
-- **S2-08** — Registration USSD screens 5–8
+- **S2-09** — Registration screens 9–10 + IdentityService
 
 ## Blockers
 
@@ -71,8 +72,8 @@
 
 ## Next Actions (ordered)
 
-1. **S2-08** — Registration USSD screens 5–8
-2. **S2-09** — Registration screens 9–10 + IdentityService
+1. **S2-09** — Registration screens 9–10 + IdentityService
+2. **S2-10** — POST `/v1/webhooks/ussd/africas-talking`
 3. **S0-15** — AT sandbox account (parallel; unblocks S2-13)
 
 ## Decisions Log

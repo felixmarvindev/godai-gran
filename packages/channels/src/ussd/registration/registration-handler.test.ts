@@ -10,6 +10,10 @@ import {
   SCREEN3_PROMPT,
   SCREEN4_COUNTY_PROMPT,
   SCREEN5_SUBCOUNTY_PROMPT,
+  SCREEN6_WARD_PROMPT,
+  SCREEN7_USER_TYPE_PROMPT,
+  SCREEN8_CHANNEL_PROMPT,
+  SCREEN9_OTP_PROMPT,
   USSD_MAX_PROMPT_CHARS,
 } from "./prompts.js";
 import {
@@ -52,10 +56,21 @@ const locationFixture: LocationRecord[] = [
   { id: 21, level: 1, name: "Murang'a", code: "021", parentId: null },
   { id: 30, level: 1, name: "Kisii", code: "030", parentId: null },
   { id: 31, level: 1, name: "Kilifi", code: "031", parentId: null },
+  { id: 2101, level: 2, name: "KANDARA", code: null, parentId: 21 },
+  { id: 210101, level: 3, name: "Ithanga", code: null, parentId: 2101 },
 ];
 
 function createLocationService(): LocationSearchService {
   return new LocationSearchService(new InMemoryLocationDataSource(locationFixture));
+}
+
+async function dialThroughCounty(engine: UssdEngine): Promise<void> {
+  await engine.handle(inbound());
+  await engine.handle(inbound({ text: "1" }));
+  await engine.handle(inbound({ text: "1*Jane Doe" }));
+  await engine.handle(inbound({ text: "1*Jane Doe*12345678" }));
+  await engine.handle(inbound({ text: "1*Jane Doe*12345678*21" }));
+  await engine.handle(inbound({ text: "1*Jane Doe*12345678*21*1" }));
 }
 
 describe("registration prompts", () => {
@@ -66,6 +81,10 @@ describe("registration prompts", () => {
       SCREEN3_PROMPT,
       SCREEN4_COUNTY_PROMPT,
       SCREEN5_SUBCOUNTY_PROMPT,
+      SCREEN6_WARD_PROMPT,
+      SCREEN7_USER_TYPE_PROMPT,
+      SCREEN8_CHANNEL_PROMPT,
+      SCREEN9_OTP_PROMPT,
       DECLINE_MESSAGE,
     ]) {
       assertPromptWithinLimit(prompt);
@@ -175,6 +194,65 @@ describe("RegistrationUssdHandler with UssdEngine", () => {
     expect(response.message).toContain("Kisii");
     expect(response.message).toContain("Kilifi");
     expect(response.continueSession).toBe(true);
+  });
+
+  it("screens 5–8: sub-county → ward → user type → channel preference", async () => {
+    await dialThroughCounty(engine);
+
+    const subcountyResponse = await engine.handle(
+      inbound({ text: "1*Jane Doe*12345678*21*1*kandara" })
+    );
+    expect(subcountyResponse.message).toContain("KANDARA Sub-county?");
+    expect(subcountyResponse.continueSession).toBe(true);
+
+    const wardPrompt = await engine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1" }));
+    expect(wardPrompt.message).toBe(SCREEN6_WARD_PROMPT);
+    expect(wardPrompt.continueSession).toBe(true);
+
+    const wardConfirm = await engine.handle(
+      inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga" })
+    );
+    expect(wardConfirm.message).toContain("Ithanga Ward?");
+
+    const userTypePrompt = await engine.handle(
+      inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1" })
+    );
+    expect(userTypePrompt.message).toBe(SCREEN7_USER_TYPE_PROMPT);
+
+    const channelPrompt = await engine.handle(
+      inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1" })
+    );
+    expect(channelPrompt.message).toBe(SCREEN8_CHANNEL_PROMPT);
+
+    const otpPrompt = await engine.handle(
+      inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1" })
+    );
+    expect(otpPrompt.message).toBe(SCREEN9_OTP_PROMPT);
+    expect(otpPrompt.continueSession).toBe(true);
+
+    const stored = await sessions.get("sess-reg");
+    expect(stored?.screen).toBe(9);
+    expect(stored?.context.countyId).toBe(21);
+    expect(stored?.context.subcountyId).toBe(2101);
+    expect(stored?.context.wardId).toBe(210101);
+    expect(stored?.context.userType).toBe("smallholder");
+    expect(stored?.context.registrationChannel).toBe("ussd");
+    expect(stored?.context.preferredChannel).toBe("whatsapp");
+    expect(stored?.context.whatsappOptedIn).toBe(true);
+  });
+
+  it("screen 8 option 2 stores SMS preference", async () => {
+    await dialThroughCounty(engine);
+    await engine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara" }));
+    await engine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1" }));
+    await engine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga" }));
+    await engine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1" }));
+    await engine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*2" }));
+    await engine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*2*2" }));
+
+    const stored = await sessions.get("sess-reg");
+    expect(stored?.context.preferredChannel).toBe("sms");
+    expect(stored?.context.whatsappOptedIn).toBe(false);
   });
 });
 

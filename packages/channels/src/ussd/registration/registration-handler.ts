@@ -3,12 +3,22 @@ import type { UssdFlowHandler, UssdHandlerContext, UssdHandlerResult } from "../
 import { USSD_MENU_VERSION, type UssdSessionState } from "../ussd-session-store.js";
 import { handleCountyStep } from "./registration-county-step.js";
 import {
+  handleScopedLocationStep,
+  SUBCOUNTY_STEP_CONFIG,
+  WARD_STEP_CONFIG,
+  type ScopedLocationStepConfig,
+} from "./registration-scoped-location-step.js";
+import {
   DECLINE_MESSAGE,
+  REGISTRATION_CHANNEL_USSD,
   SCREEN1_PROMPT,
   SCREEN2_PROMPT,
   SCREEN3_PROMPT,
   SCREEN4_COUNTY_PROMPT,
-  SCREEN5_SUBCOUNTY_PROMPT,
+  SCREEN7_USER_TYPE_PROMPT,
+  SCREEN8_CHANNEL_PROMPT,
+  SCREEN9_OTP_PROMPT,
+  USER_TYPE_BY_OPTION,
   USSD_MAX_PROMPT_CHARS,
   withInvalidPrefix,
 } from "./prompts.js";
@@ -78,6 +88,75 @@ function handleScreen3(ctx: UssdHandlerContext): UssdHandlerResult {
   });
 }
 
+function handleScreen7(ctx: UssdHandlerContext): UssdHandlerResult {
+  if (ctx.input === "") {
+    return con(SCREEN7_USER_TYPE_PROMPT, ctx.session);
+  }
+
+  const userType = USER_TYPE_BY_OPTION[ctx.input];
+  if (!userType) {
+    return invalid(SCREEN7_USER_TYPE_PROMPT, ctx.session);
+  }
+
+  return con(SCREEN8_CHANNEL_PROMPT, {
+    ...ctx.session,
+    screen: 8,
+    context: {
+      ...ctx.session.context,
+      userType,
+      registrationChannel: REGISTRATION_CHANNEL_USSD,
+    },
+  });
+}
+
+function handleScreen8(ctx: UssdHandlerContext): UssdHandlerResult {
+  if (ctx.input === "") {
+    return con(SCREEN8_CHANNEL_PROMPT, ctx.session);
+  }
+  if (ctx.input === "1") {
+    return con(SCREEN9_OTP_PROMPT, {
+      ...ctx.session,
+      screen: 9,
+      context: {
+        ...ctx.session.context,
+        preferredChannel: "whatsapp",
+        whatsappOptedIn: true,
+        registrationChannel: REGISTRATION_CHANNEL_USSD,
+      },
+    });
+  }
+  if (ctx.input === "2") {
+    return con(SCREEN9_OTP_PROMPT, {
+      ...ctx.session,
+      screen: 9,
+      context: {
+        ...ctx.session.context,
+        preferredChannel: "sms",
+        whatsappOptedIn: false,
+        registrationChannel: REGISTRATION_CHANNEL_USSD,
+      },
+    });
+  }
+  return invalid(SCREEN8_CHANNEL_PROMPT, ctx.session);
+}
+
+function buildScopedConfig(
+  base: Omit<ScopedLocationStepConfig, "search" | "browse">
+): ScopedLocationStepConfig {
+  if (base.resultIdKey === "subcountyId") {
+    return {
+      ...base,
+      search: (svc, parentId, input) => svc.searchSubcounty(parentId, input),
+      browse: (svc, parentId, page) => svc.browseSubcounties(parentId, page),
+    };
+  }
+  return {
+    ...base,
+    search: (svc, parentId, input) => svc.searchWard(parentId, input),
+    browse: (svc, parentId, page) => svc.browseWards(parentId, page),
+  };
+}
+
 export class RegistrationUssdHandler implements UssdFlowHandler {
   readonly flow = "registration" as const;
 
@@ -93,8 +172,20 @@ export class RegistrationUssdHandler implements UssdFlowHandler {
         return handleScreen3(ctx);
       case 4:
         return handleCountyStep(ctx, this.locations);
+      case 5:
+        return handleScopedLocationStep(
+          ctx,
+          this.locations,
+          buildScopedConfig(SUBCOUNTY_STEP_CONFIG)
+        );
+      case 6:
+        return handleScopedLocationStep(ctx, this.locations, buildScopedConfig(WARD_STEP_CONFIG));
+      case 7:
+        return handleScreen7(ctx);
+      case 8:
+        return handleScreen8(ctx);
       default:
-        return con(SCREEN5_SUBCOUNTY_PROMPT, ctx.session);
+        return con(SCREEN9_OTP_PROMPT, ctx.session);
     }
   }
 }
