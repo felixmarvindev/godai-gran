@@ -71,4 +71,4 @@ Master registry. Update status when work progresses.
 | S1-07 | POST `/v1/users/register`                                                 | Sprint 1     | done     | S1-06       | wiki/sprints/sprint-1/tasks.md                | E-11                                         |
 | S1-08 | GET `/v1/users/:msisdn` (profile lookup)                                  | Sprint 1     | done     | S1-05       | wiki/sprints/sprint-1/tasks.md                | E-11                                         |
 | S1-09 | Auth middleware + integration tests                                       | Sprint 1     | done     | S1-07       | wiki/sprints/sprint-1/tasks.md                | E-11; `npm run test:integration`             |
-| S1-10 | Gate 1 verification (10 users)                                            | Sprint 1     | pending  | S1-09       | wiki/sprints/sprint-1/tasks.md                | E-10                                         |
+| S1-10 | Gate 1 verification (10 users)                                            | Sprint 1     | done     | S1-09       | wiki/sprints/sprint-1/tasks.md                | E-10; `npm run test:gate1`                   |

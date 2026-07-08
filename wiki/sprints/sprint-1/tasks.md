@@ -28,7 +28,7 @@
 ### S1-01 — Register Sprint 1 tasks in INDEX
 
 - **Epic:** E-10
-- **Status:** in_progress
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** S
 - **Priority:** P1
@@ -39,7 +39,7 @@
 ### S1-02 — Platform-kernel env + Prisma client wiring
 
 - **Epic:** E-10
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** S
 - **Priority:** P1
@@ -51,7 +51,7 @@
 ### S1-03 — OTP service (Redis + dev memory fallback)
 
 - **Epic:** E-10
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -63,7 +63,7 @@
 ### S1-04 — JWT issue and verify (jose)
 
 - **Epic:** E-10
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -74,7 +74,7 @@
 ### S1-05 — IdentityService (sendOtp, verifyOtp, register, getByMsisdn)
 
 - **Epic:** E-10
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** L
 - **Priority:** P1
@@ -86,7 +86,7 @@
 ### S1-06 — POST `/v1/auth/send-otp` and `/v1/auth/verify-otp`
 
 - **Epic:** E-11
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -98,7 +98,7 @@
 ### S1-07 — POST `/v1/users/register`
 
 - **Epic:** E-11
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -110,7 +110,7 @@
 ### S1-08 — GET `/v1/users/:msisdn` (profile lookup)
 
 - **Epic:** E-11
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** S
 - **Priority:** P2
@@ -132,11 +132,11 @@
 ### S1-10 — Gate 1 verification (10 users)
 
 - **Epic:** E-10
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng + QA
 - **Size:** S
 - **Priority:** P1
 - **Due:** Day 10
 - **Depends on:** S1-09
 - **Spec refs:** `wiki/sprints/roadmap.md` (Gate 1)
-- **Done when:** 10 distinct MSISDNs complete OTP + registration locally or staging
+- **Done when:** 10 distinct MSISDNs complete OTP + registration locally or staging (`npm run test:gate1`)

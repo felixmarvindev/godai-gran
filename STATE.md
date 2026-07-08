@@ -4,8 +4,8 @@
 
 ## Current Status
 
-- **Phase:** Sprint 1 — Core backend + auth (in progress)
-- **Active sprint:** Sprint 1
+- **Phase:** Sprint 1 complete — Gate 1 passed; ready for Sprint 2 planning
+- **Active sprint:** Sprint 1 (exit) → Sprint 2 next
 - **Last updated:** 2026-07-08
 - **Last agent:** Cursor — Sprint 1 auth implementation
 
@@ -50,11 +50,11 @@
 - [x] **S0-35** — API `Dockerfile` + `.dockerignore` (multi-stage monorepo build)
 - [x] **S0-31** — Branch strategy (`main` / `develop` / `feat/*`); [branch-strategy.md](wiki/operations/branch-strategy.md)
 - [x] **S0-38** — VPS staging deploy path + smoke checklist (tooling ready)
-- [x] **S1-01–S1-09** — Sprint 1 auth stack + API integration test
+- [x] **S1-01–S1-10** — Sprint 1 auth stack, integration tests, **Gate 1** (10 users)
 
 ## In Progress
 
-- **S1-10** — Gate 1: 10-user registration verification
+- **Sprint 2 planning** — USSD engine + registration flow
 
 ## Blockers
 
@@ -62,10 +62,9 @@
 
 ## Next Actions (ordered)
 
-1. **S1-10** — Gate 1: register 10 test MSISDNs (`npm run test:integration` + manual/script)
-2. **Sprint 2** — USSD engine + registration flow (needs AT sandbox S0-15–17, not SMS for dev OTP)
-3. **VPS** — when dev starts: clone, `.env.staging`, `deploy-vps.sh`
-4. **SmsAdapter** — wire when AT account ready (S0-15); not blocking Sprint 1
+1. **Sprint 2** — USSD engine + registration flow (AT sandbox S0-15–17 when channel work starts)
+2. **VPS** — when dev starts: clone, `.env.staging`, `deploy-vps.sh`
+3. **SmsAdapter** — wire when AT account ready (S0-15); not blocking local dev
 
 ## Decisions Log
 
@@ -97,6 +96,26 @@
 | 2026-07-07 | **USSD location UX**                                                                        | County: number (1–47) or name → confirm; browse shows `code name`; sub-county/ward: name search |
 | 2026-07-07 | **Staging on VPS** (S0-07 deferred)                                                         | AWS at prod go-live; `develop` → VPS Docker Compose via `deploy-vps.sh`                         |
 | 2026-07-08 | **SMS provider not required for Sprint 1**                                                  | OTP via dev log + `devOtp`; AT `SmsAdapter` at S0-15 / channel provider work                    |
+
+| 2026-07-08 | **Gate 1 passed** — 10 MSISDNs via `npm run test:gate1` | Sprint 1 exit criteria met |
+
+### Session 2026-07-08 (Gate 1)
+
+**Agent:** Cursor
+
+**Worked on:** S1-10 Gate 1 verification
+
+**Completed:**
+
+- [x] `gate1.integration.test.ts` — 10 distinct MSISDNs (+254712000001–010) OTP + register
+- [x] Shared `registerUserFlow` helper; `npm run test:gate1`
+- [x] CI: `db:seed` + `test:integration` (auth + gate1)
+- [x] S1-10 done; Sprint 1 tasks marked complete in INDEX
+
+**Next actions:**
+
+1. Sprint 2 — USSD engine + registration flow
+2. VPS deploy when dev kickoff
 
 ### Session 2026-07-08
 
