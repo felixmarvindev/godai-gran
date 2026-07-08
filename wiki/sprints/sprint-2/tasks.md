@@ -62,7 +62,7 @@ S2-01 INDEX
 ### S2-02 — AfricasTalkingUssdAdapter
 
 - **Epic:** E-03
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration Eng
 - **Size:** M
 - **Priority:** P1

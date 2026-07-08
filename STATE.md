@@ -52,11 +52,13 @@
 - [x] **S0-38** — VPS staging deploy path + smoke checklist (tooling ready)
 - [x] **S1-01–S1-10** — Sprint 1 auth stack, integration tests, **Gate 1** (10 users)
 - [x] **VPS dev tunnel** — `https://gran-api.felixmarvindev.tech` → local API via SSH (verified)
-- [x] **Sprint 2 task breakdown** — S2-01–S2-14 in INDEX + `wiki/sprints/sprint-2/tasks.md`
+- [x] **Sprint 2 task breakdown** — S2-01 done; S2-02–S2-14 registered in INDEX
+
+- [x] **S2-02** — `AfricasTalkingUssdAdapter` + unit tests (8 passing)
 
 ## In Progress
 
-- **S2-02** — AfricasTalkingUssdAdapter (first implementation task)
+- **S2-03** — `UssdSessionStore` (Redis, 180s TTL)
 
 ## Blockers
 
@@ -64,8 +66,8 @@
 
 ## Next Actions (ordered)
 
-1. **S2-02** — `AfricasTalkingUssdAdapter` + unit tests
-2. **S2-03** — `UssdSessionStore` (Redis)
+1. **S2-03** — `UssdSessionStore` (Redis)
+2. **S2-04** — `UssdEngine` session lifecycle
 3. **S0-15** — AT sandbox account (parallel; unblocks S2-13)
 
 ## Decisions Log

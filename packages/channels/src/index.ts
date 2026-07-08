@@ -1,5 +1,12 @@
 import type { Channel } from "@godai/platform-kernel";
 
+export type { AfricasTalkingUssdPayload } from "./ussd/africas-talking-adapter.js";
+export {
+  AfricasTalkingUssdAdapter,
+  createAfricasTalkingUssdAdapter,
+  parseAfricasTalkingUssdPayload,
+} from "./ussd/africas-talking-adapter.js";
+
 export interface OutboundMessage {
   idempotencyKey: string;
   msisdn: string;
