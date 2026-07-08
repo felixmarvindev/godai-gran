@@ -85,7 +85,7 @@ S2-01 INDEX
 ### S2-04 — UssdEngine (session lifecycle)
 
 - **Epic:** E-03
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** L
 - **Priority:** P1

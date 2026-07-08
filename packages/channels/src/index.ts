@@ -19,6 +19,19 @@ export {
   USSD_MENU_VERSION,
   USSD_SESSION_TTL_SECONDS,
 } from "./ussd/ussd-session-store.js";
+export { parseUssdInput } from "./ussd/ussd-input.js";
+export type {
+  UssdEngineOptions,
+  UssdEntryResolver,
+  UssdFlowHandler,
+  UssdHandlerContext,
+  UssdHandlerResult,
+} from "./ussd/ussd-engine.js";
+export {
+  createRegistrationEntryResolver,
+  MAX_INVALID_RETRIES,
+  UssdEngine,
+} from "./ussd/ussd-engine.js";
 
 export interface OutboundMessage {
   idempotencyKey: string;

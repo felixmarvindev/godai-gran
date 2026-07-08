@@ -56,10 +56,11 @@
 
 - [x] **S2-02** — `AfricasTalkingUssdAdapter` + unit tests (8 passing)
 - [x] **S2-03** — `UssdSessionStore` (Redis + memory, 180s TTL)
+- [x] **S2-04** — `UssdEngine` session lifecycle (10 tests)
 
 ## In Progress
 
-- **S2-04** — `UssdEngine` session lifecycle
+- **S2-05** — Entry router (new vs registered MSISDN)
 
 ## Blockers
 
@@ -67,8 +68,8 @@
 
 ## Next Actions (ordered)
 
-1. **S2-04** — `UssdEngine` session lifecycle
-2. **S2-05** — Entry router (new vs registered MSISDN)
+1. **S2-05** — Entry router (new vs registered MSISDN)
+2. **S2-06** — `LocationSearchService`
 3. **S0-15** — AT sandbox account (parallel; unblocks S2-13)
 
 ## Decisions Log
