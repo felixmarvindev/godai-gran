@@ -63,10 +63,11 @@
 - [x] **S2-08** — Registration USSD screens 5–8 (11 tests, sub-county/ward/user type/channel)
 - [x] **S2-09** — Registration screens 9–10 + IdentityService port (14 tests, TC-01/TC-13)
 - [x] **S2-10** — `POST /v1/webhooks/ussd/africas-talking` (4 supertest tests)
+- [x] **S2-12** — USSD registration integration test (TC-01/TC-13, `npm run test:ussd`)
 
 ## In Progress
 
-- **S2-11** — USSD unit test coverage pass
+- **S2-13** — AT sandbox wiring sign-off
 
 ## Blockers
 
@@ -74,9 +75,9 @@
 
 ## Next Actions (ordered)
 
-1. **S2-11** — USSD unit test coverage pass
-2. **S2-12** — Integration test: simulated USSD registration (TC-01)
-3. **S0-15** — AT sandbox account (parallel; unblocks S2-13)
+1. **S2-13** — AT sandbox wiring (callback URL + simulator sign-off)
+2. **S2-14** — Sprint 2 exit: TC-01 on AT simulator + Murang'a spot-check
+3. **S0-15** — AT sandbox account credentials in `.env` (if not done)
 
 ## Decisions Log
 

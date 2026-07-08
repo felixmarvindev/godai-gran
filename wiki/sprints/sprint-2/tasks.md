@@ -181,7 +181,7 @@ S2-01 INDEX
 ### S2-12 — Integration test: simulated USSD registration
 
 - **Epic:** E-03
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
