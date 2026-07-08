@@ -3,7 +3,10 @@ import type { UssdFlowHandler, UssdHandlerContext, UssdHandlerResult } from "../
 import { USSD_MENU_VERSION, type UssdSessionState } from "../ussd-session-store.js";
 import { handleCountyStep } from "./registration-county-step.js";
 import { handleOtpStep } from "./registration-otp-step.js";
-import type { UssdRegistrationIdentityPort } from "./registration-identity-port.js";
+import {
+  UssdRegistrationError,
+  type UssdRegistrationIdentityPort,
+} from "./registration-identity-port.js";
 import {
   handleScopedLocationStep,
   SUBCOUNTY_STEP_CONFIG,
@@ -112,43 +115,48 @@ function handleScreen7(ctx: UssdHandlerContext): UssdHandlerResult {
   });
 }
 
-function handleScreen8(ctx: UssdHandlerContext): UssdHandlerResult {
+async function handleScreen8(
+  ctx: UssdHandlerContext,
+  identity: UssdRegistrationIdentityPort
+): Promise<UssdHandlerResult> {
   if (ctx.input === "") {
     return con(SCREEN8_CHANNEL_PROMPT, ctx.session);
   }
-  if (ctx.input === "1") {
-    return {
-      valid: true,
-      outbound: { message: SCREEN9_OTP_PROMPT, continueSession: true },
-      session: {
-        ...ctx.session,
-        screen: 9,
-        context: {
-          ...ctx.session.context,
-          preferredChannel: "whatsapp",
-          whatsappOptedIn: true,
-          registrationChannel: REGISTRATION_CHANNEL_USSD,
-        },
-      },
-    };
+
+  const channelChoice =
+    ctx.input === "1"
+      ? { preferredChannel: "whatsapp" as const, whatsappOptedIn: true }
+      : ctx.input === "2"
+        ? { preferredChannel: "sms" as const, whatsappOptedIn: false }
+        : null;
+
+  if (!channelChoice) {
+    return invalid(SCREEN8_CHANNEL_PROMPT, ctx.session);
   }
-  if (ctx.input === "2") {
-    return {
-      valid: true,
-      outbound: { message: SCREEN9_OTP_PROMPT, continueSession: true },
-      session: {
-        ...ctx.session,
-        screen: 9,
-        context: {
-          ...ctx.session.context,
-          preferredChannel: "sms",
-          whatsappOptedIn: false,
-          registrationChannel: REGISTRATION_CHANNEL_USSD,
-        },
-      },
-    };
+
+  try {
+    await identity.sendRegistrationOtp(ctx.inbound.msisdn);
+  } catch (error) {
+    if (error instanceof UssdRegistrationError && error.code === "rate_limited") {
+      return end(error.message, ctx.session);
+    }
+    return end("Service temporarily unavailable. Try again.", ctx.session);
   }
-  return invalid(SCREEN8_CHANNEL_PROMPT, ctx.session);
+
+  return {
+    valid: true,
+    outbound: { message: SCREEN9_OTP_PROMPT, continueSession: true },
+    session: {
+      ...ctx.session,
+      screen: 9,
+      context: {
+        ...ctx.session.context,
+        ...channelChoice,
+        registrationChannel: REGISTRATION_CHANNEL_USSD,
+        otpSent: true,
+      },
+    },
+  };
 }
 
 function buildScopedConfig(
@@ -197,7 +205,7 @@ export class RegistrationUssdHandler implements UssdFlowHandler {
       case 7:
         return handleScreen7(ctx);
       case 8:
-        return handleScreen8(ctx);
+        return handleScreen8(ctx, this.identity);
       case 9:
         return handleOtpStep(ctx, this.identity);
       default:

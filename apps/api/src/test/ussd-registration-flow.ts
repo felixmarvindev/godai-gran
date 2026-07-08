@@ -82,9 +82,7 @@ export async function completeUssdRegistrationFlow(
     }
   }
 
-  // Screen 9: empty new segment triggers OTP send inside USSD handler.
-  await postUssdWebhook(app, sessionId, msisdn, text);
-
+  // OTP is issued when the user selects a channel on screen 8 (last segment above).
   const sendOtpRes = await request(app).post("/v1/auth/send-otp").send({ msisdn }).expect(200);
   const otp = sendOtpRes.body.devOtp as string;
   if (!otp?.match(/^\d{4}$/)) {

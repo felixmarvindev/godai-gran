@@ -272,7 +272,7 @@ describe("RegistrationUssdHandler with UssdEngine", () => {
     expect(stored?.context.whatsappOptedIn).toBe(false);
   });
 
-  it("screen 9 sends OTP on first entry", async () => {
+  it("screen 8 sends OTP when channel is selected", async () => {
     let otpSent = false;
     const identity = createMockIdentity({
       sendRegistrationOtp: async () => {
@@ -294,7 +294,7 @@ describe("RegistrationUssdHandler with UssdEngine", () => {
     await otpEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1" }));
 
     const otpPrompt = await otpEngine.handle(
-      inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1" })
+      inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1*1" })
     );
     expect(otpSent).toBe(true);
     expect(otpPrompt.message).toContain("OTP");
@@ -324,11 +324,10 @@ describe("RegistrationUssdHandler with UssdEngine", () => {
     await regEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga" }));
     await regEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1" }));
     await regEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1" }));
-    await regEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1" }));
-    await regEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1" }));
+    await regEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1*1" }));
 
     const success = await regEngine.handle(
-      inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1*1234" })
+      inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1*1*1234" })
     );
     expect(registered).toBe(true);
     expect(success.message).toBe(SCREEN10_SUCCESS_MESSAGE);
@@ -354,11 +353,10 @@ describe("RegistrationUssdHandler with UssdEngine", () => {
     await dupEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga" }));
     await dupEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1" }));
     await dupEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1" }));
-    await dupEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1" }));
-    await dupEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1" }));
+    await dupEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1*1" }));
 
     const response = await dupEngine.handle(
-      inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1*1234" })
+      inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1*1*1234" })
     );
     expect(response.message).toBe(DUPLICATE_MSISDN_MESSAGE);
     expect(response.continueSession).toBe(false);

@@ -57,7 +57,7 @@ npm run tunnel:verify:ussd     # USSD webhook smoke (CON welcome)
 
 1. Open AT dashboard **USSD simulator** (or dial sandbox shortcode from registered test MSISDN).
 2. Complete registration flow (screens 1–10).
-3. **OTP (screen 9):** In `NODE_ENV=development`, OTP is logged in the API terminal:
+3. **OTP (screen 8 → 9):** When you pick WhatsApp or SMS on screen 8, OTP is issued immediately. In `NODE_ENV=development`, it is logged in the API terminal:
    ```json
    { "level": "info", "message": "OTP issued (dev only)", "msisdn": "+2547...", "otp": "1234" }
    ```
