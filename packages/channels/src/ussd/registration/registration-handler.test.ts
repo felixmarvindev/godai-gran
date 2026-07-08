@@ -1,0 +1,188 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { LocationSearchService, type LocationRecord } from "@godai/platform-kernel";
+import type { UssdInbound } from "../../index.js";
+import { createRegistrationEntryResolver, UssdEngine } from "../ussd-engine.js";
+import { MemoryUssdSessionStore } from "../ussd-session-store.js";
+import {
+  DECLINE_MESSAGE,
+  SCREEN1_PROMPT,
+  SCREEN2_PROMPT,
+  SCREEN3_PROMPT,
+  SCREEN4_COUNTY_PROMPT,
+  SCREEN5_SUBCOUNTY_PROMPT,
+  USSD_MAX_PROMPT_CHARS,
+} from "./prompts.js";
+import {
+  assertPromptWithinLimit,
+  createInitialRegistrationSession,
+  RegistrationUssdHandler,
+} from "./registration-handler.js";
+
+function inbound(overrides: Partial<UssdInbound> = {}): UssdInbound {
+  return {
+    sessionId: "sess-reg",
+    msisdn: "+254712345678",
+    text: "",
+    serviceCode: "*384#",
+    ...overrides,
+  };
+}
+
+class InMemoryLocationDataSource {
+  constructor(private readonly records: LocationRecord[]) {}
+
+  async findCountyByCode(code: string): Promise<LocationRecord | null> {
+    return this.records.find((r) => r.level === 1 && r.code === code) ?? null;
+  }
+
+  async listByLevelAndParent(level: number, parentId: number | null): Promise<LocationRecord[]> {
+    return this.records
+      .filter((r) => r.level === level && r.parentId === parentId)
+      .sort((a, b) => {
+        if (level === 1 && a.code && b.code) {
+          return a.code.localeCompare(b.code);
+        }
+        return a.name.localeCompare(b.name);
+      });
+  }
+}
+
+const locationFixture: LocationRecord[] = [
+  { id: 1, level: 1, name: "Mombasa", code: "001", parentId: null },
+  { id: 21, level: 1, name: "Murang'a", code: "021", parentId: null },
+  { id: 30, level: 1, name: "Kisii", code: "030", parentId: null },
+  { id: 31, level: 1, name: "Kilifi", code: "031", parentId: null },
+];
+
+function createLocationService(): LocationSearchService {
+  return new LocationSearchService(new InMemoryLocationDataSource(locationFixture));
+}
+
+describe("registration prompts", () => {
+  it("keeps screen prompts within USSD char limit", () => {
+    for (const prompt of [
+      SCREEN1_PROMPT,
+      SCREEN2_PROMPT,
+      SCREEN3_PROMPT,
+      SCREEN4_COUNTY_PROMPT,
+      SCREEN5_SUBCOUNTY_PROMPT,
+      DECLINE_MESSAGE,
+    ]) {
+      assertPromptWithinLimit(prompt);
+      expect(prompt.length).toBeLessThanOrEqual(USSD_MAX_PROMPT_CHARS);
+    }
+  });
+});
+
+describe("RegistrationUssdHandler with UssdEngine", () => {
+  let sessions: MemoryUssdSessionStore;
+  let engine: UssdEngine;
+
+  beforeEach(() => {
+    sessions = new MemoryUssdSessionStore();
+    engine = new UssdEngine({
+      sessions,
+      entryResolver: createRegistrationEntryResolver(),
+      handlers: [new RegistrationUssdHandler(createLocationService())],
+    });
+  });
+
+  it("shows welcome on first dial", async () => {
+    const response = await engine.handle(inbound());
+    expect(response.message).toBe(SCREEN1_PROMPT);
+    expect(response.continueSession).toBe(true);
+
+    const stored = await sessions.get("sess-reg");
+    expect(stored?.flow).toBe("registration");
+    expect(stored?.screen).toBe(1);
+  });
+
+  it("declines registration when user picks 2", async () => {
+    await engine.handle(inbound());
+    const response = await engine.handle(inbound({ text: "2" }));
+
+    expect(response.message).toBe(DECLINE_MESSAGE);
+    expect(response.continueSession).toBe(false);
+    expect(await sessions.get("sess-reg")).toBeNull();
+  });
+
+  it("advances consent → name → national ID", async () => {
+    await engine.handle(inbound());
+    await engine.handle(inbound({ text: "1" }));
+
+    const nameResponse = await engine.handle(inbound({ text: "1*Jane Doe" }));
+    expect(nameResponse.message).toBe(SCREEN3_PROMPT);
+    expect(nameResponse.continueSession).toBe(true);
+
+    const idResponse = await engine.handle(inbound({ text: "1*Jane Doe*12345678" }));
+    expect(idResponse.message).toBe(SCREEN4_COUNTY_PROMPT);
+    expect(idResponse.continueSession).toBe(true);
+
+    const stored = await sessions.get("sess-reg");
+    expect(stored?.screen).toBe(4);
+    expect(stored?.context.fullName).toBe("Jane Doe");
+    expect(stored?.context.nationalId).toBe("12345678");
+  });
+
+  it("TC-14: rejects invalid national ID", async () => {
+    await engine.handle(inbound());
+    await engine.handle(inbound({ text: "1" }));
+    await engine.handle(inbound({ text: "1*Jane Doe" }));
+
+    const response = await engine.handle(inbound({ text: "1*Jane Doe*abc" }));
+    expect(response.message).toContain("Invalid choice");
+    expect(response.message).toContain(SCREEN3_PROMPT);
+    expect(response.continueSession).toBe(true);
+  });
+
+  it("TC-25: county number 21 → confirm → screen 5", async () => {
+    await engine.handle(inbound());
+    await engine.handle(inbound({ text: "1" }));
+    await engine.handle(inbound({ text: "1*Jane Doe" }));
+    await engine.handle(inbound({ text: "1*Jane Doe*12345678" }));
+
+    const countyResponse = await engine.handle(inbound({ text: "1*Jane Doe*12345678*21" }));
+    expect(countyResponse.message).toContain("Murang'a County?");
+    expect(countyResponse.continueSession).toBe(true);
+
+    const confirmResponse = await engine.handle(inbound({ text: "1*Jane Doe*12345678*21*1" }));
+    expect(confirmResponse.message).toBe(SCREEN5_SUBCOUNTY_PROMPT);
+    expect(confirmResponse.continueSession).toBe(true);
+
+    const stored = await sessions.get("sess-reg");
+    expect(stored?.screen).toBe(5);
+    expect(stored?.context.countyId).toBe(21);
+  });
+
+  it("TC-26: invalid county 48 → no match options", async () => {
+    await engine.handle(inbound());
+    await engine.handle(inbound({ text: "1" }));
+    await engine.handle(inbound({ text: "1*Jane Doe" }));
+    await engine.handle(inbound({ text: "1*Jane Doe*12345678" }));
+
+    const response = await engine.handle(inbound({ text: "1*Jane Doe*12345678*48" }));
+    expect(response.message).toContain("No match");
+    expect(response.continueSession).toBe(true);
+  });
+
+  it("TC-22: ambiguous name ki → pick list", async () => {
+    await engine.handle(inbound());
+    await engine.handle(inbound({ text: "1" }));
+    await engine.handle(inbound({ text: "1*Jane Doe" }));
+    await engine.handle(inbound({ text: "1*Jane Doe*12345678" }));
+
+    const response = await engine.handle(inbound({ text: "1*Jane Doe*12345678*ki" }));
+    expect(response.message).toContain("Kisii");
+    expect(response.message).toContain("Kilifi");
+    expect(response.continueSession).toBe(true);
+  });
+});
+
+describe("createInitialRegistrationSession", () => {
+  it("starts at screen 1 with empty context", () => {
+    const session = createInitialRegistrationSession();
+    expect(session.flow).toBe("registration");
+    expect(session.screen).toBe(1);
+    expect(session.context).toEqual({});
+  });
+});

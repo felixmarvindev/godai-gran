@@ -38,6 +38,20 @@ export {
   type UssdUserLookup,
 } from "./ussd/ussd-entry-resolver.js";
 export { RegisteredPlaceholderHandler } from "./ussd/registered-placeholder-handler.js";
+export {
+  assertPromptWithinLimit,
+  createInitialRegistrationSession,
+  RegistrationUssdHandler,
+} from "./ussd/registration/registration-handler.js";
+export {
+  DECLINE_MESSAGE,
+  SCREEN1_PROMPT,
+  SCREEN2_PROMPT,
+  SCREEN3_PROMPT,
+  SCREEN4_COUNTY_PROMPT,
+  SCREEN5_SUBCOUNTY_PROMPT,
+  USSD_MAX_PROMPT_CHARS,
+} from "./ussd/registration/prompts.js";
 
 export interface OutboundMessage {
   idempotencyKey: string;

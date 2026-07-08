@@ -121,7 +121,7 @@ S2-01 INDEX
 ### S2-07 — Registration screens 1–4
 
 - **Epic:** E-03
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** L
 - **Priority:** P1

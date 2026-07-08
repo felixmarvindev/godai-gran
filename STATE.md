@@ -59,10 +59,11 @@
 - [x] **S2-04** — `UssdEngine` session lifecycle (10 tests)
 - [x] **S2-05** — Entry router + registered placeholder (4 tests)
 - [x] **S2-06** — `LocationSearchService` (11 tests, TC-21–26)
+- [x] **S2-07** — Registration USSD screens 1–4 (9 tests, TC-14/25/26)
 
 ## In Progress
 
-- **S2-07** — Registration USSD screens 1–4
+- **S2-08** — Registration USSD screens 5–8
 
 ## Blockers
 
@@ -70,8 +71,8 @@
 
 ## Next Actions (ordered)
 
-1. **S2-07** — Registration USSD screens 1–4
-2. **S2-08** — Registration USSD screens 5–8
+1. **S2-08** — Registration USSD screens 5–8
+2. **S2-09** — Registration screens 9–10 + IdentityService
 3. **S0-15** — AT sandbox account (parallel; unblocks S2-13)
 
 ## Decisions Log
