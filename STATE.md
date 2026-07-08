@@ -58,10 +58,11 @@
 - [x] **S2-03** — `UssdSessionStore` (Redis + memory, 180s TTL)
 - [x] **S2-04** — `UssdEngine` session lifecycle (10 tests)
 - [x] **S2-05** — Entry router + registered placeholder (4 tests)
+- [x] **S2-06** — `LocationSearchService` (11 tests, TC-21–26)
 
 ## In Progress
 
-- **S2-06** — `LocationSearchService`
+- **S2-07** — Registration USSD screens 1–4
 
 ## Blockers
 
@@ -69,8 +70,8 @@
 
 ## Next Actions (ordered)
 
-1. **S2-06** — `LocationSearchService` (county/sub-county/ward)
-2. **S2-07** — Registration USSD screens 1–4
+1. **S2-07** — Registration USSD screens 1–4
+2. **S2-08** — Registration USSD screens 5–8
 3. **S0-15** — AT sandbox account (parallel; unblocks S2-13)
 
 ## Decisions Log

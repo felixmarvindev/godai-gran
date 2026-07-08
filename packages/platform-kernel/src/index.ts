@@ -30,3 +30,23 @@ export {
   type RegisterUserInput,
   type UserDto,
 } from "./identity/schemas.js";
+export {
+  formatCountyCode,
+  formatLocationLabel,
+  normalizeLocationName,
+  normalizeLocationSearchTerm,
+} from "./locations/location-normalize.js";
+export {
+  LOCATION_BROWSE_PAGE_SIZE,
+  LOCATION_MAX_SEARCH_LENGTH,
+  LOCATION_MAX_SEARCH_RESULTS,
+  LOCATION_MIN_SEARCH_LENGTH,
+  LocationSearchService,
+  parseCountyNumberInput,
+  type LocationDataSource,
+  type LocationMatch,
+  type LocationRecord,
+  type LocationSearchKind,
+  type LocationSearchResult,
+} from "./locations/location-search-service.js";
+export { PrismaLocationDataSource } from "./locations/prisma-location-data-source.js";
