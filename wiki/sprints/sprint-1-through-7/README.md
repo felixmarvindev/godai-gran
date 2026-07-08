@@ -16,6 +16,8 @@ Task breakdown: [`sprint-2/tasks.md`](../sprint-2/tasks.md)
 
 **Enrolment + Content + WhatsApp Inbound** — Course model, 50 lessons in CMS, enrolment USSD, keyword parser.
 
+Task breakdown: [`sprint-3/tasks.md`](../sprint-3/tasks.md)
+
 ## Sprint 4 (Weeks 9–10)
 
 **Lesson Delivery** — Scheduler 8AM Mon–Fri, WA push, SMS fallback, read confirm, USSD lesson pull.

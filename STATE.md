@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Sprint 2 complete — USSD registration on AT sandbox (manual sign-off row in sprint-2-exit.md)
-- **Active sprint:** Sprint 2 (exit) → Sprint 3 planning next
+- **Phase:** Sprint 2 complete — USSD registration verified on AT sandbox
+- **Active sprint:** Sprint 3 — Enrolment + content + WA inbound
 - **Last updated:** 2026-07-08
-- **Last agent:** Cursor — S2-13/14 AT sandbox runbook + verify scripts
+- **Last agent:** Cursor — OTP fix + Sprint 3 planning
 
 ## Completed
 
@@ -68,10 +68,12 @@
 - [x] **S2-13** — AT sandbox wiring runbook + `tunnel:verify:ussd`
 - [x] **S2-14** — Sprint 2 exit checklist (`sprint-2-exit.md`); Felix verified sandbox dial
 - [x] **S0-15–S0-17** — AT sandbox account, USSD app, callback URL (dev tunnel)
+- [x] **OTP fix** — send on screen 8→9 (`e00a61c`)
+- [x] **S3-01** — Sprint 3 tasks registered (`wiki/sprints/sprint-3/tasks.md`)
 
 ## In Progress
 
-- **Sprint 3 planning** — enrolment flow + main menu
+- **S3-02** — `packages/gran` Course + Enrolment repositories
 
 ## Blockers
 
@@ -79,9 +81,11 @@
 
 ## Next Actions (ordered)
 
-1. **Sprint 3** — Enrolment USSD flow (S3 tasks TBD)
-2. **TC-12** — Re-dial session resume (P2 backlog)
-3. **S0-18** — Live USSD shortcode submission (parallel if PM ready)
+1. **S3-02** — Course + Enrolment repositories in `packages/gran`
+2. **S3-03 / S3-04** — EnrolmentService + CourseCatalogService
+3. **S3-06** — Enrolment USSD handler (TC-02)
+4. **Content parallel** — S0-45 / OQ-07: expand lessons; S3-09 import script
+5. **TC-12** — Re-dial session resume (P2 backlog)
 
 ## Decisions Log
 
@@ -120,7 +124,28 @@
 
 | 2026-07-08 | **Dev API URL:** `gran-api.felixmarvindev.tech` (SSH tunnel, no VPS deploy) | AT/Meta webhook registration for Sprint 2 |
 
-| 2026-07-08 | **Sprint 2 exit** — USSD registration on AT sandbox; TC-12 resume deferred P2 | `at-sandbox-ussd.md`, `npm run tunnel:verify:ussd` |
+| 2026-07-08 | **Sprint 2 exit** — USSD registration on AT sandbox; TC-12 resume deferred P2 | `at-sandbox-ussd.md`, OTP fix on screen 8→9 |
+
+| 2026-07-08 | **Sprint 3 scope** — Enrolment USSD + lesson import + WA keyword parser; lesson push deferred S4 | `wiki/sprints/sprint-3/tasks.md` |
+
+### Session 2026-07-08 (Sprint 3 planning + OTP fix)
+
+**Agent:** Cursor + Felix
+
+**Worked on:** USSD OTP send timing fix; Sprint 3 task breakdown
+
+**Completed:**
+
+- [x] `fix(s2): send USSD registration OTP when channel is selected` — OTP logs on screen 8→9
+- [x] `wiki/sprints/sprint-3/tasks.md` — S3-01–S3-15
+- [x] `wiki/verification/sprint-exit-checklists/sprint-3-exit.md`
+- [x] INDEX + sprint-1-through-7 README updated
+- [x] Sprint 2 exit checklist signed (sandbox verified)
+
+**Next actions:**
+
+1. S3-02 Gran package repos
+2. S3-06 Enrolment USSD flow
 
 ### Session 2026-07-08 (Sprint 2 exit — S2-13/14)
 
