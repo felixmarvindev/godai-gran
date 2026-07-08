@@ -19,6 +19,7 @@ Use this when onboarding, deploying, or recovering an environment.
 | **Migrations**      | `npx prisma migrate dev --name <desc>` | `npx prisma migrate deploy` | `npx prisma migrate deploy`         |
 | **Reference seed**  | `npm run db:seed`                      | one-off after migrate       | reference data only (no demo users) |
 | **Run API**         | `npm run dev`                          | VPS `docker compose`        | AWS ECS (at go-live)                |
+| **Public dev URL**  | SSH tunnel + VPS nginx (see below)     | —                           | —                                   |
 | **Smoke test**      | `GET /health` → 200                    | `GET /health` → 200         | `GET /health` → 200 + alarms        |
 | **CI gates**        | run before push                        | PR required checks          | merge to `main` + approval          |
 
@@ -51,6 +52,22 @@ curl http://localhost:3000/health
 - Postgres is mapped to **host port 5433** (avoids conflict with a local Postgres on 5432).
 - Never commit `.env` — only `.env.example`.
 - Lesson content in `wiki/content/` is **seed/reference**; runtime content lives in PostgreSQL.
+
+---
+
+## Local dev → public subdomain (no VPS deploy)
+
+**Use case:** Register AT/Meta webhooks while still coding on your laptop.
+
+See **[vps-dev-tunnel.md](./vps-dev-tunnel.md)** — step-by-step with verification at each stage.
+
+Quick commands after setup:
+
+```bash
+npm run dev                 # terminal 1
+npm run tunnel              # terminal 2 (bash); or scripts/dev-tunnel.ps1 on Windows
+npm run tunnel:verify
+```
 
 ---
 

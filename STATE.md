@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Sprint 1 complete — Gate 1 passed; ready for Sprint 2 planning
-- **Active sprint:** Sprint 1 (exit) → Sprint 2 next
+- **Phase:** Sprint 1 complete; VPS dev tunnel live — ready for Sprint 2
+- **Active sprint:** Sprint 2 (USSD + registration) — planning next
 - **Last updated:** 2026-07-08
-- **Last agent:** Cursor — Sprint 1 auth implementation
+- **Last agent:** Cursor — VPS dev tunnel verified
 
 ## Completed
 
@@ -51,6 +51,7 @@
 - [x] **S0-31** — Branch strategy (`main` / `develop` / `feat/*`); [branch-strategy.md](wiki/operations/branch-strategy.md)
 - [x] **S0-38** — VPS staging deploy path + smoke checklist (tooling ready)
 - [x] **S1-01–S1-10** — Sprint 1 auth stack, integration tests, **Gate 1** (10 users)
+- [x] **VPS dev tunnel** — `https://gran-api.felixmarvindev.tech` → local API via SSH (verified)
 
 ## In Progress
 
@@ -62,9 +63,9 @@
 
 ## Next Actions (ordered)
 
-1. **Sprint 2** — USSD engine + registration flow (AT sandbox S0-15–17 when channel work starts)
-2. **VPS** — when dev starts: clone, `.env.staging`, `deploy-vps.sh`
-3. **SmsAdapter** — wire when AT account ready (S0-15); not blocking local dev
+1. **Sprint 2** — USSD engine + registration flow; AT sandbox callbacks on `gran-api.felixmarvindev.tech`
+2. **SmsAdapter** — wire when AT account ready (S0-15); tunnel already exposes local API
+3. Commit + push tunnel tooling on `develop` (uncommitted locally)
 
 ## Decisions Log
 
@@ -98,6 +99,43 @@
 | 2026-07-08 | **SMS provider not required for Sprint 1**                                                  | OTP via dev log + `devOtp`; AT `SmsAdapter` at S0-15 / channel provider work                    |
 
 | 2026-07-08 | **Gate 1 passed** — 10 MSISDNs via `npm run test:gate1` | Sprint 1 exit criteria met |
+
+| 2026-07-08 | **VPS dev tunnel** — local API via SSH + nginx; no deploy yet | AT/Meta callback URLs before Sprint 2 |
+
+| 2026-07-08 | **Dev API URL:** `gran-api.felixmarvindev.tech` (SSH tunnel, no VPS deploy) | AT/Meta webhook registration for Sprint 2 |
+
+### Session 2026-07-08 (tunnel verified)
+
+**Agent:** Cursor + Felix
+
+**Worked on:** VPS dev tunnel Steps 1–9
+
+**Completed:**
+
+- [x] nginx + Let's Encrypt on VPS (`felix@144.91.121.157`)
+- [x] `verify-tunnel.sh` PASS — local + `https://gran-api.felixmarvindev.tech/health`
+
+**Next actions:**
+
+1. Sprint 2 task breakdown + USSD engine
+2. Register AT callback base URL when sandbox ready
+
+### Session 2026-07-08 (VPS dev tunnel)
+
+**Agent:** Cursor
+
+**Worked on:** Pre–Sprint 2 VPS proxy (tunnel only, no code push)
+
+**Completed:**
+
+- [x] `wiki/operations/vps-dev-tunnel.md` — 10-step runbook with verify/fix per step
+- [x] `scripts/dev-tunnel.sh` / `.ps1`, `verify-tunnel.*`, `scripts/vps/setup-dev-proxy.sh`
+- [x] `.env.tunnel.example`; `npm run tunnel` / `tunnel:verify`
+
+**Next actions:**
+
+1. Execute runbook Step 1 (SSH) with team VPS credentials
+2. Sprint 2 after tunnel verified
 
 ### Session 2026-07-08 (Gate 1)
 

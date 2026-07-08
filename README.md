@@ -33,6 +33,17 @@ npm run dev
 
 Health check: `GET http://localhost:3000/health`
 
+### Public dev URL via VPS tunnel (Sprint 2 prep)
+
+Develop locally; expose HTTPS callbacks through your VPS **without deploying code**:
+
+1. Follow [wiki/operations/vps-dev-tunnel.md](./wiki/operations/vps-dev-tunnel.md) step by step
+2. `cp .env.tunnel.example .env.tunnel` and fill in VPS + domain
+3. After `npm run dev`, run `.\scripts\dev-tunnel.ps1` (Windows) or `npm run tunnel`
+4. `.\scripts\verify-tunnel.ps1` or `npm run tunnel:verify`
+
+Use the public URL for Africa's Talking USSD/SMS callback registration.
+
 ### Auth flow (Sprint 1)
 
 ```bash

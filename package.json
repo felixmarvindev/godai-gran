@@ -16,6 +16,8 @@
     "test": "vitest run",
     "test:integration": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/auth.integration.test.ts apps/api/src/gate1.integration.test.ts",
     "test:gate1": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/gate1.integration.test.ts",
+    "tunnel": "bash scripts/dev-tunnel.sh",
+    "tunnel:verify": "bash scripts/verify-tunnel.sh",
     "lint:boundaries": "depcruise packages --config .dependency-cruiser.cjs",
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
