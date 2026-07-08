@@ -8,6 +8,24 @@ on:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: godai
+          POSTGRES_PASSWORD: godai
+          POSTGRES_DB: godai
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U godai"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://godai:godai@localhost:5433/godai
+      JWT_SECRET: ci-test-jwt-secret-min-16-chars
+      RUN_INTEGRATION_TESTS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,6 +33,7 @@ jobs:
           node-version: "20"
           cache: npm
       - run: npm ci
+      - run: npx prisma migrate deploy
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck

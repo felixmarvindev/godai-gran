@@ -12,6 +12,19 @@
 
 ---
 
+## Provider dependencies (SMS / AT / Meta)
+
+| Capability              | Sprint 1 (now)                              | When provider needed                                                                  |
+| ----------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| OTP generation + verify | In-app (Redis/memory); dev returns `devOtp` | —                                                                                     |
+| OTP delivery via SMS    | **Not required**                            | **S0-15** AT account + `SmsAdapter` before real-phone OTP or staging without `devOtp` |
+| USSD registration       | **Not required**                            | **Sprint 2** — AT sandbox + webhook (S0-16–17)                                        |
+| WhatsApp lesson push    | **Not required**                            | **Sprint 4** — Meta (S0-19–23)                                                        |
+
+**Pattern:** `IdentityService.sendOtp` → `NotificationService` / `ChannelGateway` → `SmsAdapter` when providers land. Sprint 1 tests use logged OTP only.
+
+---
+
 ### S1-01 — Register Sprint 1 tasks in INDEX
 
 - **Epic:** E-10
@@ -45,6 +58,7 @@
 - **Due:** Day 2
 - **Spec refs:** `wiki/security/threat-model.md` (3 OTP/hour per MSISDN)
 - **Done when:** 4-digit OTP stored with TTL; rate limit enforced; dev logs OTP when `NODE_ENV=development`
+- **Note:** No SMS provider required for Sprint 1 — OTP is in-memory/Redis + dev log. Wire `SmsAdapter` (Africa's Talking) when implementing channel providers (S0-15+, Sprint 2+).
 
 ### S1-04 — JWT issue and verify (jose)
 
@@ -107,7 +121,7 @@
 ### S1-09 — Auth middleware + integration tests
 
 - **Epic:** E-11
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1

@@ -50,11 +50,10 @@
 - [x] **S0-35** — API `Dockerfile` + `.dockerignore` (multi-stage monorepo build)
 - [x] **S0-31** — Branch strategy (`main` / `develop` / `feat/*`); [branch-strategy.md](wiki/operations/branch-strategy.md)
 - [x] **S0-38** — VPS staging deploy path + smoke checklist (tooling ready)
-- [x] **S1-01–S1-08** — Sprint 1 tasks; OTP, JWT, IdentityService, `/v1/auth/*`, `/v1/users/*`
+- [x] **S1-01–S1-09** — Sprint 1 auth stack + API integration test
 
 ## In Progress
 
-- **S1-09** — Auth middleware (done); API integration tests
 - **S1-10** — Gate 1: 10-user registration verification
 
 ## Blockers
@@ -63,11 +62,10 @@
 
 ## Next Actions (ordered)
 
-1. **S1-09** — API-level integration test (send-otp → verify → register)
-2. **S1-10** — Gate 1: register 10 test MSISDNs locally
+1. **S1-10** — Gate 1: register 10 test MSISDNs (`npm run test:integration` + manual/script)
+2. **Sprint 2** — USSD engine + registration flow (needs AT sandbox S0-15–17, not SMS for dev OTP)
 3. **VPS** — when dev starts: clone, `.env.staging`, `deploy-vps.sh`
-4. **S0-15+** — AT/Meta sandbox (ngrok for local webhooks)
-5. Content + legal tracks unchanged
+4. **SmsAdapter** — wire when AT account ready (S0-15); not blocking Sprint 1
 
 ## Decisions Log
 

@@ -60,6 +60,7 @@ Run locally before opening a PR:
 npm run lint              # ESLint (TypeScript)
 npm run typecheck         # tsc -b
 npm run test              # Vitest
+npm run test:integration  # API auth flow (requires docker compose + migrate)
 npm run lint:boundaries   # dependency-cruiser (ADR-003)
 npm run lint:openapi      # Spectral on wiki/api/godai-v1.yaml
 ```
