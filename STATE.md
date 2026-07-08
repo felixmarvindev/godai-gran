@@ -96,6 +96,7 @@
 | 2026-07-07 | **Local Postgres port 5433**                                                                | Avoid conflict with host Postgres on 5432                                                       |
 | 2026-07-07 | **USSD location UX**                                                                        | County: number (1–47) or name → confirm; browse shows `code name`; sub-county/ward: name search |
 | 2026-07-07 | **Staging on VPS** (S0-07 deferred)                                                         | AWS at prod go-live; `develop` → VPS Docker Compose via `deploy-vps.sh`                         |
+| 2026-07-08 | **SMS provider not required for Sprint 1**                                                  | OTP via dev log + `devOtp`; AT `SmsAdapter` at S0-15 / channel provider work                    |
 
 ### Session 2026-07-08
 
