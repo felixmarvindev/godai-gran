@@ -1,0 +1,66 @@
+import { describe, expect, it, vi } from "vitest";
+import type { PrismaClient } from "@prisma/client";
+import { JwtService } from "../auth/jwt-service.js";
+import { MemoryOtpStore } from "../otp/otp-store.js";
+import { OtpService } from "../otp/otp-service.js";
+import { IdentityService } from "./identity-service.js";
+
+function createIdentityService(prisma: unknown) {
+  const otp = new OtpService(new MemoryOtpStore(), true);
+  const jwt = new JwtService("test-secret-min-16-chars");
+  return new IdentityService(prisma as PrismaClient, otp, jwt);
+}
+
+describe("IdentityService", () => {
+  it("verifyOtp returns registration token for new MSISDN", async () => {
+    const prisma = {
+      user: {
+        findUnique: vi.fn().mockResolvedValue(null),
+      },
+    };
+    const identity = createIdentityService(prisma);
+    const send = await identity.sendOtp("+254712345678");
+    const token = await identity.verifyOtp("+254712345678", send.devOtp!);
+    expect(token.token).toBeTruthy();
+    expect(token.expiresIn).toBeGreaterThan(0);
+  });
+
+  it("register creates user when MSISDN matches token", async () => {
+    const created = {
+      id: "user-1",
+      msisdn: "+254712345678",
+      fullName: "Jane Farmer",
+      nationalId: "12345678",
+      countyId: 1,
+      subcountyId: null,
+      wardId: null,
+      userType: "smallholder" as const,
+      whatsappOptedIn: false,
+      isVerified: true,
+      registrationChannel: "web" as const,
+      status: "active" as const,
+      createdAt: new Date(),
+    };
+
+    const prisma = {
+      user: {
+        findUnique: vi.fn().mockResolvedValue(null),
+        create: vi.fn().mockResolvedValue(created),
+      },
+    };
+    const identity = createIdentityService(prisma);
+    const user = await identity.register(
+      {
+        msisdn: "+254712345678",
+        fullName: "Jane Farmer",
+        nationalId: "12345678",
+        countyId: 1,
+        userType: "smallholder",
+        registrationChannel: "web",
+      },
+      "+254712345678"
+    );
+    expect(user.id).toBe("user-1");
+    expect(user.isVerified).toBe(true);
+  });
+});

@@ -1,10 +1,10 @@
-# Sprints 1–7 — Placeholders
-
-Detailed task breakdown added after Sprint 0 completes. Goals from dev documentation:
+# Sprints 1–7
 
 ## Sprint 1 (Weeks 3–4)
 
 **Core Backend + Auth** — User service, OTP, JWT, MSISDN identity, admin auth, unit tests.
+
+Task breakdown: [`sprint-1/tasks.md`](../sprint-1/tasks.md)
 
 ## Sprint 2 (Weeks 5–6)
 

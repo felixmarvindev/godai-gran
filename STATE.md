@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Pre-development (Sprint 0 engineering in progress)
-- **Active sprint:** Sprint 0
-- **Last updated:** 2026-07-07
-- **Last agent:** Cursor — branch strategy + VPS staging
+- **Phase:** Sprint 1 — Core backend + auth (in progress)
+- **Active sprint:** Sprint 1
+- **Last updated:** 2026-07-08
+- **Last agent:** Cursor — Sprint 1 auth implementation
 
 ## Completed
 
@@ -50,23 +50,24 @@
 - [x] **S0-35** — API `Dockerfile` + `.dockerignore` (multi-stage monorepo build)
 - [x] **S0-31** — Branch strategy (`main` / `develop` / `feat/*`); [branch-strategy.md](wiki/operations/branch-strategy.md)
 - [x] **S0-38** — VPS staging deploy path + smoke checklist (tooling ready)
+- [x] **S1-01–S1-08** — Sprint 1 tasks; OTP, JWT, IdentityService, `/v1/auth/*`, `/v1/users/*`
 
 ## In Progress
 
-- Sprint 0 — channel integrations (S0-15+), VPS first deploy sign-off
+- **S1-09** — Auth middleware (done); API integration tests
+- **S1-10** — Gate 1: 10-user registration verification
 
 ## Blockers
 
 - **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; Sprint 3 gate (OQ-07, OQ-08)
-- **VPS sign-off** — run `scripts/deploy-vps.sh` on server once; set GitHub `STAGING_VPS_ENABLED` for auto-deploy
 
 ## Next Actions (ordered)
 
-1. **VPS** — clone repo, `.env.staging`, first `./scripts/deploy-vps.sh` → confirm `/health` 200
-2. **S0-15+** — AT/Meta sandbox accounts + webhooks pointed at VPS staging URL
-3. **S0-08+** — AWS infra at **production go-live** (S0-07 deferred)
-4. Content lead: 50 lessons (160–300 words) + 40 MCQ — before Sprint 3
-5. Legal: DPIA + S0-46 (data-governance.md)
+1. **S1-09** — API-level integration test (send-otp → verify → register)
+2. **S1-10** — Gate 1: register 10 test MSISDNs locally
+3. **VPS** — when dev starts: clone, `.env.staging`, `deploy-vps.sh`
+4. **S0-15+** — AT/Meta sandbox (ngrok for local webhooks)
+5. Content + legal tracks unchanged
 
 ## Decisions Log
 
@@ -98,7 +99,22 @@
 | 2026-07-07 | **USSD location UX**                                                                        | County: number (1–47) or name → confirm; browse shows `code name`; sub-county/ward: name search |
 | 2026-07-07 | **Staging on VPS** (S0-07 deferred)                                                         | AWS at prod go-live; `develop` → VPS Docker Compose via `deploy-vps.sh`                         |
 
-### Session 2026-07-07 (d)
+### Session 2026-07-08
+
+**Agent:** Cursor
+
+**Worked on:** Sprint 1 planning + auth implementation (S1-01–S1-08)
+
+**Completed:**
+
+- [x] `wiki/sprints/sprint-1/tasks.md` + INDEX S1-01–S1-10
+- [x] `IdentityService`, OTP (memory/Redis), JWT, API routes `/v1/auth/*`, `/v1/users/*`
+- [x] Unit tests (8 passing)
+
+**Next actions:**
+
+1. S1-09 integration test; S1-10 Gate 1 (10 users)
+2. VPS when dev kickoff
 
 **Agent:** Cursor
 

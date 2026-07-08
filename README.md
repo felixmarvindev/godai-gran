@@ -33,6 +33,23 @@ npm run dev
 
 Health check: `GET http://localhost:3000/health`
 
+### Auth flow (Sprint 1)
+
+```bash
+# 1. Send OTP (dev: OTP printed in API logs / devOtp in response)
+curl -X POST http://localhost:3000/v1/auth/send-otp -H "Content-Type: application/json" \
+  -d '{"msisdn":"+254712345678"}'
+
+# 2. Verify OTP → JWT
+curl -X POST http://localhost:3000/v1/auth/verify-otp -H "Content-Type: application/json" \
+  -d '{"msisdn":"+254712345678","otp":"1234"}'
+
+# 3. Register (Bearer = registration token from step 2)
+curl -X POST http://localhost:3000/v1/users/register -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"msisdn":"+254712345678","fullName":"Jane Farmer","nationalId":"12345678","countyId":1,"userType":"smallholder"}'
+```
+
 **Environment parity:** local → staging → production steps are documented in [wiki/operations/environment-runbook.md](./wiki/operations/environment-runbook.md).
 
 ## CI checks

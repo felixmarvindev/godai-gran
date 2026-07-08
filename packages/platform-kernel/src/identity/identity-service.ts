@@ -1,0 +1,86 @@
+import type { PrismaClient, User } from "@prisma/client";
+import type { JwtService } from "../auth/jwt-service.js";
+import { ConflictError, NotFoundError, UnauthorizedError, ValidationError } from "../errors.js";
+import { normalizeMsisdn } from "../msisdn.js";
+import type { OtpService } from "../otp/otp-service.js";
+import type { AuthTokenResult } from "../auth/jwt-service.js";
+import type { OtpSendResult } from "../otp/otp-service.js";
+import type { RegisterUserInput, UserDto } from "./schemas.js";
+
+function toUserDto(user: User): UserDto {
+  return {
+    id: user.id,
+    msisdn: user.msisdn,
+    fullName: user.fullName,
+    nationalId: user.nationalId,
+    countyId: user.countyId,
+    userType: user.userType,
+    isVerified: user.isVerified,
+    registrationChannel: user.registrationChannel,
+    createdAt: user.createdAt,
+  };
+}
+
+export class IdentityService {
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly otpService: OtpService,
+    private readonly jwtService: JwtService
+  ) {}
+
+  async sendOtp(rawMsisdn: string): Promise<OtpSendResult> {
+    const msisdn = normalizeMsisdn(rawMsisdn);
+    return this.otpService.sendOtp(msisdn);
+  }
+
+  async verifyOtp(rawMsisdn: string, otp: string): Promise<AuthTokenResult> {
+    const msisdn = normalizeMsisdn(rawMsisdn);
+    const valid = await this.otpService.verifyOtp(msisdn, otp);
+    if (!valid) {
+      throw new ValidationError("Invalid or expired OTP");
+    }
+
+    const user = await this.prisma.user.findUnique({ where: { msisdn } });
+    if (user) {
+      return this.jwtService.issueAccessToken(user.id, msisdn);
+    }
+    return this.jwtService.issueRegistrationToken(msisdn);
+  }
+
+  async register(input: RegisterUserInput, authMsisdn: string): Promise<UserDto> {
+    if (input.msisdn !== authMsisdn) {
+      throw new UnauthorizedError("MSISDN does not match verified token");
+    }
+
+    const existing = await this.prisma.user.findUnique({ where: { msisdn: input.msisdn } });
+    if (existing) {
+      throw new ConflictError("MSISDN already registered");
+    }
+
+    const user = await this.prisma.user.create({
+      data: {
+        msisdn: input.msisdn,
+        fullName: input.fullName,
+        nationalId: input.nationalId,
+        countyId: input.countyId,
+        subcountyId: input.subcountyId,
+        wardId: input.wardId,
+        userType: input.userType,
+        registrationChannel: input.registrationChannel,
+        whatsappOptedIn: input.whatsappOptedIn ?? false,
+        isVerified: true,
+      },
+    });
+
+    return toUserDto(user);
+  }
+
+  async getByMsisdn(rawMsisdn: string): Promise<UserDto> {
+    const msisdn = normalizeMsisdn(rawMsisdn);
+    const user = await this.prisma.user.findUnique({ where: { msisdn } });
+    if (!user) {
+      throw new NotFoundError("User not found");
+    }
+    return toUserDto(user);
+  }
+}
