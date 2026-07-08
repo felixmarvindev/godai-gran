@@ -19,6 +19,7 @@
     "test:ussd": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/ussd.integration.test.ts",
     "tunnel": "bash scripts/dev-tunnel.sh",
     "tunnel:verify": "bash scripts/verify-tunnel.sh",
+    "tunnel:verify:ussd": "bash scripts/verify-tunnel.sh && bash scripts/verify-ussd-webhook.sh",
     "lint:boundaries": "depcruise packages --config .dependency-cruiser.cjs",
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",

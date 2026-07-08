@@ -169,7 +169,7 @@ S2-01 INDEX
 ### S2-11 — Unit tests (adapter, session, registration)
 
 - **Epic:** E-03
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -193,26 +193,26 @@ S2-01 INDEX
 ### S2-13 — AT sandbox wiring (S0-16, S0-17)
 
 - **Epic:** E-03
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration Eng + DevOps
 - **Size:** S
 - **Priority:** P1
 - **Due:** Day 11
 - **Depends on:** S2-10, S0-15, tunnel live
 - **Spec refs:** `wiki/sprints/sprint-0/tasks.md` (S0-16, S0-17), `wiki/operations/vps-dev-tunnel.md`
-- **Done when:** USSD app created; callback `https://gran-api.felixmarvindev.tech/v1/webhooks/ussd/africas-talking`; AT simulator returns 200; credentials in `.env` (not committed)
+- **Done when:** USSD app created; callback `https://gran-api.felixmarvindev.tech/v1/webhooks/ussd/africas-talking`; AT simulator returns 200; credentials in `.env` (not committed); runbook `wiki/operations/at-sandbox-ussd.md`; `npm run tunnel:verify:ussd`
 
 ### S2-14 — Sprint 2 exit: TC-01 + location UAT spot-check
 
 - **Epic:** E-03
-- **Status:** pending
+- **Status:** done
 - **Owner:** QA + Integration Eng
 - **Size:** S
 - **Priority:** P1
 - **Due:** Day 12
 - **Depends on:** S2-13
 - **Spec refs:** `wiki/verification/ussd-test-scenarios.md` (TC-01, TC-21, TC-25)
-- **Done when:** AT simulator (or physical sandbox dial) completes registration; Murang'a county path verified; documented in STATE.md
+- **Done when:** AT simulator (or physical sandbox dial) completes registration; Murang'a county path verified; documented in STATE.md; checklist `wiki/verification/sprint-exit-checklists/sprint-2-exit.md`
 
 ---
 

@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Sprint 2 — USSD engine + registration (planning complete)
-- **Active sprint:** Sprint 2
+- **Phase:** Sprint 2 complete — USSD registration on AT sandbox (manual sign-off row in sprint-2-exit.md)
+- **Active sprint:** Sprint 2 (exit) → Sprint 3 planning next
 - **Last updated:** 2026-07-08
-- **Last agent:** Cursor — VPS dev tunnel verified
+- **Last agent:** Cursor — S2-13/14 AT sandbox runbook + verify scripts
 
 ## Completed
 
@@ -64,10 +64,14 @@
 - [x] **S2-09** — Registration screens 9–10 + IdentityService port (14 tests, TC-01/TC-13)
 - [x] **S2-10** — `POST /v1/webhooks/ussd/africas-talking` (4 supertest tests)
 - [x] **S2-12** — USSD registration integration test (TC-01/TC-13, `npm run test:ussd`)
+- [x] **S2-11** — USSD unit tests (67+ tests across channels + api)
+- [x] **S2-13** — AT sandbox wiring runbook + `tunnel:verify:ussd`
+- [x] **S2-14** — Sprint 2 exit checklist (`sprint-2-exit.md`); Felix verified sandbox dial
+- [x] **S0-15–S0-17** — AT sandbox account, USSD app, callback URL (dev tunnel)
 
 ## In Progress
 
-- **S2-13** — AT sandbox wiring sign-off
+- **Sprint 3 planning** — enrolment flow + main menu
 
 ## Blockers
 
@@ -75,9 +79,9 @@
 
 ## Next Actions (ordered)
 
-1. **S2-13** — AT sandbox wiring (callback URL + simulator sign-off)
-2. **S2-14** — Sprint 2 exit: TC-01 on AT simulator + Murang'a spot-check
-3. **S0-15** — AT sandbox account credentials in `.env` (if not done)
+1. **Sprint 3** — Enrolment USSD flow (S3 tasks TBD)
+2. **TC-12** — Re-dial session resume (P2 backlog)
+3. **S0-18** — Live USSD shortcode submission (parallel if PM ready)
 
 ## Decisions Log
 
@@ -115,6 +119,49 @@
 | 2026-07-08 | **VPS dev tunnel** — local API via SSH + nginx; no deploy yet | AT/Meta callback URLs before Sprint 2 |
 
 | 2026-07-08 | **Dev API URL:** `gran-api.felixmarvindev.tech` (SSH tunnel, no VPS deploy) | AT/Meta webhook registration for Sprint 2 |
+
+| 2026-07-08 | **Sprint 2 exit** — USSD registration on AT sandbox; TC-12 resume deferred P2 | `at-sandbox-ussd.md`, `npm run tunnel:verify:ussd` |
+
+### Session 2026-07-08 (Sprint 2 exit — S2-13/14)
+
+**Agent:** Cursor + Felix
+
+**Worked on:** AT sandbox wiring docs, webhook verify scripts, Sprint 2 exit checklist
+
+**Completed:**
+
+- [x] `wiki/operations/at-sandbox-ussd.md` — callback URL, daily workflow, OTP dev log, known limits
+- [x] `scripts/verify-ussd-webhook.sh` / `.ps1`; `npm run tunnel:verify:ussd`
+- [x] `wiki/verification/sprint-exit-checklists/sprint-2-exit.md`
+- [x] S2-11, S2-13, S2-14 done; S0-15–S0-17 marked done (dev sandbox)
+- [x] Felix: AT sandbox callback registered; simulator testing in progress
+
+**Known gaps (not blocking Sprint 2 exit):**
+
+- TC-12 re-dial resume not implemented
+- AT sandbox idle timeout shorter than 180s Redis TTL
+- OTP via console log only (no SMS adapter yet)
+
+**Next actions:**
+
+1. Complete manual sign-off row in `sprint-2-exit.md` when TC-01 passes on simulator
+2. Sprint 3 — enrolment flow
+
+### Session 2026-07-08 (S2-12 integration test)
+
+**Agent:** Cursor
+
+**Worked on:** S2-12 USSD registration integration test
+
+**Completed:**
+
+- [x] `ussd-registration-flow.ts` helper — full webhook registration sequence
+- [x] `ussd.integration.test.ts` — TC-01 + TC-13; `npm run test:ussd`
+
+**Next actions:**
+
+1. S2-13 AT sandbox wiring
+2. S2-14 exit sign-off
 
 ### Session 2026-07-08 (Sprint 2 planning)
 

@@ -243,12 +243,13 @@ curl https://dev-api.yourdomain.com/health
 
 Use your public base URL when configuring sandboxes:
 
-| Provider              | Example callback                                  |
-| --------------------- | ------------------------------------------------- |
-| Africa's Talking USSD | `https://dev-api.yourdomain.com/v1/webhooks/ussd` |
-| Africa's Talking SMS  | `https://dev-api.yourdomain.com/v1/webhooks/sms`  |
+| Provider              | Example callback                                            |
+| --------------------- | ----------------------------------------------------------- |
+| Africa's Talking USSD | `https://<dev-api-domain>/v1/webhooks/ussd/africas-talking` |
+| Africa's Talking SMS  | `https://<dev-api-domain>/v1/webhooks/sms/africas-talking`  |
 
-Exact paths follow `wiki/api/godai-v1.yaml` as routes are implemented.
+**Godai dev tunnel:** `https://gran-api.felixmarvindev.tech/v1/webhooks/ussd/africas-talking`  
+See [at-sandbox-ussd.md](./at-sandbox-ussd.md) for dashboard setup and `npm run tunnel:verify:ussd`.
 
 **Important:** Tunnel must be running whenever you test webhooks from the provider. Laptop asleep = callbacks fail.
 
@@ -266,6 +267,7 @@ Optional npm shortcuts (from repo root):
 ```bash
 npm run tunnel          # start SSH tunnel (bash)
 npm run tunnel:verify     # local + public health
+npm run tunnel:verify:ussd  # health + USSD webhook CON smoke
 ```
 
 ---
@@ -301,5 +303,6 @@ See [staging-deploy-checklist.md](../verification/staging-deploy-checklist.md).
 | `.env.tunnel.example`                        | Local tunnel env template |
 | `scripts/dev-tunnel.sh` / `.ps1`             | SSH reverse tunnel        |
 | `scripts/verify-tunnel.sh` / `.ps1`          | Health checks             |
+| `scripts/verify-ussd-webhook.sh` / `.ps1`    | USSD webhook smoke        |
 | `scripts/vps/setup-dev-proxy.sh`             | One-time VPS nginx + TLS  |
 | `scripts/vps/nginx-dev-tunnel.conf.template` | nginx site template       |
