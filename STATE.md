@@ -4,8 +4,8 @@
 
 ## Current Status
 
-- **Phase:** Sprint 1 complete; VPS dev tunnel live — ready for Sprint 2
-- **Active sprint:** Sprint 2 (USSD + registration) — planning next
+- **Phase:** Sprint 2 — USSD engine + registration (planning complete)
+- **Active sprint:** Sprint 2
 - **Last updated:** 2026-07-08
 - **Last agent:** Cursor — VPS dev tunnel verified
 
@@ -52,10 +52,11 @@
 - [x] **S0-38** — VPS staging deploy path + smoke checklist (tooling ready)
 - [x] **S1-01–S1-10** — Sprint 1 auth stack, integration tests, **Gate 1** (10 users)
 - [x] **VPS dev tunnel** — `https://gran-api.felixmarvindev.tech` → local API via SSH (verified)
+- [x] **Sprint 2 task breakdown** — S2-01–S2-14 in INDEX + `wiki/sprints/sprint-2/tasks.md`
 
 ## In Progress
 
-- **Sprint 2 planning** — USSD engine + registration flow
+- **S2-02** — AfricasTalkingUssdAdapter (first implementation task)
 
 ## Blockers
 
@@ -63,9 +64,9 @@
 
 ## Next Actions (ordered)
 
-1. **Sprint 2** — USSD engine + registration flow; AT sandbox callbacks on `gran-api.felixmarvindev.tech`
-2. **SmsAdapter** — wire when AT account ready (S0-15); tunnel already exposes local API
-3. Commit + push tunnel tooling on `develop` (uncommitted locally)
+1. **S2-02** — `AfricasTalkingUssdAdapter` + unit tests
+2. **S2-03** — `UssdSessionStore` (Redis)
+3. **S0-15** — AT sandbox account (parallel; unblocks S2-13)
 
 ## Decisions Log
 
@@ -103,6 +104,22 @@
 | 2026-07-08 | **VPS dev tunnel** — local API via SSH + nginx; no deploy yet | AT/Meta callback URLs before Sprint 2 |
 
 | 2026-07-08 | **Dev API URL:** `gran-api.felixmarvindev.tech` (SSH tunnel, no VPS deploy) | AT/Meta webhook registration for Sprint 2 |
+
+### Session 2026-07-08 (Sprint 2 planning)
+
+**Agent:** Cursor
+
+**Worked on:** Sprint 2 task breakdown (S2-01–S2-14)
+
+**Completed:**
+
+- [x] `wiki/sprints/sprint-2/tasks.md` — USSD engine, registration screens, webhook, tests, AT wiring
+- [x] INDEX updated; exit criteria TC-01
+
+**Next actions:**
+
+1. Implement S2-02 + S2-03
+2. S0-15 AT account when credentials available
 
 ### Session 2026-07-08 (tunnel verified)
 

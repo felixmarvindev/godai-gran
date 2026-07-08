@@ -10,6 +10,8 @@ Task breakdown: [`sprint-1/tasks.md`](../sprint-1/tasks.md)
 
 **USSD Engine + Registration** — AT webhook, state machine, 10-screen registration, locations, errors.
 
+Task breakdown: [`sprint-2/tasks.md`](../sprint-2/tasks.md)
+
 ## Sprint 3 (Weeks 7–8)
 
 **Enrolment + Content + WhatsApp Inbound** — Course model, 50 lessons in CMS, enrolment USSD, keyword parser.
