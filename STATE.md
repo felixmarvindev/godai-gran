@@ -62,10 +62,11 @@
 - [x] **S2-07** — Registration USSD screens 1–4 (9 tests, TC-14/25/26)
 - [x] **S2-08** — Registration USSD screens 5–8 (11 tests, sub-county/ward/user type/channel)
 - [x] **S2-09** — Registration screens 9–10 + IdentityService port (14 tests, TC-01/TC-13)
+- [x] **S2-10** — `POST /v1/webhooks/ussd/africas-talking` (4 supertest tests)
 
 ## In Progress
 
-- **S2-10** — POST `/v1/webhooks/ussd/africas-talking`
+- **S2-11** — USSD unit test coverage pass
 
 ## Blockers
 
@@ -73,8 +74,8 @@
 
 ## Next Actions (ordered)
 
-1. **S2-10** — POST `/v1/webhooks/ussd/africas-talking`
-2. **S2-11** — Unit test coverage pass
+1. **S2-11** — USSD unit test coverage pass
+2. **S2-12** — Integration test: simulated USSD registration (TC-01)
 3. **S0-15** — AT sandbox account (parallel; unblocks S2-13)
 
 ## Decisions Log

@@ -157,7 +157,7 @@ S2-01 INDEX
 ### S2-10 — POST `/v1/webhooks/ussd/africas-talking`
 
 - **Epic:** E-03
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
