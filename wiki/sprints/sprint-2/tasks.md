@@ -145,7 +145,7 @@ S2-01 INDEX
 ### S2-09 — Registration screens 9–10 + IdentityService
 
 - **Epic:** E-03
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** L
 - **Priority:** P1

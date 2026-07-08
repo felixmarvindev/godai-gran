@@ -43,6 +43,14 @@ export {
   createInitialRegistrationSession,
   RegistrationUssdHandler,
 } from "./ussd/registration/registration-handler.js";
+export type {
+  UssdRegistrationIdentityPort,
+  UssdRegistrationPayload,
+} from "./ussd/registration/registration-identity-port.js";
+export {
+  UssdRegistrationError,
+  type UssdRegistrationErrorCode,
+} from "./ussd/registration/registration-identity-port.js";
 export {
   DECLINE_MESSAGE,
   SCREEN1_PROMPT,
@@ -54,6 +62,8 @@ export {
   SCREEN7_USER_TYPE_PROMPT,
   SCREEN8_CHANNEL_PROMPT,
   SCREEN9_OTP_PROMPT,
+  SCREEN10_SUCCESS_MESSAGE,
+  DUPLICATE_MSISDN_MESSAGE,
   USER_TYPE_BY_OPTION,
   REGISTRATION_CHANNEL_USSD,
   USSD_MAX_PROMPT_CHARS,

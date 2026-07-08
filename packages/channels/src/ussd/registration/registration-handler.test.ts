@@ -5,6 +5,7 @@ import { createRegistrationEntryResolver, UssdEngine } from "../ussd-engine.js";
 import { MemoryUssdSessionStore } from "../ussd-session-store.js";
 import {
   DECLINE_MESSAGE,
+  DUPLICATE_MSISDN_MESSAGE,
   SCREEN1_PROMPT,
   SCREEN2_PROMPT,
   SCREEN3_PROMPT,
@@ -14,8 +15,13 @@ import {
   SCREEN7_USER_TYPE_PROMPT,
   SCREEN8_CHANNEL_PROMPT,
   SCREEN9_OTP_PROMPT,
+  SCREEN10_SUCCESS_MESSAGE,
   USSD_MAX_PROMPT_CHARS,
 } from "./prompts.js";
+import {
+  UssdRegistrationError,
+  type UssdRegistrationIdentityPort,
+} from "./registration-identity-port.js";
 import {
   assertPromptWithinLimit,
   createInitialRegistrationSession,
@@ -64,6 +70,16 @@ function createLocationService(): LocationSearchService {
   return new LocationSearchService(new InMemoryLocationDataSource(locationFixture));
 }
 
+function createMockIdentity(
+  overrides: Partial<UssdRegistrationIdentityPort> = {}
+): UssdRegistrationIdentityPort {
+  return {
+    sendRegistrationOtp: async () => {},
+    verifyOtpAndRegister: async () => ({ userId: "user-test-1" }),
+    ...overrides,
+  };
+}
+
 async function dialThroughCounty(engine: UssdEngine): Promise<void> {
   await engine.handle(inbound());
   await engine.handle(inbound({ text: "1" }));
@@ -85,6 +101,7 @@ describe("registration prompts", () => {
       SCREEN7_USER_TYPE_PROMPT,
       SCREEN8_CHANNEL_PROMPT,
       SCREEN9_OTP_PROMPT,
+      SCREEN10_SUCCESS_MESSAGE,
       DECLINE_MESSAGE,
     ]) {
       assertPromptWithinLimit(prompt);
@@ -102,7 +119,7 @@ describe("RegistrationUssdHandler with UssdEngine", () => {
     engine = new UssdEngine({
       sessions,
       entryResolver: createRegistrationEntryResolver(),
-      handlers: [new RegistrationUssdHandler(createLocationService())],
+      handlers: [new RegistrationUssdHandler(createLocationService(), createMockIdentity())],
     });
   });
 
@@ -253,6 +270,98 @@ describe("RegistrationUssdHandler with UssdEngine", () => {
     const stored = await sessions.get("sess-reg");
     expect(stored?.context.preferredChannel).toBe("sms");
     expect(stored?.context.whatsappOptedIn).toBe(false);
+  });
+
+  it("screen 9 sends OTP on first entry", async () => {
+    let otpSent = false;
+    const identity = createMockIdentity({
+      sendRegistrationOtp: async () => {
+        otpSent = true;
+      },
+    });
+    const otpEngine = new UssdEngine({
+      sessions,
+      entryResolver: createRegistrationEntryResolver(),
+      handlers: [new RegistrationUssdHandler(createLocationService(), identity)],
+    });
+
+    await dialThroughCounty(otpEngine);
+    await otpEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara" }));
+    await otpEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1" }));
+    await otpEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga" }));
+    await otpEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1" }));
+    await otpEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1" }));
+    await otpEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1" }));
+
+    const otpPrompt = await otpEngine.handle(
+      inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1" })
+    );
+    expect(otpSent).toBe(true);
+    expect(otpPrompt.message).toContain("OTP");
+    expect(otpPrompt.continueSession).toBe(true);
+  });
+
+  it("TC-01: valid OTP completes registration with success END", async () => {
+    let registered = false;
+    const identity = createMockIdentity({
+      verifyOtpAndRegister: async (_msisdn, otp, payload) => {
+        expect(otp).toBe("1234");
+        expect(payload.fullName).toBe("Jane Doe");
+        expect(payload.countyId).toBe(21);
+        registered = true;
+        return { userId: "user-abc" };
+      },
+    });
+    const regEngine = new UssdEngine({
+      sessions,
+      entryResolver: createRegistrationEntryResolver(),
+      handlers: [new RegistrationUssdHandler(createLocationService(), identity)],
+    });
+
+    await dialThroughCounty(regEngine);
+    await regEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara" }));
+    await regEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1" }));
+    await regEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga" }));
+    await regEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1" }));
+    await regEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1" }));
+    await regEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1" }));
+    await regEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1" }));
+
+    const success = await regEngine.handle(
+      inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1*1234" })
+    );
+    expect(registered).toBe(true);
+    expect(success.message).toBe(SCREEN10_SUCCESS_MESSAGE);
+    expect(success.continueSession).toBe(false);
+    expect(await sessions.get("sess-reg")).toBeNull();
+  });
+
+  it("TC-13: duplicate MSISDN returns error END", async () => {
+    const identity = createMockIdentity({
+      verifyOtpAndRegister: async () => {
+        throw new UssdRegistrationError("duplicate_msisdn", DUPLICATE_MSISDN_MESSAGE);
+      },
+    });
+    const dupEngine = new UssdEngine({
+      sessions,
+      entryResolver: createRegistrationEntryResolver(),
+      handlers: [new RegistrationUssdHandler(createLocationService(), identity)],
+    });
+
+    await dialThroughCounty(dupEngine);
+    await dupEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara" }));
+    await dupEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1" }));
+    await dupEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga" }));
+    await dupEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1" }));
+    await dupEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1" }));
+    await dupEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1" }));
+    await dupEngine.handle(inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1" }));
+
+    const response = await dupEngine.handle(
+      inbound({ text: "1*Jane Doe*12345678*21*1*kandara*1*ithanga*1*1*1*1234" })
+    );
+    expect(response.message).toBe(DUPLICATE_MSISDN_MESSAGE);
+    expect(response.continueSession).toBe(false);
   });
 });
 

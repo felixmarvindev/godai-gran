@@ -2,6 +2,8 @@ import type { LocationSearchService } from "@godai/platform-kernel";
 import type { UssdFlowHandler, UssdHandlerContext, UssdHandlerResult } from "../ussd-engine.js";
 import { USSD_MENU_VERSION, type UssdSessionState } from "../ussd-session-store.js";
 import { handleCountyStep } from "./registration-county-step.js";
+import { handleOtpStep } from "./registration-otp-step.js";
+import type { UssdRegistrationIdentityPort } from "./registration-identity-port.js";
 import {
   handleScopedLocationStep,
   SUBCOUNTY_STEP_CONFIG,
@@ -18,6 +20,7 @@ import {
   SCREEN7_USER_TYPE_PROMPT,
   SCREEN8_CHANNEL_PROMPT,
   SCREEN9_OTP_PROMPT,
+  SCREEN10_SUCCESS_MESSAGE,
   USER_TYPE_BY_OPTION,
   USSD_MAX_PROMPT_CHARS,
   withInvalidPrefix,
@@ -114,28 +117,36 @@ function handleScreen8(ctx: UssdHandlerContext): UssdHandlerResult {
     return con(SCREEN8_CHANNEL_PROMPT, ctx.session);
   }
   if (ctx.input === "1") {
-    return con(SCREEN9_OTP_PROMPT, {
-      ...ctx.session,
-      screen: 9,
-      context: {
-        ...ctx.session.context,
-        preferredChannel: "whatsapp",
-        whatsappOptedIn: true,
-        registrationChannel: REGISTRATION_CHANNEL_USSD,
+    return {
+      valid: true,
+      outbound: { message: SCREEN9_OTP_PROMPT, continueSession: true },
+      session: {
+        ...ctx.session,
+        screen: 9,
+        context: {
+          ...ctx.session.context,
+          preferredChannel: "whatsapp",
+          whatsappOptedIn: true,
+          registrationChannel: REGISTRATION_CHANNEL_USSD,
+        },
       },
-    });
+    };
   }
   if (ctx.input === "2") {
-    return con(SCREEN9_OTP_PROMPT, {
-      ...ctx.session,
-      screen: 9,
-      context: {
-        ...ctx.session.context,
-        preferredChannel: "sms",
-        whatsappOptedIn: false,
-        registrationChannel: REGISTRATION_CHANNEL_USSD,
+    return {
+      valid: true,
+      outbound: { message: SCREEN9_OTP_PROMPT, continueSession: true },
+      session: {
+        ...ctx.session,
+        screen: 9,
+        context: {
+          ...ctx.session.context,
+          preferredChannel: "sms",
+          whatsappOptedIn: false,
+          registrationChannel: REGISTRATION_CHANNEL_USSD,
+        },
       },
-    });
+    };
   }
   return invalid(SCREEN8_CHANNEL_PROMPT, ctx.session);
 }
@@ -160,7 +171,10 @@ function buildScopedConfig(
 export class RegistrationUssdHandler implements UssdFlowHandler {
   readonly flow = "registration" as const;
 
-  constructor(private readonly locations: LocationSearchService) {}
+  constructor(
+    private readonly locations: LocationSearchService,
+    private readonly identity: UssdRegistrationIdentityPort
+  ) {}
 
   async handle(ctx: UssdHandlerContext): Promise<UssdHandlerResult> {
     switch (ctx.session.screen) {
@@ -184,8 +198,10 @@ export class RegistrationUssdHandler implements UssdFlowHandler {
         return handleScreen7(ctx);
       case 8:
         return handleScreen8(ctx);
+      case 9:
+        return handleOtpStep(ctx, this.identity);
       default:
-        return con(SCREEN9_OTP_PROMPT, ctx.session);
+        return end(SCREEN10_SUCCESS_MESSAGE, ctx.session);
     }
   }
 }

@@ -29,6 +29,12 @@ export const SCREEN8_CHANNEL_PROMPT = `Receive lessons on WhatsApp?
 
 export const SCREEN9_OTP_PROMPT = "Enter 4-digit OTP sent to your phone:";
 
+export const SCREEN10_SUCCESS_MESSAGE = `Registration complete!
+Dial *384# to enrol in courses.`;
+
+export const DUPLICATE_MSISDN_MESSAGE =
+  "This number is already registered. Dial *384# to continue.";
+
 export const USER_TYPE_BY_OPTION: Record<string, string> = {
   "1": "smallholder",
   "2": "commercial",
