@@ -74,7 +74,7 @@ S2-01 INDEX
 ### S2-03 — UssdSessionStore (Redis)
 
 - **Epic:** E-03
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1

@@ -6,6 +6,19 @@ export {
   createAfricasTalkingUssdAdapter,
   parseAfricasTalkingUssdPayload,
 } from "./ussd/africas-talking-adapter.js";
+export type {
+  UssdFlow,
+  UssdSessionContext,
+  UssdSessionState,
+  UssdSessionStore,
+} from "./ussd/ussd-session-store.js";
+export {
+  createUssdSessionStore,
+  MemoryUssdSessionStore,
+  RedisUssdSessionStore,
+  USSD_MENU_VERSION,
+  USSD_SESSION_TTL_SECONDS,
+} from "./ussd/ussd-session-store.js";
 
 export interface OutboundMessage {
   idempotencyKey: string;
