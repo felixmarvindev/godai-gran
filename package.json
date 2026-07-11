@@ -18,6 +18,7 @@
     "test:gate1": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/gate1.integration.test.ts",
     "test:ussd": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/ussd.integration.test.ts",
     "test:enrolment": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/enrolment.integration.test.ts",
+    "test:whatsapp": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/whatsapp-webhook.test.ts packages/channels/src/whatsapp/meta-adapter.test.ts",
     "import:lessons": "tsx scripts/import-lessons.ts",
     "tunnel": "bash scripts/dev-tunnel.sh",
     "tunnel:verify": "bash scripts/verify-tunnel.sh",

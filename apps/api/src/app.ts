@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import express from "express";
 import { createOtpService, IdentityService, JwtService } from "@godai/platform-kernel";
 import { CourseRepository, EnrolmentRepository, EnrolmentService } from "@godai/gran";
-import { createAfricasTalkingUssdAdapter } from "@godai/channels";
+import { createAfricasTalkingUssdAdapter, createMetaWhatsAppAdapter } from "@godai/channels";
 import { loadEnv, type Env } from "./env.js";
 import { prisma } from "./prisma.js";
 import { errorHandler } from "./middleware/error-handler.js";
@@ -10,6 +10,7 @@ import { createAuthRouter } from "./routes/auth.js";
 import { createUsersRouter } from "./routes/users.js";
 import { createEnrolmentsRouter } from "./routes/enrolments.js";
 import { createUssdWebhooksRouter } from "./routes/webhooks-ussd.js";
+import { createWhatsAppWebhooksRouter } from "./routes/webhooks-whatsapp.js";
 import { createUssdEngine } from "./ussd/create-ussd-engine.js";
 import type { UssdEngine } from "@godai/channels";
 
@@ -44,7 +45,13 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
     options?.ussdEngine ?? createUssdEngine({ prisma, identity, redisUrl: env.REDIS_URL });
 
   const app = express();
-  app.use(express.json());
+  app.use(
+    express.json({
+      verify: (req, _res, buf) => {
+        (req as express.Request & { rawBody?: Buffer }).rawBody = buf;
+      },
+    })
+  );
 
   app.use((req, res, next) => {
     const correlationId = (req.header("x-correlation-id") as string | undefined) ?? randomUUID();
@@ -56,11 +63,17 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
     res.json({ status: "ok" });
   });
 
+  const metaWhatsApp = createMetaWhatsAppAdapter({
+    verifyToken: env.META_VERIFY_TOKEN,
+    appSecret: env.META_APP_SECRET,
+  });
+
   const v1 = express.Router();
   v1.use("/auth", createAuthRouter(identity));
   v1.use("/users", createUsersRouter(identity, jwtService));
   v1.use("/enrolments", createEnrolmentsRouter(enrolmentService, jwtService));
   v1.use("/webhooks/ussd", createUssdWebhooksRouter(ussdEngine, createAfricasTalkingUssdAdapter()));
+  v1.use("/webhooks/whatsapp", createWhatsAppWebhooksRouter(metaWhatsApp, prisma));
   app.use("/v1", v1);
 
   app.use(errorHandler);

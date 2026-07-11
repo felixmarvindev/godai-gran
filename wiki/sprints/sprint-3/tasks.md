@@ -175,7 +175,7 @@ S3-01 INDEX
 ### S3-11 — Meta WhatsApp webhook (verify + ingest)
 
 - **Epic:** E-14
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration Eng
 - **Size:** L
 - **Priority:** P1

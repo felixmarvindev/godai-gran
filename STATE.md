@@ -7,7 +7,7 @@
 - **Phase:** Sprint 3 — Enrolment + content + WA inbound
 - **Active sprint:** Sprint 3
 - **Last updated:** 2026-07-11
-- **Last agent:** Cursor — S3-09/10 + TC-02 USSD enrolment tests
+- **Last agent:** Cursor — S3-11 Meta WhatsApp webhook
 
 ## Completed
 
@@ -80,10 +80,11 @@
 - [x] **S3-09** — `npm run import:lessons` (Markdown → DB, USSD chunking, idempotent)
 - [x] **S3-10** — Publish validation (160–300 words; `--allow-short` for stubs); weeks 1–2 publishable
 - [x] **S3-14 (partial)** — TC-02 + TC-15 in `npm run test:ussd`; keyword parser still S3-12
+- [x] **S3-11** — Meta WA webhook GET hub challenge + POST ingest + `webhook_events` idempotency
 
 ## In Progress
 
-- **S3-11** — Meta WhatsApp webhook (verify + ingest)
+- **S3-12** — Inbound keyword parser + lesson read confirm
 
 ## Blockers
 
@@ -91,7 +92,7 @@
 
 ## Next Actions (ordered)
 
-1. **S3-11 / S3-12** — Meta WA webhook + keyword parser
+1. **S3-12** — Keyword parser (`1` / `DONE` / `HELP` / `STOP`)
 2. **S3-13** — Enrolment confirmation outbox
 3. **S3-14 (remainder)** — keyword parser unit suite
 4. **S3-15** — Sprint 3 exit checklist + sandbox sign-off
@@ -141,6 +142,24 @@
 | 2026-07-11 | **courses.slug** — unique slug for catalog lookup (`avocado-farming`) | Enables `findCourseBySlug`; S3-02 |
 
 | 2026-07-11 | **Lesson import** — `--allow-short` for stub publish (dev only); agronomist gate before pilot | GA-003 / S0-45 |
+
+### Session 2026-07-11 (S3-11)
+
+**Agent:** Cursor
+
+**Worked on:** Meta WhatsApp webhook verify + ingest
+
+**Completed:**
+
+- [x] `MetaWhatsAppAdapter` — hub challenge + parse → `InboundMessage`
+- [x] `GET/POST /v1/webhooks/whatsapp/meta` with `webhook_events` idempotency
+- [x] Seed `meta_whatsapp_primary` channel provider
+- [x] `npm run test:whatsapp` (15 tests)
+
+**Next actions:**
+
+1. S3-12 keyword parser
+2. S3-13 enrolment outbox
 
 ### Session 2026-07-11 (S3-09 / S3-10 / TC-02)
 

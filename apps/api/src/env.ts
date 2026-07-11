@@ -6,6 +6,10 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16),
   PORT: z.coerce.number().default(3000),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  /** Meta webhook hub.verify_token (S3-11). Defaults for local/test. */
+  META_VERIFY_TOKEN: z.string().default("dev-meta-verify-token"),
+  /** Optional; when set, POST verifies X-Hub-Signature-256. */
+  META_APP_SECRET: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

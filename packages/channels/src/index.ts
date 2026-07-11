@@ -95,6 +95,15 @@ export {
   USSD_MAX_PROMPT_CHARS,
 } from "./ussd/registration/prompts.js";
 
+export type { InboundMessage } from "./whatsapp/inbound-message.js";
+export { META_WHATSAPP_PROVIDER_ID } from "./whatsapp/inbound-message.js";
+export type { MetaWhatsAppAdapterOptions } from "./whatsapp/meta-adapter.js";
+export {
+  MetaWhatsAppAdapter,
+  createMetaWhatsAppAdapter,
+  sampleMetaTextWebhook,
+} from "./whatsapp/meta-adapter.js";
+
 export interface OutboundMessage {
   idempotencyKey: string;
   msisdn: string;

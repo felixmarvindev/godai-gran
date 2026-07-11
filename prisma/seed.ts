@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { seedChannelProviders } from "./seeds/channel-providers.js";
 import { seedCourse } from "./seeds/course.js";
 import { seedLocations } from "./seeds/locations.js";
 import { seedQuizzes } from "./seeds/quizzes.js";
@@ -8,6 +9,9 @@ const prisma = new PrismaClient();
 
 async function main() {
   console.log("Seeding reference data (S0-41, S0-42, S0-43, S0-58)...");
+
+  await seedChannelProviders(prisma);
+  console.log("  channel_providers: meta_whatsapp_primary, africas_talking_ussd");
 
   const verticalId = await seedVerticals(prisma);
   console.log("  verticals: farm-ops");

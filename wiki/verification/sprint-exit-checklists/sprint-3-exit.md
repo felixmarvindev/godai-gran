@@ -29,7 +29,7 @@
 
 - [ ] Enrolment creates `notification_outbox` row (or dev log for `gran_enrolment_confirmation_v1`)
 - [ ] Weeks 1–2 lessons `status = published` in DB (minimum dev dataset)
-- [ ] Meta webhook verify challenge returns hub token (if S0-23 configured)
+- [x] Meta webhook verify challenge returns hub token (if S0-23 configured)
 
 ---
 
