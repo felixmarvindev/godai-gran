@@ -28,3 +28,21 @@ export {
   validateLessonForPublish,
   type PublishValidationResult,
 } from "./lesson-publish-validation.js";
+export {
+  normalizeKeywordText,
+  parseKeyword,
+  type KeywordAction,
+  type KeywordActionType,
+} from "./keyword-parser.js";
+export {
+  DEFERRED_REPLY,
+  DONE_STUB_REPLY,
+  HELP_REPLY,
+  InboundKeywordHandler,
+  RESUME_REPLY,
+  STOP_REPLY,
+  type EnrolmentPausePort,
+  type KeywordHandleResult,
+  type KeywordHandlerUserLookup,
+  type LessonLogPort,
+} from "./inbound-keyword-handler.js";

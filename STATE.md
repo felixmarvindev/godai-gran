@@ -7,7 +7,7 @@
 - **Phase:** Sprint 3 — Enrolment + content + WA inbound
 - **Active sprint:** Sprint 3
 - **Last updated:** 2026-07-11
-- **Last agent:** Cursor — S3-11 Meta WhatsApp webhook
+- **Last agent:** Cursor — S3-12 keyword parser
 
 ## Completed
 
@@ -81,10 +81,12 @@
 - [x] **S3-10** — Publish validation (160–300 words; `--allow-short` for stubs); weeks 1–2 publishable
 - [x] **S3-14 (partial)** — TC-02 + TC-15 in `npm run test:ussd`; keyword parser still S3-12
 - [x] **S3-11** — Meta WA webhook GET hub challenge + POST ingest + `webhook_events` idempotency
+- [x] **S3-12** — `parseKeyword` + `InboundKeywordHandler` (confirm read / DONE stub / HELP / STOP pause)
+- [x] **S3-14** — TC-02 USSD + keyword unit suite (`test:ussd`, `test:keywords`)
 
 ## In Progress
 
-- **S3-12** — Inbound keyword parser + lesson read confirm
+- **S3-13** — Enrolment confirmation outbox (dev log)
 
 ## Blockers
 
@@ -92,11 +94,9 @@
 
 ## Next Actions (ordered)
 
-1. **S3-12** — Keyword parser (`1` / `DONE` / `HELP` / `STOP`)
-2. **S3-13** — Enrolment confirmation outbox
-3. **S3-14 (remainder)** — keyword parser unit suite
-4. **S3-15** — Sprint 3 exit checklist + sandbox sign-off
-5. **TC-12** — Re-dial session resume (P2 backlog)
+1. **S3-13** — Enrolment confirmation outbox
+2. **S3-15** — Sprint 3 exit checklist + sandbox sign-off
+3. **TC-12** — Re-dial session resume (P2 backlog)
 
 ## Decisions Log
 
@@ -142,6 +142,24 @@
 | 2026-07-11 | **courses.slug** — unique slug for catalog lookup (`avocado-farming`) | Enables `findCourseBySlug`; S3-02 |
 
 | 2026-07-11 | **Lesson import** — `--allow-short` for stub publish (dev only); agronomist gate before pilot | GA-003 / S0-45 |
+
+### Session 2026-07-11 (S3-12 / S3-14)
+
+**Agent:** Cursor
+
+**Worked on:** Keyword parser + wire into Meta webhook; close S3-14 tests
+
+**Completed:**
+
+- [x] `parseKeyword` / `InboundKeywordHandler` in `@godai/gran`
+- [x] Confirm read on latest delivered `lesson_logs`; STOP/RESUME pause enrolment
+- [x] Wired into WhatsApp POST webhook; `npm run test:keywords`
+- [x] S3-14 marked done (TC-02 + keywords)
+
+**Next actions:**
+
+1. S3-13 enrolment confirmation outbox
+2. S3-15 exit sign-off
 
 ### Session 2026-07-11 (S3-11)
 

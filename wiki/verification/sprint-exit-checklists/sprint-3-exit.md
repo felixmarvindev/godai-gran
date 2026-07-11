@@ -10,7 +10,7 @@
 - [ ] `npm run test` PASS (unit)
 - [ ] `npm run test:integration` PASS (auth + enrolment API)
 - [x] TC-02 USSD enrolment integration test PASS (`npm run test:ussd`)
-- [ ] Keyword parser unit tests PASS (`1`, `DONE`, `HELP`, `STOP`)
+- [x] Keyword parser unit tests PASS (`1`, `DONE`, `HELP`, `STOP`)
 
 ---
 

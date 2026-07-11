@@ -187,7 +187,7 @@ S3-01 INDEX
 ### S3-12 — Inbound keyword parser + lesson read confirm
 
 - **Epic:** E-14
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** L
 - **Priority:** P1
@@ -211,7 +211,7 @@ S3-01 INDEX
 ### S3-14 — Tests: TC-02 enrolment + keyword parser
 
 - **Epic:** E-12 / E-14
-- **Status:** in_progress
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
