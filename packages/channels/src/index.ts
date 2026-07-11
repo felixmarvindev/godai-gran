@@ -43,6 +43,32 @@ export {
   createInitialRegistrationSession,
   RegistrationUssdHandler,
 } from "./ussd/registration/registration-handler.js";
+export {
+  createInitialEnrolmentSession,
+  EnrolmentUssdHandler,
+} from "./ussd/enrolment/enrolment-handler.js";
+export {
+  ALREADY_ENROLLED_MESSAGE,
+  ENROLMENT_SUCCESS_MESSAGE,
+  enrolmentSuccessMessage,
+  NO_COURSES_MESSAGE,
+} from "./ussd/enrolment/enrolment-prompts.js";
+export {
+  UssdEnrolmentError,
+  type UssdActiveEnrolmentSummary,
+  type UssdCatalogCategory,
+  type UssdCatalogCourse,
+  type UssdCatalogCourseDetail,
+  type UssdEnrolmentCatalogPort,
+  type UssdEnrolmentErrorCode,
+  type UssdEnrolmentLookup,
+  type UssdEnrolmentServicePort,
+} from "./ussd/enrolment/enrolment-ports.js";
+export {
+  createMainMenuSession,
+  formatMainMenuPrompt,
+  MainMenuUssdHandler,
+} from "./ussd/main-menu/main-menu-handler.js";
 export type {
   UssdRegistrationIdentityPort,
   UssdRegistrationPayload,

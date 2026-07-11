@@ -157,7 +157,8 @@ export class UssdEngine {
 
 /** Default new-session bootstrap — always registration (tests only) */
 export function createRegistrationEntryResolver(): UssdEntryResolver {
-  return createUssdEntryResolver({
-    findByMsisdn: async () => null,
-  });
+  return createUssdEntryResolver(
+    { findByMsisdn: async () => null },
+    { getActiveEnrolment: async () => null }
+  );
 }

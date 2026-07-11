@@ -115,7 +115,7 @@ S3-01 INDEX
 ### S3-06 — Enrolment USSD handler (screens 1–4)
 
 - **Epic:** E-12
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** L
 - **Priority:** P1
@@ -127,7 +127,7 @@ S3-01 INDEX
 ### S3-07 — Entry router: registered user routing
 
 - **Epic:** E-12
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -139,7 +139,7 @@ S3-01 INDEX
 ### S3-08 — Main menu USSD shell
 
 - **Epic:** E-12
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P2

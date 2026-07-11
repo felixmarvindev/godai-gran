@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { UssdInbound } from "../index.js";
-import { RegisteredPlaceholderHandler } from "./registered-placeholder-handler.js";
-import { createUssdEntryResolver, ENROLMENT_COMING_SOON_MESSAGE } from "./ussd-entry-resolver.js";
+import { createUssdEntryResolver } from "./ussd-entry-resolver.js";
+import { EnrolmentUssdHandler } from "./enrolment/enrolment-handler.js";
+import { MainMenuUssdHandler } from "./main-menu/main-menu-handler.js";
 import { UssdEngine } from "./ussd-engine.js";
 import { MemoryUssdSessionStore } from "./ussd-session-store.js";
 
@@ -15,11 +16,16 @@ function inbound(overrides: Partial<UssdInbound> = {}): UssdInbound {
   };
 }
 
+const emptyEnrolmentLookup = {
+  getActiveEnrolment: vi.fn().mockResolvedValue(null),
+};
+
 describe("createUssdEntryResolver", () => {
   it("routes unknown MSISDN to registration screen 1", async () => {
-    const resolver = createUssdEntryResolver({
-      findByMsisdn: vi.fn().mockResolvedValue(null),
-    });
+    const resolver = createUssdEntryResolver(
+      { findByMsisdn: vi.fn().mockResolvedValue(null) },
+      emptyEnrolmentLookup
+    );
 
     const session = await resolver.resolve(inbound());
 
@@ -28,64 +34,62 @@ describe("createUssdEntryResolver", () => {
     expect(session.userId).toBeNull();
   });
 
-  it("routes registered MSISDN to main_menu placeholder", async () => {
-    const resolver = createUssdEntryResolver({
-      findByMsisdn: vi.fn().mockResolvedValue({ id: "user-42" }),
-    });
+  it("routes registered user without enrolment to enrolment flow", async () => {
+    const resolver = createUssdEntryResolver(
+      { findByMsisdn: vi.fn().mockResolvedValue({ id: "user-42" }) },
+      emptyEnrolmentLookup
+    );
+
+    const session = await resolver.resolve(inbound());
+
+    expect(session.flow).toBe("enrolment");
+    expect(session.screen).toBe(1);
+    expect(session.userId).toBe("user-42");
+  });
+
+  it("routes registered user with active enrolment to main_menu", async () => {
+    const resolver = createUssdEntryResolver(
+      { findByMsisdn: vi.fn().mockResolvedValue({ id: "user-42" }) },
+      {
+        getActiveEnrolment: vi.fn().mockResolvedValue({
+          courseTitle: "Commercial Avocado Farming",
+          currentWeek: 1,
+          currentLesson: 1,
+          totalLessons: 50,
+        }),
+      }
+    );
 
     const session = await resolver.resolve(inbound());
 
     expect(session.flow).toBe("main_menu");
-    expect(session.screen).toBe(0);
     expect(session.userId).toBe("user-42");
-    expect(session.context.entryPlaceholder).toBe(true);
+    expect(session.context.courseTitle).toBe("Commercial Avocado Farming");
   });
 });
 
-describe("RegisteredPlaceholderHandler with UssdEngine", () => {
-  it("ends session with enrolment coming soon message", async () => {
+describe("entry resolver with handlers", () => {
+  it("shows enrolment category menu for registered user", async () => {
     const sessions = new MemoryUssdSessionStore();
-    const lookup = { findByMsisdn: vi.fn().mockResolvedValue({ id: "user-42" }) };
+    const catalog = {
+      listCategories: vi.fn().mockResolvedValue([{ name: "Horticulture" }]),
+      formatCategoryMenu: vi.fn().mockReturnValue("Select category:\n1. Horticulture"),
+      listCoursesInCategory: vi.fn().mockResolvedValue([]),
+      formatCourseMenu: vi.fn().mockReturnValue(""),
+      getCourseDetail: vi.fn().mockResolvedValue(null),
+    };
     const engine = new UssdEngine({
       sessions,
-      entryResolver: createUssdEntryResolver(lookup),
-      handlers: [new RegisteredPlaceholderHandler()],
+      entryResolver: createUssdEntryResolver(
+        { findByMsisdn: vi.fn().mockResolvedValue({ id: "user-42" }) },
+        emptyEnrolmentLookup
+      ),
+      handlers: [new EnrolmentUssdHandler(catalog, { enrol: vi.fn() }), new MainMenuUssdHandler()],
     });
 
     const response = await engine.handle(inbound());
 
-    expect(lookup.findByMsisdn).toHaveBeenCalledWith("+254712345678");
-    expect(response).toEqual({
-      message: ENROLMENT_COMING_SOON_MESSAGE,
-      continueSession: false,
-    });
-    expect(await sessions.get("sess-entry")).toBeNull();
-  });
-
-  it("routes new user to registration handler path", async () => {
-    const sessions = new MemoryUssdSessionStore();
-    const engine = new UssdEngine({
-      sessions,
-      entryResolver: createUssdEntryResolver({
-        findByMsisdn: vi.fn().mockResolvedValue(null),
-      }),
-      handlers: [
-        {
-          flow: "registration",
-          handle: (ctx) => ({
-            valid: true,
-            outbound: { message: "Register here", continueSession: true },
-            session: ctx.session,
-          }),
-        },
-      ],
-    });
-
-    const response = await engine.handle(inbound());
-
-    expect(response.message).toBe("Register here");
+    expect(response.message).toContain("Horticulture");
     expect(response.continueSession).toBe(true);
-    const stored = await sessions.get("sess-entry");
-    expect(stored?.flow).toBe("registration");
   });
 });

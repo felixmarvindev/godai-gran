@@ -2,7 +2,7 @@ import type { Redis } from "ioredis";
 import { Redis as RedisClient } from "ioredis";
 
 /** Bump when USSD menu structure changes — stale sessions restart. */
-export const USSD_MENU_VERSION = "2026-07-08";
+export const USSD_MENU_VERSION = "2026-07-11";
 
 export const USSD_SESSION_TTL_SECONDS = 180;
 

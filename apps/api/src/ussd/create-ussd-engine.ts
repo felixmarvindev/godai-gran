@@ -4,12 +4,18 @@ import { LocationSearchService, PrismaLocationDataSource } from "@godai/platform
 import {
   createUssdEntryResolver,
   createUssdSessionStore,
-  RegisteredPlaceholderHandler,
+  EnrolmentUssdHandler,
+  MainMenuUssdHandler,
   RegistrationUssdHandler,
   UssdEngine,
 } from "@godai/channels";
 import { createIdentityUssdUserLookup } from "./identity-user-lookup.js";
 import { createUssdRegistrationIdentityPort } from "./registration-identity-port.js";
+import {
+  createUssdEnrolmentCatalogPort,
+  createUssdEnrolmentLookup,
+  createUssdEnrolmentServicePort,
+} from "./enrolment-ports.js";
 
 export interface CreateUssdEngineOptions {
   prisma: PrismaClient;
@@ -20,7 +26,10 @@ export interface CreateUssdEngineOptions {
 export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
   const sessions = createUssdSessionStore(options.redisUrl);
   const locations = new LocationSearchService(new PrismaLocationDataSource(options.prisma));
-  const entryResolver = createUssdEntryResolver(createIdentityUssdUserLookup(options.identity));
+  const entryResolver = createUssdEntryResolver(
+    createIdentityUssdUserLookup(options.identity),
+    createUssdEnrolmentLookup(options.prisma)
+  );
   const registrationIdentity = createUssdRegistrationIdentityPort(options.identity);
 
   return new UssdEngine({
@@ -28,7 +37,11 @@ export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
     entryResolver,
     handlers: [
       new RegistrationUssdHandler(locations, registrationIdentity),
-      new RegisteredPlaceholderHandler(),
+      new EnrolmentUssdHandler(
+        createUssdEnrolmentCatalogPort(options.prisma),
+        createUssdEnrolmentServicePort(options.prisma)
+      ),
+      new MainMenuUssdHandler(),
     ],
   });
 }

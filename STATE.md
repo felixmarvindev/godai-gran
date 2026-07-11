@@ -7,7 +7,7 @@
 - **Phase:** Sprint 3 — Enrolment + content + WA inbound
 - **Active sprint:** Sprint 3
 - **Last updated:** 2026-07-11
-- **Last agent:** Cursor — S3-05 enrolment REST API
+- **Last agent:** Cursor — S3-06/07/08 enrolment USSD + main menu
 
 ## Completed
 
@@ -74,10 +74,13 @@
 - [x] **S3-03** — `EnrolmentService.enrol` (one active; event hook)
 - [x] **S3-04** — `CourseCatalogService` (categories, course menus, ≤182 chars)
 - [x] **S3-05** — `POST/GET /v1/enrolments` (access JWT); `npm run test:enrolment`
+- [x] **S3-06** — `EnrolmentUssdHandler` (category → course → enrol)
+- [x] **S3-07** — Entry router: registration / enrolment / main_menu
+- [x] **S3-08** — Main menu USSD shell (options stub “Available soon”)
 
 ## In Progress
 
-- **S3-06** — Enrolment USSD handler (TC-02)
+- **S3-09** — Lesson import script (Markdown → DB)
 
 ## Blockers
 
@@ -85,10 +88,10 @@
 
 ## Next Actions (ordered)
 
-1. **S3-06** — Enrolment USSD handler (TC-02)
-2. **S3-07** — Entry router → enrolment / main menu
-3. **S3-08** — Main menu USSD shell
-4. **Content parallel** — S0-45 / OQ-07: expand lessons; S3-09 import script
+1. **S3-09 / S3-10** — Lesson import + publish validation (weeks 1–2)
+2. **S3-11 / S3-12** — Meta WA webhook + keyword parser
+3. **S3-13** — Enrolment confirmation outbox
+4. **S3-14 / S3-15** — TC-02 integration + exit sign-off
 5. **TC-12** — Re-dial session resume (P2 backlog)
 
 ## Decisions Log
@@ -133,6 +136,25 @@
 | 2026-07-08 | **Sprint 3 scope** — Enrolment USSD + lesson import + WA keyword parser; lesson push deferred S4 | `wiki/sprints/sprint-3/tasks.md` |
 
 | 2026-07-11 | **courses.slug** — unique slug for catalog lookup (`avocado-farming`) | Enables `findCourseBySlug`; S3-02 |
+
+### Session 2026-07-11 (S3-06 / S3-07 / S3-08)
+
+**Agent:** Cursor
+
+**Worked on:** Enrolment USSD + entry routing + main menu shell
+
+**Completed:**
+
+- [x] `EnrolmentUssdHandler` — categories → courses → enrol → END
+- [x] Entry resolver routes by registration + active enrolment
+- [x] `MainMenuUssdHandler` shell (Available soon / Exit)
+- [x] Removed `RegisteredPlaceholderHandler` from live engine wiring
+- [x] Bumped `USSD_MENU_VERSION` to `2026-07-11`
+
+**Next actions:**
+
+1. S3-09 lesson import
+2. S3-14 TC-02 USSD enrolment integration test
 
 ### Session 2026-07-11 (S3-05)
 

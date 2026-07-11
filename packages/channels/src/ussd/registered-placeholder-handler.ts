@@ -1,7 +1,7 @@
 import type { UssdFlowHandler, UssdHandlerContext, UssdHandlerResult } from "./ussd-engine.js";
 import { ENROLMENT_COMING_SOON_MESSAGE } from "./ussd-entry-resolver.js";
 
-/** Sprint 2 placeholder until enrolment flow (Sprint 3). */
+/** @deprecated Replaced by EnrolmentUssdHandler + MainMenuUssdHandler (Sprint 3). */
 export class RegisteredPlaceholderHandler implements UssdFlowHandler {
   readonly flow = "main_menu" as const;
 
