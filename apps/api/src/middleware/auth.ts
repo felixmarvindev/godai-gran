@@ -24,3 +24,11 @@ export function requireRegistrationToken(req: Request, _res: Response, next: Nex
   }
   next();
 }
+
+export function requireAccessToken(req: Request, _res: Response, next: NextFunction): void {
+  if (!req.auth || req.auth.purpose !== "access") {
+    next(new UnauthorizedError("Access token required"));
+    return;
+  }
+  next();
+}

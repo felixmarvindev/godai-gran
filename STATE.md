@@ -7,7 +7,7 @@
 - **Phase:** Sprint 3 — Enrolment + content + WA inbound
 - **Active sprint:** Sprint 3
 - **Last updated:** 2026-07-11
-- **Last agent:** Cursor — S3-03 EnrolmentService + S3-04 CourseCatalogService
+- **Last agent:** Cursor — S3-05 enrolment REST API
 
 ## Completed
 
@@ -73,21 +73,21 @@
 - [x] **S3-02** — `CourseRepository` + `EnrolmentRepository` in `@godai/gran`; `courses.slug` migration
 - [x] **S3-03** — `EnrolmentService.enrol` (one active; event hook)
 - [x] **S3-04** — `CourseCatalogService` (categories, course menus, ≤182 chars)
+- [x] **S3-05** — `POST/GET /v1/enrolments` (access JWT); `npm run test:enrolment`
 
 ## In Progress
 
-- **S3-05** — REST `/v1/enrolments`
+- **S3-06** — Enrolment USSD handler (TC-02)
 
 ## Blockers
 
 - **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; Sprint 3 gate (OQ-07, OQ-08)
-- **Local Postgres** — Docker Desktop was down; run `docker compose up -d` then `npx prisma migrate deploy` + `npm run db:seed` before enrolment integration tests
 
 ## Next Actions (ordered)
 
-1. **S3-05** — REST `POST/GET /v1/enrolments`
-2. **S3-06** — Enrolment USSD handler (TC-02)
-3. **S3-07** — Entry router → enrolment / main menu
+1. **S3-06** — Enrolment USSD handler (TC-02)
+2. **S3-07** — Entry router → enrolment / main menu
+3. **S3-08** — Main menu USSD shell
 4. **Content parallel** — S0-45 / OQ-07: expand lessons; S3-09 import script
 5. **TC-12** — Re-dial session resume (P2 backlog)
 
@@ -133,6 +133,22 @@
 | 2026-07-08 | **Sprint 3 scope** — Enrolment USSD + lesson import + WA keyword parser; lesson push deferred S4 | `wiki/sprints/sprint-3/tasks.md` |
 
 | 2026-07-11 | **courses.slug** — unique slug for catalog lookup (`avocado-farming`) | Enables `findCourseBySlug`; S3-02 |
+
+### Session 2026-07-11 (S3-05)
+
+**Agent:** Cursor
+
+**Worked on:** Enrolment REST API
+
+**Completed:**
+
+- [x] `POST /v1/enrolments` + `GET /v1/enrolments/:userId` (access JWT; own user only)
+- [x] OpenAPI Enrolment schema + GET path
+- [x] `npm run test:enrolment` integration (register → login → enrol → 409 duplicate)
+
+**Next actions:**
+
+1. S3-06 Enrolment USSD handler
 
 ### Session 2026-07-11 (S3-03 / S3-04)
 

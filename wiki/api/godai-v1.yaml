@@ -119,6 +119,40 @@ paths:
       responses:
         "201":
           description: Enrolled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrolment"
+        "401":
+          description: Unauthorized
+        "409":
+          description: Already has an active enrolment
+
+  /enrolments/{userId}:
+    get:
+      tags: [Courses]
+      summary: Get active enrolment for user
+      operationId: getActiveEnrolment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Active enrolment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrolment"
+        "404":
+          description: No active enrolment
+        "401":
+          description: Unauthorized
 
   /quiz-attempts:
     post:
@@ -354,6 +388,33 @@ components:
         courseId:
           type: string
           format: uuid
+
+    Enrolment:
+      type: object
+      required: [id, userId, courseId, currentWeek, currentLesson, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        courseId:
+          type: string
+          format: uuid
+        currentWeek:
+          type: integer
+        currentLesson:
+          type: integer
+        status:
+          type: string
+          enum: [active, paused, completed, failed]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
 
     SubmitQuizAttemptRequest:
       type: object

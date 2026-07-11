@@ -103,7 +103,7 @@ S3-01 INDEX
 ### S3-05 — REST `POST /v1/enrolments` + `GET /v1/enrolments/:userId`
 
 - **Epic:** E-12
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
