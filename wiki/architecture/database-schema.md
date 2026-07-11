@@ -26,17 +26,18 @@ Counties, sub-counties, wards (seed: 47 counties, ~340 sub-counties, ~1,450 ward
 
 ### courses
 
-| Column           | Type         | Notes                                          |
-| ---------------- | ------------ | ---------------------------------------------- |
-| title            | VARCHAR(200) |                                                |
-| category         | VARCHAR(100) | e.g. Horticulture                              |
-| duration_weeks   | INT          | 10                                             |
-| total_lessons    | INT          | 50                                             |
-| lessons_per_week | INT          | 5                                              |
-| pass_mark_pct    | DECIMAL      | 70 certification                               |
-| min_assignments  | INT          | 7                                              |
-| status           | ENUM         | draft, published, archived                     |
-| vertical_id      | UUID FK      | → verticals (replaces loose `vertical` string) |
+| Column           | Type           | Notes                                          |
+| ---------------- | -------------- | ---------------------------------------------- |
+| slug             | VARCHAR UNIQUE | e.g. `avocado-farming`                         |
+| title            | VARCHAR(200)   |                                                |
+| category         | VARCHAR(100)   | e.g. Horticulture                              |
+| duration_weeks   | INT            | 10                                             |
+| total_lessons    | INT            | 50                                             |
+| lessons_per_week | INT            | 5                                              |
+| pass_mark_pct    | DECIMAL        | 70 certification                               |
+| min_assignments  | INT            | 7                                              |
+| status           | ENUM           | draft, published, archived                     |
+| vertical_id      | UUID FK        | → verticals (replaces loose `vertical` string) |
 
 ### verticals (ADR-007)
 

@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Sprint 2 complete — USSD registration verified on AT sandbox
-- **Active sprint:** Sprint 3 — Enrolment + content + WA inbound
-- **Last updated:** 2026-07-08
-- **Last agent:** Cursor — OTP fix + Sprint 3 planning
+- **Phase:** Sprint 3 — Enrolment + content + WA inbound
+- **Active sprint:** Sprint 3
+- **Last updated:** 2026-07-11
+- **Last agent:** Cursor — S3-02 Course + Enrolment repositories
 
 ## Completed
 
@@ -70,19 +70,21 @@
 - [x] **S0-15–S0-17** — AT sandbox account, USSD app, callback URL (dev tunnel)
 - [x] **OTP fix** — send on screen 8→9 (`e00a61c`)
 - [x] **S3-01** — Sprint 3 tasks registered (`wiki/sprints/sprint-3/tasks.md`)
+- [x] **S3-02** — `CourseRepository` + `EnrolmentRepository` in `@godai/gran`; `courses.slug` migration
 
 ## In Progress
 
-- **S3-02** — `packages/gran` Course + Enrolment repositories
+- **S3-03 / S3-04** — EnrolmentService + CourseCatalogService
 
 ## Blockers
 
 - **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; Sprint 3 gate (OQ-07, OQ-08)
+- **Local Postgres** — Docker Desktop was down; run `docker compose up -d` then `npx prisma migrate deploy` + `npm run db:seed` before enrolment integration tests
 
 ## Next Actions (ordered)
 
-1. **S3-02** — Course + Enrolment repositories in `packages/gran`
-2. **S3-03 / S3-04** — EnrolmentService + CourseCatalogService
+1. **S3-03 / S3-04** — EnrolmentService + CourseCatalogService
+2. **S3-05** — REST `/v1/enrolments`
 3. **S3-06** — Enrolment USSD handler (TC-02)
 4. **Content parallel** — S0-45 / OQ-07: expand lessons; S3-09 import script
 5. **TC-12** — Re-dial session resume (P2 backlog)
@@ -127,6 +129,27 @@
 | 2026-07-08 | **Sprint 2 exit** — USSD registration on AT sandbox; TC-12 resume deferred P2 | `at-sandbox-ussd.md`, OTP fix on screen 8→9 |
 
 | 2026-07-08 | **Sprint 3 scope** — Enrolment USSD + lesson import + WA keyword parser; lesson push deferred S4 | `wiki/sprints/sprint-3/tasks.md` |
+
+| 2026-07-11 | **courses.slug** — unique slug for catalog lookup (`avocado-farming`) | Enables `findCourseBySlug`; S3-02 |
+
+### Session 2026-07-11 (S3-02)
+
+**Agent:** Cursor
+
+**Worked on:** Course + Enrolment repositories
+
+**Completed:**
+
+- [x] `courses.slug` Prisma migration + seed upsert by `avocado-farming`
+- [x] `CourseRepository` — `findCourseBySlug`, `findCourseById`, `listPublishedCourses`
+- [x] `EnrolmentRepository` — `getActiveEnrolment`, `createEnrolment` (P2002 → ConflictError)
+- [x] 8 unit tests (mocked Prisma)
+
+**Next actions:**
+
+1. S3-03 EnrolmentService
+2. S3-04 CourseCatalogService
+3. Apply migration when Docker/Postgres is up: `npx prisma migrate deploy && npm run db:seed`
 
 ### Session 2026-07-08 (Sprint 3 planning + OTP fix)
 

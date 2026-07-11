@@ -195,24 +195,25 @@ model BusinessProfile {
 }
 
 model Course {
-  id              String       @id @default(uuid())
-  verticalId       String       @map("vertical_id")
-  title           String
-  category        String?
-  durationWeeks   Int          @map("duration_weeks")
-  totalLessons    Int          @map("total_lessons")
-  lessonsPerWeek  Int          @map("lessons_per_week")
-  passMarkPct     Decimal      @map("pass_mark_pct") @db.Decimal(5, 2)
-  minAssignments  Int          @map("min_assignments")
-  status          CourseStatus @default(draft)
-  createdAt       DateTime     @default(now()) @map("created_at")
-  updatedAt       DateTime     @updatedAt @map("updated_at")
+  id             String       @id @default(uuid())
+  verticalId     String       @map("vertical_id")
+  slug           String       @unique
+  title          String
+  category       String?
+  durationWeeks  Int          @map("duration_weeks")
+  totalLessons   Int          @map("total_lessons")
+  lessonsPerWeek Int          @map("lessons_per_week")
+  passMarkPct    Decimal      @map("pass_mark_pct") @db.Decimal(5, 2)
+  minAssignments Int          @map("min_assignments")
+  status         CourseStatus @default(draft)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
 
-  vertical   Vertical   @relation(fields: [verticalId], references: [id])
-  lessons    Lesson[]
-  quizzes    Quiz[]
-  enrolments Enrolment[]
-  assignments Assignment[]
+  vertical     Vertical      @relation(fields: [verticalId], references: [id])
+  lessons      Lesson[]
+  quizzes      Quiz[]
+  enrolments   Enrolment[]
+  assignments  Assignment[]
   certificates Certificate[]
 
   @@index([verticalId])

@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import { LessonStatus } from "@prisma/client";
 
+export const AVOCADO_COURSE_SLUG = "avocado-farming";
 const COURSE_TITLE = "Commercial Avocado Farming";
 
 const WEEK_TOPICS = [
@@ -17,25 +18,31 @@ const WEEK_TOPICS = [
 ] as const;
 
 export async function seedCourse(prisma: PrismaClient, verticalId: string): Promise<string> {
-  const existing = await prisma.course.findFirst({
-    where: { title: COURSE_TITLE, verticalId },
+  const course = await prisma.course.upsert({
+    where: { slug: AVOCADO_COURSE_SLUG },
+    update: {
+      title: COURSE_TITLE,
+      category: "Horticulture",
+      durationWeeks: 10,
+      totalLessons: 50,
+      lessonsPerWeek: 5,
+      passMarkPct: 70,
+      minAssignments: 7,
+      verticalId,
+    },
+    create: {
+      verticalId,
+      slug: AVOCADO_COURSE_SLUG,
+      title: COURSE_TITLE,
+      category: "Horticulture",
+      durationWeeks: 10,
+      totalLessons: 50,
+      lessonsPerWeek: 5,
+      passMarkPct: 70,
+      minAssignments: 7,
+      status: "draft",
+    },
   });
-
-  const course =
-    existing ??
-    (await prisma.course.create({
-      data: {
-        verticalId,
-        title: COURSE_TITLE,
-        category: "Horticulture",
-        durationWeeks: 10,
-        totalLessons: 50,
-        lessonsPerWeek: 5,
-        passMarkPct: 70,
-        minAssignments: 7,
-        status: "draft",
-      },
-    }));
 
   for (let week = 1; week <= 10; week += 1) {
     const topic = WEEK_TOPICS[week - 1];

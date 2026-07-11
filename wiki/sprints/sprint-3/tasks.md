@@ -67,7 +67,7 @@ S3-01 INDEX
 ### S3-02 — Course + Enrolment repositories (`packages/gran`)
 
 - **Epic:** E-12
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
