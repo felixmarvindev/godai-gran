@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { randomUUID } from "node:crypto";
+import { AVOCADO_COURSE_SLUG } from "@godai/gran";
 import { createApp } from "./app.js";
 import { prisma } from "./prisma.js";
 import {
@@ -6,13 +8,16 @@ import {
   postUssdWebhook,
   USSD_WEBHOOK_PATH,
 } from "./test/ussd-registration-flow.js";
+import { completeUssdEnrolmentFlow } from "./test/ussd-enrolment-flow.js";
 
-const TEST_MSISDN = "+254712000200";
+/** Unique per run to avoid Redis OTP rate-limit residue across test suites. */
+const TEST_MSISDN = `+2547${String(Date.now() % 100000000).padStart(8, "0")}`;
 const runIntegration = process.env.RUN_INTEGRATION_TESTS === "1";
 
-describe.runIf(runIntegration)("TC-01 USSD registration integration", () => {
+describe.runIf(runIntegration)("TC-01 / TC-02 USSD registration + enrolment", () => {
   beforeAll(async () => {
     await prisma.$queryRaw`SELECT 1`;
+    await prisma.enrolment.deleteMany({ where: { user: { msisdn: TEST_MSISDN } } });
     await prisma.user.deleteMany({ where: { msisdn: TEST_MSISDN } });
 
     const muranga = await prisma.location.findFirst({
@@ -21,9 +26,15 @@ describe.runIf(runIntegration)("TC-01 USSD registration integration", () => {
     if (!muranga) {
       throw new Error("Murang'a county not seeded — run npm run db:seed");
     }
+
+    const course = await prisma.course.findUnique({ where: { slug: AVOCADO_COURSE_SLUG } });
+    if (!course || course.status !== "published") {
+      throw new Error("Avocado course not published — run npm run db:seed");
+    }
   });
 
   afterAll(async () => {
+    await prisma.enrolment.deleteMany({ where: { user: { msisdn: TEST_MSISDN } } });
     await prisma.user.deleteMany({ where: { msisdn: TEST_MSISDN } });
   });
 
@@ -56,27 +67,54 @@ describe.runIf(runIntegration)("TC-01 USSD registration integration", () => {
     expect(user?.wardId).not.toBeNull();
   });
 
-  it("TC-13: duplicate MSISDN registration returns END error", async () => {
+  it("TC-15: registered MSISDN skips registration and opens enrolment", async () => {
     const app = createApp({ NODE_ENV: "development" });
 
-    const duplicateAttempt = await completeUssdRegistrationFlow(app, {
-      msisdn: TEST_MSISDN,
-      fullName: "Another Name",
-      nationalId: "11223344",
-      sessionId: "itc-dup-2",
-    });
+    const res = await postUssdWebhook(app, `itc-returning-${randomUUID()}`, TEST_MSISDN, "");
 
-    expect(duplicateAttempt.responseText).toMatch(/^END /);
-    expect(duplicateAttempt.responseText).toContain("already registered");
+    expect(res.status).toBe(200);
+    expect(res.text).toMatch(/^CON /);
+    expect(res.text).toMatch(/category|Horticulture/i);
+    expect(res.text).not.toContain("Welcome to Godai");
 
     const count = await prisma.user.count({ where: { msisdn: TEST_MSISDN } });
     expect(count).toBe(1);
   });
 
-  it("returns CON welcome on first webhook hit", async () => {
+  it("TC-02: registered user enrols via USSD and gets active enrolment", async () => {
     const app = createApp({ NODE_ENV: "development" });
 
-    const res = await postUssdWebhook(app, "itc-smoke", "+254712000201", "");
+    const enrolResult = await completeUssdEnrolmentFlow(app, {
+      msisdn: TEST_MSISDN,
+      sessionId: `itc-enrol-${randomUUID()}`,
+    });
+
+    expect(enrolResult.responseText).toMatch(/^END /);
+    expect(enrolResult.responseText).toMatch(/Enrolled/i);
+
+    const user = await prisma.user.findUnique({ where: { msisdn: TEST_MSISDN } });
+    const enrolment = await prisma.enrolment.findFirst({
+      where: { userId: user!.id, status: "active" },
+    });
+    expect(enrolment).not.toBeNull();
+    expect(enrolment?.currentWeek).toBe(1);
+    expect(enrolment?.currentLesson).toBe(1);
+
+    const course = await prisma.course.findUnique({ where: { slug: AVOCADO_COURSE_SLUG } });
+    expect(enrolment?.courseId).toBe(course!.id);
+
+    const menu = await postUssdWebhook(app, `itc-menu-${randomUUID()}`, TEST_MSISDN, "");
+    expect(menu.status).toBe(200);
+    expect(menu.text).toMatch(/^CON /);
+    expect(menu.text).toMatch(/GRAN/i);
+    expect(menu.text).toMatch(/Week 1/i);
+  });
+
+  it("returns CON welcome on first webhook hit", async () => {
+    const app = createApp({ NODE_ENV: "development" });
+    const freshMsisdn = `+2547${String((Date.now() + 1) % 100000000).padStart(8, "0")}`;
+
+    const res = await postUssdWebhook(app, `itc-smoke-${randomUUID()}`, freshMsisdn, "");
 
     expect(res.status).toBe(200);
     expect(res.headers["content-type"]).toMatch(/text\/plain/);

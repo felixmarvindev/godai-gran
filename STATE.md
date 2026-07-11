@@ -7,7 +7,7 @@
 - **Phase:** Sprint 3 — Enrolment + content + WA inbound
 - **Active sprint:** Sprint 3
 - **Last updated:** 2026-07-11
-- **Last agent:** Cursor — S3-06/07/08 enrolment USSD + main menu
+- **Last agent:** Cursor — S3-09/10 + TC-02 USSD enrolment tests
 
 ## Completed
 
@@ -77,21 +77,24 @@
 - [x] **S3-06** — `EnrolmentUssdHandler` (category → course → enrol)
 - [x] **S3-07** — Entry router: registration / enrolment / main_menu
 - [x] **S3-08** — Main menu USSD shell (options stub “Available soon”)
+- [x] **S3-09** — `npm run import:lessons` (Markdown → DB, USSD chunking, idempotent)
+- [x] **S3-10** — Publish validation (160–300 words; `--allow-short` for stubs); weeks 1–2 publishable
+- [x] **S3-14 (partial)** — TC-02 + TC-15 in `npm run test:ussd`; keyword parser still S3-12
 
 ## In Progress
 
-- **S3-09** — Lesson import script (Markdown → DB)
+- **S3-11** — Meta WhatsApp webhook (verify + ingest)
 
 ## Blockers
 
-- **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; Sprint 3 gate (OQ-07, OQ-08)
+- **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; Sprint 3 gate (OQ-07, OQ-08). Dev uses `--allow-short`.
 
 ## Next Actions (ordered)
 
-1. **S3-09 / S3-10** — Lesson import + publish validation (weeks 1–2)
-2. **S3-11 / S3-12** — Meta WA webhook + keyword parser
-3. **S3-13** — Enrolment confirmation outbox
-4. **S3-14 / S3-15** — TC-02 integration + exit sign-off
+1. **S3-11 / S3-12** — Meta WA webhook + keyword parser
+2. **S3-13** — Enrolment confirmation outbox
+3. **S3-14 (remainder)** — keyword parser unit suite
+4. **S3-15** — Sprint 3 exit checklist + sandbox sign-off
 5. **TC-12** — Re-dial session resume (P2 backlog)
 
 ## Decisions Log
@@ -136,6 +139,31 @@
 | 2026-07-08 | **Sprint 3 scope** — Enrolment USSD + lesson import + WA keyword parser; lesson push deferred S4 | `wiki/sprints/sprint-3/tasks.md` |
 
 | 2026-07-11 | **courses.slug** — unique slug for catalog lookup (`avocado-farming`) | Enables `findCourseBySlug`; S3-02 |
+
+| 2026-07-11 | **Lesson import** — `--allow-short` for stub publish (dev only); agronomist gate before pilot | GA-003 / S0-45 |
+
+### Session 2026-07-11 (S3-09 / S3-10 / TC-02)
+
+**Agent:** Cursor
+
+**Worked on:** Lesson import + publish validation; TC-02/TC-15 USSD integration
+
+**Completed:**
+
+- [x] `scripts/import-lessons.ts` + `npm run import:lessons`
+- [x] `chunkLessonForUssd` / `validateLessonForPublish` in `@godai/gran`
+- [x] TC-02 enrolment + TC-15 returning-user in `ussd.integration.test.ts`
+- [x] AT sandbox enrolment verified (human)
+
+**In progress:**
+
+- [ ] S3-14 keyword parser suite (blocked on S3-12)
+
+**Next actions:**
+
+1. S3-11 Meta WhatsApp webhook
+2. S3-12 keyword parser
+3. S3-13 enrolment outbox
 
 ### Session 2026-07-11 (S3-06 / S3-07 / S3-08)
 

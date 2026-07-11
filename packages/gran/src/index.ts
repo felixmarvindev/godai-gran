@@ -21,3 +21,10 @@ export {
   type CourseListItem,
 } from "./course-catalog-service.js";
 export type { CourseDto, CreateEnrolmentInput, EnrolmentDto } from "./types.js";
+export { chunkLessonForUssd, countWords } from "./lesson-chunk.js";
+export {
+  LESSON_WORD_COUNT_MAX,
+  LESSON_WORD_COUNT_MIN,
+  validateLessonForPublish,
+  type PublishValidationResult,
+} from "./lesson-publish-validation.js";

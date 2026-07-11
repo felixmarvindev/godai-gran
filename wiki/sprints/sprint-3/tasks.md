@@ -151,7 +151,7 @@ S3-01 INDEX
 ### S3-09 — Lesson import script (Markdown → DB)
 
 - **Epic:** E-13
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -163,7 +163,7 @@ S3-01 INDEX
 ### S3-10 — Lesson publish validation
 
 - **Epic:** E-13
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng + Content
 - **Size:** M
 - **Priority:** P1
@@ -211,7 +211,7 @@ S3-01 INDEX
 ### S3-14 — Tests: TC-02 enrolment + keyword parser
 
 - **Epic:** E-12 / E-14
-- **Status:** pending
+- **Status:** in_progress
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
