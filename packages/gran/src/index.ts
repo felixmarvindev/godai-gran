@@ -6,4 +6,18 @@ export const AVOCADO_COURSE_SLUG = "avocado-farming" as const;
 
 export { CourseRepository } from "./course-repository.js";
 export { EnrolmentRepository } from "./enrolment-repository.js";
+export {
+  EnrolmentService,
+  type EnrolmentCreatedEvent,
+  type EnrolmentCreatedHandler,
+} from "./enrolment-service.js";
+export {
+  COURSE_FEE_LABEL,
+  CourseCatalogService,
+  MVP_CATEGORY_ORDER,
+  USSD_MAX_PROMPT_CHARS,
+  formatCourseListLabel,
+  type CatalogCategory,
+  type CourseListItem,
+} from "./course-catalog-service.js";
 export type { CourseDto, CreateEnrolmentInput, EnrolmentDto } from "./types.js";

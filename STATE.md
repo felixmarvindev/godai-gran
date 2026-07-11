@@ -7,7 +7,7 @@
 - **Phase:** Sprint 3 — Enrolment + content + WA inbound
 - **Active sprint:** Sprint 3
 - **Last updated:** 2026-07-11
-- **Last agent:** Cursor — S3-02 Course + Enrolment repositories
+- **Last agent:** Cursor — S3-03 EnrolmentService + S3-04 CourseCatalogService
 
 ## Completed
 
@@ -71,10 +71,12 @@
 - [x] **OTP fix** — send on screen 8→9 (`e00a61c`)
 - [x] **S3-01** — Sprint 3 tasks registered (`wiki/sprints/sprint-3/tasks.md`)
 - [x] **S3-02** — `CourseRepository` + `EnrolmentRepository` in `@godai/gran`; `courses.slug` migration
+- [x] **S3-03** — `EnrolmentService.enrol` (one active; event hook)
+- [x] **S3-04** — `CourseCatalogService` (categories, course menus, ≤182 chars)
 
 ## In Progress
 
-- **S3-03 / S3-04** — EnrolmentService + CourseCatalogService
+- **S3-05** — REST `/v1/enrolments`
 
 ## Blockers
 
@@ -83,9 +85,9 @@
 
 ## Next Actions (ordered)
 
-1. **S3-03 / S3-04** — EnrolmentService + CourseCatalogService
-2. **S3-05** — REST `/v1/enrolments`
-3. **S3-06** — Enrolment USSD handler (TC-02)
+1. **S3-05** — REST `POST/GET /v1/enrolments`
+2. **S3-06** — Enrolment USSD handler (TC-02)
+3. **S3-07** — Entry router → enrolment / main menu
 4. **Content parallel** — S0-45 / OQ-07: expand lessons; S3-09 import script
 5. **TC-12** — Re-dial session resume (P2 backlog)
 
@@ -131,6 +133,24 @@
 | 2026-07-08 | **Sprint 3 scope** — Enrolment USSD + lesson import + WA keyword parser; lesson push deferred S4 | `wiki/sprints/sprint-3/tasks.md` |
 
 | 2026-07-11 | **courses.slug** — unique slug for catalog lookup (`avocado-farming`) | Enables `findCourseBySlug`; S3-02 |
+
+### Session 2026-07-11 (S3-03 / S3-04)
+
+**Agent:** Cursor
+
+**Worked on:** EnrolmentService + CourseCatalogService
+
+**Completed:**
+
+- [x] `EnrolmentService.enrol` — one active enrolment; week/lesson 1; `gran.enrolment.created` hook
+- [x] `CourseCatalogService` — categories/courses from DB; duration + Free labels; USSD prompt formatters
+- [x] Seed publishes avocado course (`status=published`) so catalog is non-empty
+- [x] 19 `@godai/gran` unit tests passing
+
+**Next actions:**
+
+1. S3-05 REST `/v1/enrolments`
+2. S3-06 Enrolment USSD handler
 
 ### Session 2026-07-11 (S3-02)
 

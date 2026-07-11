@@ -79,7 +79,7 @@ S3-01 INDEX
 ### S3-03 — EnrolmentService
 
 - **Epic:** E-12
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -91,7 +91,7 @@ S3-01 INDEX
 ### S3-04 — CourseCatalogService
 
 - **Epic:** E-12
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** S
 - **Priority:** P1

@@ -29,6 +29,7 @@ export async function seedCourse(prisma: PrismaClient, verticalId: string): Prom
       passMarkPct: 70,
       minAssignments: 7,
       verticalId,
+      status: "published",
     },
     create: {
       verticalId,
@@ -40,7 +41,7 @@ export async function seedCourse(prisma: PrismaClient, verticalId: string): Prom
       lessonsPerWeek: 5,
       passMarkPct: 70,
       minAssignments: 7,
-      status: "draft",
+      status: "published",
     },
   });
 
