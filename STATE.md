@@ -7,7 +7,7 @@
 - **Phase:** Sprint 4 — Lesson Delivery (Gate 2)
 - **Active sprint:** Sprint 4
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S4-02 Lesson + LessonLog repos
+- **Last agent:** Cursor — S4-03 LessonDeliveryService
 
 ## Completed
 
@@ -89,10 +89,11 @@
 - [x] **SMS_ALLOWLIST** — live VasPro gated in development/test
 - [x] **S4-01** — Sprint 4 tasks registered (`wiki/sprints/sprint-4/tasks.md`)
 - [x] **S4-02** — Lesson + LessonLog repositories (`packages/gran`)
+- [x] **S4-03** — LessonDeliveryService (select, log, advance)
 
 ## In Progress
 
-- **S4-03** — LessonDeliveryService (select, route, log, advance)
+- **S4-04** — Lesson channel router + outbox (WA preferred / SMS fallback)
 
 ## Blockers
 
@@ -101,8 +102,8 @@
 
 ## Next Actions (ordered)
 
-1. **S4-03** — LessonDeliveryService
-2. S4-04–S4-08 — channel outbox, BullMQ cron, Meta/SMS send, manual dispatch
+1. **S4-04** — Lesson channel router + outbox
+2. S4-05–S4-08 — BullMQ cron, Meta/SMS send, manual dispatch
 3. S4-11–S4-12 — USSD lesson pull + main menu option 1
 4. Expand lessons to 160–300 words (S0-45) before pilot
 5. **TC-12** — Re-dial session resume (P2 backlog)
@@ -157,6 +158,26 @@
 | 2026-07-12 | **Sprint 3 exit** — TC-02 sandbox + VasPro SMS + automated suite green | `sprint-3-exit.md` |
 
 | 2026-07-12 | **Sprint 4 scoped** — scheduler, WA/SMS lesson push, USSD pull; Gate 2 <60s | `wiki/sprints/sprint-4/tasks.md` |
+
+### Session 2026-07-12 (S4-03)
+
+**Agent:** Cursor
+
+**Worked on:** S4-03 LessonDeliveryService
+
+**Completed:**
+
+- [x] `LessonDeliveryService` + weekday helpers + enrolment `updateProgress`
+- [x] Unit tests (deliver, weekend skip, paused, idempotent)
+
+**In progress:**
+
+- [ ] S4-04 Lesson channel router + outbox
+
+**Next actions:**
+
+1. Implement S4-04
+2. Continue S4-05 BullMQ scaffold
 
 ### Session 2026-07-12 (S4-02)
 

@@ -22,6 +22,14 @@ export {
 } from "./course-catalog-service.js";
 export { LessonRepository } from "./lesson-repository.js";
 export { LessonLogRepository } from "./lesson-log-repository.js";
+export {
+  LessonDeliveryService,
+  computeNextProgress,
+  type DeliverLessonOptions,
+  type LessonDeliveryResult,
+  type LessonDeliverySkipReason,
+} from "./lesson-delivery-service.js";
+export { isWeekdayInTimeZone, LESSON_SCHEDULE_TZ } from "./lesson-schedule.js";
 export type {
   CourseDto,
   CreateDeliveryLogInput,
