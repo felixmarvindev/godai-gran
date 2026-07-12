@@ -23,7 +23,8 @@ describe.runIf(runIntegration)("Gate 1 — 10 user registration", () => {
   });
 
   it("registers 10 distinct MSISDNs via OTP flow", async () => {
-    const app = createApp({ NODE_ENV: "development" });
+    // Skip live VasPro HTTP during Gate 1 (still enqueues outbox + marks sent)
+    const app = createApp({ NODE_ENV: "development" }, { smsAdapter: null });
     const results = [];
 
     for (let i = 0; i < GATE1_MSISDNS.length; i++) {
@@ -40,5 +41,5 @@ describe.runIf(runIntegration)("Gate 1 — 10 user registration", () => {
       where: { msisdn: { in: GATE1_MSISDNS } },
     });
     expect(count).toBe(10);
-  });
+  }, 60_000);
 });

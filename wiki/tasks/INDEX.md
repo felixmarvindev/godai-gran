@@ -100,4 +100,4 @@ Master registry. Update status when work progresses.
 | S3-12 | Inbound keyword parser + lesson read confirm                              | Sprint 3     | done     | S3-11,S3-02 | wiki/sprints/sprint-3/tasks.md                | E-14; `test:keywords`                        |
 | S3-13 | Enrolment confirmation outbox (dev log)                                   | Sprint 3     | done     | S3-03,S3-06 | wiki/sprints/sprint-3/tasks.md                | E-14; VasPro SMS + outbox                    |
 | S3-14 | Tests TC-02 enrolment + keyword parser                                    | Sprint 3     | done     | S3-06,S3-12 | wiki/sprints/sprint-3/tasks.md                | TC-02 + `test:keywords`                      |
-| S3-15 | Sprint 3 exit checklist + sandbox sign-off                                | Sprint 3     | pending  | S3-14       | wiki/sprints/sprint-3/tasks.md                | E-12; sprint-3-exit.md                       |
+| S3-15 | Sprint 3 exit checklist + sandbox sign-off                                | Sprint 3     | done     | S3-14       | wiki/sprints/sprint-3/tasks.md                | E-12; sprint-3-exit.md signed                |

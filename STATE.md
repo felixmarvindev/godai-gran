@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Sprint 3 — Enrolment + content + WA inbound
-- **Active sprint:** Sprint 3
-- **Last updated:** 2026-07-11
-- **Last agent:** Cursor — VasPro SMS + welcome-back
+- **Phase:** Sprint 3 complete — ready for Sprint 4 planning
+- **Active sprint:** Sprint 3 (exited 2026-07-12)
+- **Last updated:** 2026-07-12
+- **Last agent:** Cursor — S3-15 exit sign-off
 
 ## Completed
 
@@ -85,19 +85,20 @@
 - [x] **S3-14** — TC-02 USSD + keyword unit suite (`test:ussd`, `test:keywords`)
 - [x] **S3-13** — SMS outbox + VasPro adapter; OTP / reg welcome / enrolment / STOP / RESUME
 - [x] **USSD welcome-back** — personalized entry; paused enrolment resume path
+- [x] **S3-15** — Sprint 3 exit checklist signed (`sprint-3-exit.md`)
 
 ## In Progress
 
-- **S3-15** — Sprint 3 exit checklist + sandbox sign-off (SMS live with `VASPRO_API_KEY`)
+- **Sprint 4 planning** — lesson push Mon–Fri 8 AM (Gate 2)
 
 ## Blockers
 
-- **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; Sprint 3 gate (OQ-07, OQ-08). Dev uses `--allow-short`.
+- **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; pilot gate (OQ-07, OQ-08). Dev uses `--allow-short`.
 
 ## Next Actions (ordered)
 
-1. Set `VASPRO_API_KEY` + sender ID; sandbox dial → receive OTP + enrolment SMS
-2. **S3-15** — Sprint 3 exit checklist + sandbox sign-off
+1. Draft Sprint 4 tasks (lesson scheduler, USSD lesson pull, WA lesson delivery)
+2. Expand lessons to 160–300 words (S0-45) before pilot
 3. **TC-12** — Re-dial session resume (P2 backlog)
 
 ## Decisions Log
@@ -146,6 +147,26 @@
 | 2026-07-11 | **Lesson import** — `--allow-short` for stub publish (dev only); agronomist gate before pilot | GA-003 / S0-45 |
 
 | 2026-07-11 | **Phase 1 SMS = VasPro** — milestone SMS via outbox; WA prefer deferred to S4/S0-22 | Provider-agnostic `SmsAdapter` |
+
+| 2026-07-12 | **Sprint 3 exit** — TC-02 sandbox + VasPro SMS + automated suite green | `sprint-3-exit.md` |
+
+### Session 2026-07-12 (S3-15)
+
+**Agent:** Cursor
+
+**Worked on:** Sprint 3 exit checklist + integration hardening
+
+**Completed:**
+
+- [x] `npm run test` + `test:integration` + `test:sms` + `test:keywords` green
+- [x] Gate 1 uses `smsAdapter: null` to avoid live SMS latency/timeout
+- [x] Enrolment integration uses unique MSISDN (OTP rate-limit safe)
+- [x] `sprint-3-exit.md` signed; S3-15 done in INDEX
+
+**Next actions:**
+
+1. Sprint 4 task breakdown (lesson push)
+2. Content expansion S0-45
 
 ### Session 2026-07-11 (VasPro SMS + welcome-back)
 

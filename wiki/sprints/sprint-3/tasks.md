@@ -223,7 +223,7 @@ S3-01 INDEX
 ### S3-15 — Sprint 3 exit checklist + sandbox sign-off
 
 - **Epic:** E-12
-- **Status:** pending
+- **Status:** done
 - **Owner:** QA + Integration Eng
 - **Size:** S
 - **Priority:** P1

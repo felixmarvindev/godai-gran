@@ -6,7 +6,7 @@ import { prisma } from "./prisma.js";
 import { loginAccessToken } from "./test/login-access-token.js";
 import { registerUserFlow } from "./test/register-user-flow.js";
 
-const TEST_MSISDN = "+254712000300";
+const TEST_MSISDN = `+2547${String((Date.now() + 300) % 100000000).padStart(8, "0")}`;
 const runIntegration = process.env.RUN_INTEGRATION_TESTS === "1";
 
 describe.runIf(runIntegration)("enrolment API", () => {
