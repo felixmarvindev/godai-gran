@@ -214,7 +214,7 @@ S5-01 INDEX + exit stub
 ### S5-13 — Tests TC-06 / TC-07 / TC-08 / TC-11 + Gate 3
 
 - **Epic:** E-17
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration / QA
 - **Size:** M
 - **Priority:** P1
@@ -222,11 +222,12 @@ S5-01 INDEX + exit stub
 - **Depends on:** S5-07, S5-11, S5-05
 - **Spec refs:** `wiki/verification/ussd-test-scenarios.md`; Gate 3
 - **Done when:** Automated suite: unlock → pass advances week; fail+retake pass; My Progress accuracy; script `npm run test:quiz` (or `test:gate3`); documented in runbook
+- **Signed:** 2026-07-12 — `npm run test:quiz` (32 tests); `gate3.integration.test.ts` + runbook
 
 ### S5-14 — Sprint 5 exit checklist + Gate 3 sign-off
 
 - **Epic:** E-17
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration / QA
 - **Size:** S
 - **Priority:** P1
@@ -234,6 +235,7 @@ S5-01 INDEX + exit stub
 - **Depends on:** S5-13
 - **Spec refs:** `wiki/verification/sprint-exit-checklists/sprint-5-exit.md`
 - **Done when:** Checklist signed; Gate 3 noted in STATE; STATE.md handoff updated
+- **Signed:** 2026-07-12 — Gate 3 exit; `sprint-5-exit.md`; S5-09 deferred P2
 
 ---
 

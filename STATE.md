@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Sprint 5 — Quiz + Progress (Gate 3)
-- **Active sprint:** Sprint 5
+- **Phase:** Sprint 5 complete — Gate 3 passed; Sprint 6 next (certification)
+- **Active sprint:** Sprint 5 (exit signed; S5-09 P2 open)
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S5-12 Assignment DONE
+- **Last agent:** Cursor — S5-13/S5-14 Gate 3 exit
 
 ## Completed
 
@@ -112,10 +112,12 @@
 - [x] **S5-10** — My Progress service + USSD screen
 - [x] **S5-11** — Main menu → My Progress
 - [x] **S5-12** — Assignment DONE keyword → `assignments.submitted`
+- [x] **S5-13** — Gate 3 tests TC-06/07/08/11 (`npm run test:quiz`)
+- [x] **S5-14** — Sprint 5 exit / Gate 3 sign-off
 
 ## In Progress
 
-- **S5-12** — Assignment DONE → assignments.submitted
+- **S5-09** — 3-day quiz reminder job (P2, optional)
 
 ## Blockers
 
@@ -124,10 +126,10 @@
 
 ## Next Actions (ordered)
 
-1. **S5-12** — Assignment DONE → assignments.submitted
-2. **S5-09** — 3-day quiz reminder job (P2)
-3. **S5-13** — Gate 3 tests TC-06/07/08/11
-4. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
+1. **Sprint 6** — certification eligibility + PDF (Gate 4)
+2. **S5-09** — 3-day quiz reminder job (P2, optional)
+3. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
+4. Lesson content 160–300 words (GA-003)
 
 ## Decisions Log
 
@@ -182,7 +184,32 @@
 
 | 2026-07-12 | **Gate 2 passed** — dispatch → deliver <60s via `npm run test:lessons` (37); unit 222 | `sprint-4-exit.md`; TC-03/04/05/19 |
 
+| 2026-07-12 | **Gate 3 passed** — unlock/pass/retake/progress via `npm run test:quiz` (32); unit 267 | `sprint-5-exit.md`; TC-06/07/08/11 |
+
 | 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
+
+### Session 2026-07-12 (S5-13/S5-14)
+
+**Agent:** Cursor
+
+**Worked on:** S5-13 Gate 3 suite + S5-14 Sprint 5 exit
+
+**Completed:**
+
+- [x] `apps/api/src/gate3.integration.test.ts` (TC-06/07/08/11)
+- [x] `npm run test:quiz` / `test:gate3` + runbook docs
+- [x] TC-08 fail-then-retake-pass unit coverage
+- [x] Sprint 5 exit checklist signed; Gate 3 in STATE
+
+**In progress:**
+
+- [ ] S5-09 quiz reminder (P2)
+- [ ] Sprint 6 planning (certification)
+
+**Next actions:**
+
+1. Optional: S5-09 3-day quiz reminder
+2. Sprint 6 — certificate eligibility + PDF (Gate 4)
 
 ### Session 2026-07-12 (S5-12)
 
@@ -199,14 +226,13 @@
 
 **In progress:**
 
-- [ ] S5-13 Gate 3 tests
+- [x] S5-13 Gate 3 tests (completed later same day)
 - [ ] S5-09 quiz reminder (P2)
 
 **Next actions:**
 
-1. S5-13 TC-06/07/08/11 + `npm run test:quiz` / `test:gate3`
-2. S5-14 Sprint 5 exit
-3. Optional: S5-09 quiz reminder
+1. Sprint 6 certification
+2. Optional: S5-09 quiz reminder
 
 ### Session 2026-07-12 (S5-10/S5-11)
 

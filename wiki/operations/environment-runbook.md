@@ -85,6 +85,16 @@ npm run test:lessons   # alias: npm run test:gate2
 
 Covers: dispatch → `delivered_at` <60s, SMS channel for non-WA user, keyword `1` → `read_confirmed_at`, USSD pull ≤5 screens (`apps/api/src/gate2.integration.test.ts`).
 
+### Quiz mastery (Sprint 5 / Gate 3)
+
+**Automated Gate 3 / TC-06–08 / TC-11** (Postgres seeded):
+
+```bash
+npm run test:quiz   # alias: npm run test:gate3
+```
+
+Covers: unlock after 5 delivered lessons + unlock notify, pass 4/5 advances week, fail then retake pass (max 2 attempts), My Progress matches DB (`apps/api/src/gate3.integration.test.ts` + quiz/progress unit suites).
+
 ---
 
 ## Local dev → public subdomain (no VPS deploy)
@@ -213,4 +223,5 @@ Counties, sub-counties, and wards are vendored from [kmacharia/kenyanCounties](h
 
 | Date       | Change                                                                |
 | ---------- | --------------------------------------------------------------------- |
+| 2026-07-12 | Gate 3 / `npm run test:quiz` documented (TC-06–08, TC-11)             |
 | 2026-07-07 | Initial runbook; local Postgres port 5433; seed tasks S0-41–43, S0-58 |

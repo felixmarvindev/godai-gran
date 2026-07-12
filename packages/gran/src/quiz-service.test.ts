@@ -143,7 +143,37 @@ describe("QuizService", () => {
     expect(attempts.createAttempt).toHaveBeenCalled();
   });
 
-  it("fail then allows retake; second fail blocks week (TC-08 / TC-09 stub)", async () => {
+  it("fail then retake pass advances week (TC-08)", async () => {
+    const { service: first, enrolments: enrolments1 } = buildService({ attemptCount: 0 });
+    const fail = await first.submitAttempt({
+      userId: "user-1",
+      weekNumber: 1,
+      answers: ["A", "A", "A", "A", "A"],
+      channel: "ussd",
+    });
+    expect(fail.ok && fail.passed === false).toBe(true);
+    if (!fail.ok) return;
+    expect(fail.attemptsRemaining).toBe(1);
+    expect(enrolments1.updateProgress).not.toHaveBeenCalled();
+
+    const { service: second, enrolments } = buildService({ attemptCount: 1 });
+    const pass = await second.submitAttempt({
+      userId: "user-1",
+      weekNumber: 1,
+      answers: ["C", "C", "C", "C", "C"],
+      channel: "ussd",
+    });
+    expect(pass.ok && pass.passed).toBe(true);
+    if (!pass.ok) return;
+    expect(pass.weekAdvanced).toBe(true);
+    expect(pass.blocked).toBe(false);
+    expect(enrolments.updateProgress).toHaveBeenCalledWith("enr-1", {
+      currentWeek: 2,
+      currentLesson: 6,
+    });
+  });
+
+  it("fail then allows retake; second fail blocks week (TC-09 stub)", async () => {
     const onWeekBlocked = vi.fn();
     const { service: first } = buildService({ attemptCount: 0 });
     const fail1 = await first.submitAttempt({
