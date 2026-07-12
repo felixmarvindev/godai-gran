@@ -206,7 +206,7 @@ S4-01 INDEX
 ### S4-13 — Tests TC-03 / TC-04 / TC-05 / TC-19 + Gate 2
 
 - **Epic:** E-15
-- **Status:** pending
+- **Status:** done
 - **Owner:** QA / Backend
 - **Size:** M
 - **Priority:** P1
@@ -214,6 +214,7 @@ S4-01 INDEX
 - **Depends on:** S4-06, S4-07, S4-09, S4-12
 - **Spec refs:** `wiki/verification/ussd-test-scenarios.md`; Gate 2
 - **Done when:** Automated: dispatch→`lesson_logs.delivered_at`; keyword confirm; USSD pull ≤5 screens; SMS route for non-WA user; Gate 2 timing assertion (<60s from dispatch trigger); scripts documented (`test:lessons` or extend existing)
+- **Run:** `npm run test:lessons` (alias `npm run test:gate2`) — see `apps/api/src/gate2.integration.test.ts`
 
 ### S4-14 — Sprint 4 exit checklist + Gate 2 sign-off
 

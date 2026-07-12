@@ -7,7 +7,7 @@
 - **Phase:** Sprint 4 — Lesson Delivery (Gate 2)
 - **Active sprint:** Sprint 4
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — USSD lesson header/chunk fix
+- **Last agent:** Cursor — S4-13 Gate 2 automated suite
 
 ## Completed
 
@@ -99,10 +99,11 @@
 - [x] **S4-10** — 3-day unconfirmed lesson reminder (`gran_lesson_reminder_v1`)
 - [x] **S4-11** — USSD Read Today's Lesson (≤5 screens, Continue/Restart/Menu)
 - [x] **S4-12** — Main menu option 1 → lesson pull
+- [x] **S4-13** — Gate 2 suite TC-03/04/05/19 (`npm run test:lessons`)
 
 ## In Progress
 
-- **S4-13** — Tests TC-03/04/05/19 + Gate 2 timing
+- **S4-14** — Sprint 4 exit checklist + Gate 2 sign-off
 
 ## Blockers
 
@@ -111,11 +112,10 @@
 
 ## Next Actions (ordered)
 
-1. **S4-13** — Automated TC-03/04/05/19 + Gate 2
-2. S4-14 — Sprint 4 exit / Gate 2 sign-off
-3. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
-4. Expand lessons to 160–300 words (S0-45) before pilot
-5. **TC-12** — Re-dial session resume (P2 backlog)
+1. **S4-14** — Sprint 4 exit / Gate 2 sign-off
+2. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
+3. Expand lessons to 160–300 words (S0-45) before pilot
+4. **TC-12** — Re-dial session resume (P2 backlog)
 
 ## Decisions Log
 
@@ -167,6 +167,26 @@
 | 2026-07-12 | **Sprint 3 exit** — TC-02 sandbox + VasPro SMS + automated suite green | `sprint-3-exit.md` |
 
 | 2026-07-12 | **Sprint 4 scoped** — scheduler, WA/SMS lesson push, USSD pull; Gate 2 <60s | `wiki/sprints/sprint-4/tasks.md` |
+
+### Session 2026-07-12 (S4-13)
+
+**Agent:** Cursor
+
+**Worked on:** S4-13 Gate 2 / TC-03–05 / TC-19 automated suite
+
+**Completed:**
+
+- [x] `gate2.integration.test.ts` — dispatch, SMS channel, confirm-read, USSD pull
+- [x] `npm run test:lessons` / `test:gate2` documented in runbook + sprint-4-exit
+
+**In progress:**
+
+- [ ] S4-14 Sprint 4 exit sign-off
+
+**Next actions:**
+
+1. Complete sprint-4-exit checklist (S4-14)
+2. Submit WA templates / expand lesson content (parallel)
 
 ### Session 2026-07-12 (USSD lesson display)
 

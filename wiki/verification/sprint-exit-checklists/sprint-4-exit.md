@@ -10,11 +10,13 @@
 
 - [ ] `npm run test` PASS (unit)
 - [ ] `npm run test:integration` PASS
-- [ ] Lesson dispatch → `lesson_logs.delivered_at` (TC-03)
-- [ ] Keyword confirm `1` → `read_confirmed_at` (TC-04)
-- [ ] USSD Read Today's Lesson ≤5 screens (TC-05)
-- [ ] SMS-preferred user gets SMS lesson (TC-19)
-- [ ] Gate 2 timing: delivery committed within 60s of dispatch trigger
+- [x] Lesson dispatch → `lesson_logs.delivered_at` (TC-03) — `npm run test:lessons`
+- [x] Keyword confirm `1` → `read_confirmed_at` (TC-04) — `gate2.integration.test.ts`
+- [x] USSD Read Today's Lesson ≤5 screens (TC-05) — `gate2.integration.test.ts`
+- [x] SMS-preferred user gets SMS lesson (TC-19) — Gate 2 suite + `lesson-push.test.ts`
+- [x] Gate 2 timing: delivery committed within 60s of dispatch trigger
+
+**Command:** `npm run test:lessons` (alias `test:gate2`). Requires Postgres + seeds (`db:seed`).
 
 ---
 

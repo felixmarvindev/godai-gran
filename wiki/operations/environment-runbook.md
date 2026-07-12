@@ -77,6 +77,14 @@ curl -X POST http://localhost:3000/v1/admin/lessons/dispatch \
 # Production also: -H "x-lesson-dispatch-key: $LESSON_DISPATCH_KEY"
 ```
 
+**Automated Gate 2 / TC-03–05 / TC-19** (Postgres seeded):
+
+```bash
+npm run test:lessons   # alias: npm run test:gate2
+```
+
+Covers: dispatch → `delivered_at` <60s, SMS channel for non-WA user, keyword `1` → `read_confirmed_at`, USSD pull ≤5 screens (`apps/api/src/gate2.integration.test.ts`).
+
 ---
 
 ## Local dev → public subdomain (no VPS deploy)
