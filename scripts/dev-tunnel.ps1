@@ -22,21 +22,51 @@ if (-not $env:VPS_USER) { throw "Set VPS_USER in .env.tunnel" }
 
 $LocalPort = if ($env:LOCAL_API_PORT) { $env:LOCAL_API_PORT } else { "3000" }
 $TunnelPort = if ($env:VPS_TUNNEL_PORT) { $env:VPS_TUNNEL_PORT } else { "19000" }
+$Remote = "${env:VPS_USER}@${env:VPS_HOST}"
 
-$sshArgs = @(
+$sshBase = @()
+if ($env:VPS_SSH_KEY) {
+  $sshBase = @("-i", $env:VPS_SSH_KEY)
+}
+
+# Free stale reverse-tunnel listener on the VPS.
+# OpenSSH owns the -R listen socket as root — needs passwordless sudo.
+# Pipe script on stdin so Windows OpenSSH does not strip quotes.
+$freePortScript = @"
+port=$TunnelPort
+killed=`$(sudo -n fuser -k "`${port}/tcp" 2>/dev/null || true)
+if [ -z "`$killed" ]; then
+  pids=`$(sudo -n lsof -tiTCP:"`${port}" -sTCP:LISTEN 2>/dev/null || true)
+  if [ -n "`$pids" ]; then
+    echo "Killing stale listener(s) on `${port}: `$pids"
+    sudo -n kill `$pids 2>/dev/null || true
+  fi
+else
+  echo "Freed VPS port `${port} (fuser)"
+fi
+sleep 0.5
+if sudo -n ss -Hlnpt 2>/dev/null | grep -q ":${TunnelPort} "; then
+  echo "WARN: ${TunnelPort} still in use after kill" >&2
+  exit 1
+fi
+"@
+
+Write-Host "Freeing VPS port ${TunnelPort} if in use..."
+$freePortScript | & ssh @sshBase $Remote "bash -s"
+if ($LASTEXITCODE -ne 0) {
+  throw "Failed to free VPS port ${TunnelPort} (ssh exit $LASTEXITCODE). Need passwordless sudo for fuser/lsof/ss?"
+}
+
+$sshArgs = $sshBase + @(
   "-N",
   "-o", "ExitOnForwardFailure=yes",
   "-o", "ServerAliveInterval=30",
   "-o", "ServerAliveCountMax=3",
   "-R", "127.0.0.1:${TunnelPort}:127.0.0.1:${LocalPort}",
-  "${env:VPS_USER}@${env:VPS_HOST}"
+  $Remote
 )
 
-if ($env:VPS_SSH_KEY) {
-  $sshArgs = @("-i", $env:VPS_SSH_KEY) + $sshArgs
-}
-
-Write-Host "Tunnel: localhost:${LocalPort} → ${env:VPS_USER}@${env:VPS_HOST}:127.0.0.1:${TunnelPort}"
+Write-Host "Tunnel: localhost:${LocalPort} → ${Remote}:127.0.0.1:${TunnelPort}"
 if ($env:DEV_API_DOMAIN) {
   Write-Host "Public URL: https://$($env:DEV_API_DOMAIN)/"
 }
