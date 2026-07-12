@@ -3,7 +3,11 @@ import { USSD_MENU_VERSION, type UssdSessionState } from "../ussd-session-store.
 import { truncateUssdPrompt, withInvalidPrefix } from "../registration/prompts.js";
 import type { UssdActiveEnrolmentSummary } from "../enrolment/enrolment-ports.js";
 import type { UssdLessonPort } from "../lesson/lesson-ports.js";
-import { createLessonSession, formatLessonPage } from "../lesson/lesson-session.js";
+import {
+  createLessonSession,
+  formatLessonPage,
+  lessonWeekDayLabel,
+} from "../lesson/lesson-session.js";
 
 const COMING_SOON = "Available soon. Dial *384# later.";
 const NO_LESSON = "No lesson available yet. Check back after 8:00 AM.";
@@ -92,7 +96,7 @@ export class MainMenuUssdHandler implements UssdFlowHandler {
       const page = formatLessonPage({
         screens: lesson.screens,
         pageIndex: 0,
-        title: `W${lesson.weekNumber}D${lesson.dayOfWeek}: ${lesson.title}`,
+        title: lessonWeekDayLabel(lesson.weekNumber, lesson.dayOfWeek),
         alreadyConfirmed: lesson.alreadyConfirmed,
       });
       return con(page, lessonSession);

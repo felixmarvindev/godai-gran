@@ -5,17 +5,19 @@ import {
   LessonLogRepository,
   LessonRepository,
 } from "@godai/gran";
-import type { UssdLessonPort, UssdTodaysLesson } from "@godai/channels";
+import {
+  ussdLessonBodyCharBudget,
+  type UssdLessonPort,
+  type UssdTodaysLesson,
+} from "@godai/channels";
 
-/** Body budget so formatted page (header + nav) stays ≤182. */
-const USSD_LESSON_BODY_CHARS = 140;
-
-function toScreens(bodyText: string, ussdScreens: string[] | null): string[] {
-  const fromDb = ussdScreens?.filter((s) => s.trim().length > 0) ?? [];
-  const raw =
-    fromDb.length > 0
-      ? fromDb.slice(0, 5)
-      : chunkLessonForUssd(bodyText, USSD_LESSON_BODY_CHARS, 5);
+/**
+ * Always re-chunk from bodyText against the real USSD page budget.
+ * DB ussd_screens were often chunked at 182 without reserving header/nav space.
+ */
+function toScreens(bodyText: string): string[] {
+  const budget = ussdLessonBodyCharBudget(5);
+  const raw = chunkLessonForUssd(bodyText, budget, 5);
   return raw.length > 0 ? raw : ["No lesson text."];
 }
 
@@ -35,7 +37,7 @@ export function createUssdLessonPort(prisma: PrismaClient): UssdLessonPort {
           title: lesson.title,
           weekNumber: lesson.weekNumber,
           dayOfWeek: lesson.dayOfWeek,
-          screens: toScreens(lesson.bodyText, lesson.ussdScreens),
+          screens: toScreens(lesson.bodyText),
           alreadyConfirmed: log.readConfirmedAt !== null,
         };
       }
@@ -49,7 +51,7 @@ export function createUssdLessonPort(prisma: PrismaClient): UssdLessonPort {
         title: lesson.title,
         weekNumber: lesson.weekNumber,
         dayOfWeek: lesson.dayOfWeek,
-        screens: toScreens(lesson.bodyText, lesson.ussdScreens),
+        screens: toScreens(lesson.bodyText),
         alreadyConfirmed: false,
       };
     },

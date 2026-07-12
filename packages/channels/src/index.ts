@@ -78,7 +78,15 @@ export {
   formatMainMenuPrompt,
   MainMenuUssdHandler,
 } from "./ussd/main-menu/main-menu-handler.js";
-export { createLessonSession, formatLessonPage } from "./ussd/lesson/lesson-session.js";
+export {
+  createLessonSession,
+  formatLessonPage,
+  formatLessonPageHeader,
+  lessonWeekDayLabel,
+  ussdLessonBodyCharBudget,
+  NAV_LAST,
+  NAV_MID,
+} from "./ussd/lesson/lesson-session.js";
 export { LessonUssdHandler } from "./ussd/lesson/lesson-handler.js";
 export type { UssdLessonPort, UssdTodaysLesson } from "./ussd/lesson/lesson-ports.js";
 export {

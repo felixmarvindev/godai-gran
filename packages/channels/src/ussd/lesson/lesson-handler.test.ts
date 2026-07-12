@@ -4,7 +4,12 @@ import { UssdEngine } from "../ussd-engine.js";
 import { MemoryUssdSessionStore } from "../ussd-session-store.js";
 import { USSD_MAX_PROMPT_CHARS } from "../registration/prompts.js";
 import { createMainMenuSession, MainMenuUssdHandler } from "../main-menu/main-menu-handler.js";
-import { createLessonSession, formatLessonPage } from "./lesson-session.js";
+import {
+  createLessonSession,
+  formatLessonPage,
+  lessonWeekDayLabel,
+  ussdLessonBodyCharBudget,
+} from "./lesson-session.js";
 import { LessonUssdHandler } from "./lesson-handler.js";
 import type { UssdLessonPort, UssdTodaysLesson } from "./lesson-ports.js";
 
@@ -47,12 +52,14 @@ function createLessonPort(overrides: Partial<UssdLessonPort> = {}): UssdLessonPo
 }
 
 describe("formatLessonPage", () => {
-  it("stays within USSD char limit and shows Continue nav", () => {
+  it("uses short W1D1 header and stays within USSD char limit", () => {
     const page = formatLessonPage({
       screens: lesson.screens,
       pageIndex: 0,
-      title: "W1D1: Intro",
+      title: lessonWeekDayLabel(1, 1),
     });
+    expect(page.startsWith("W1D1")).toBe(true);
+    expect(page).not.toContain("Introduction to the Avocado");
     expect(page.length).toBeLessThanOrEqual(USSD_MAX_PROMPT_CHARS);
     expect(page).toContain("1. Continue");
     expect(page).toContain("(1/3)");
@@ -62,8 +69,23 @@ describe("formatLessonPage", () => {
     const page = formatLessonPage({
       screens: lesson.screens,
       pageIndex: 2,
-      title: "W1D1: Intro",
+      title: "W1D1",
     });
+    expect(page).toContain("1. Confirm read");
+    expect(page.length).toBeLessThanOrEqual(USSD_MAX_PROMPT_CHARS);
+  });
+
+  it("fits stub week-1 body without ellipsis when header is short", () => {
+    const body =
+      "Welcome to GRAN Avocado Training! Learn how to improve quality, increase profits, access markets & grow your avocado business.";
+    expect(body.length).toBeLessThanOrEqual(ussdLessonBodyCharBudget(1));
+    const page = formatLessonPage({
+      screens: [body],
+      pageIndex: 0,
+      title: "W1D1",
+    });
+    expect(page).toContain("grow your avocado business");
+    expect(page).not.toContain("…");
     expect(page).toContain("1. Confirm read");
     expect(page.length).toBeLessThanOrEqual(USSD_MAX_PROMPT_CHARS);
   });
@@ -87,6 +109,7 @@ describe("LessonUssdHandler + MainMenu option 1 (S4-11/S4-12)", () => {
     const page1 = await engine.handle(inbound({ text: "1" }));
     expect(page1.message).toContain("Plant healthy seedlings");
     expect(page1.message).toContain("1. Continue");
+    expect(page1.message).toMatch(/^W1D1/);
     expect(page1.continueSession).toBe(true);
     expect(lessons.getTodaysLesson).toHaveBeenCalledWith("user-1");
 

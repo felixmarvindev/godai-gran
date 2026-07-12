@@ -7,7 +7,7 @@
 - **Phase:** Sprint 4 — Lesson Delivery (Gate 2)
 - **Active sprint:** Sprint 4
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S4-11/S4-12 USSD lesson pull
+- **Last agent:** Cursor — USSD lesson header/chunk fix
 
 ## Completed
 
@@ -167,6 +167,26 @@
 | 2026-07-12 | **Sprint 3 exit** — TC-02 sandbox + VasPro SMS + automated suite green | `sprint-3-exit.md` |
 
 | 2026-07-12 | **Sprint 4 scoped** — scheduler, WA/SMS lesson push, USSD pull; Gate 2 <60s | `wiki/sprints/sprint-4/tasks.md` |
+
+### Session 2026-07-12 (USSD lesson display)
+
+**Agent:** Cursor
+
+**Worked on:** Fix truncated USSD Read Today's Lesson body
+
+**Completed:**
+
+- [x] Short `W1D1` header; re-chunk body against 182 − header − nav budget
+- [x] Bump `USSD_MENU_VERSION` so stale long-title sessions reset
+
+**In progress:**
+
+- [ ] S4-13 TC suite + Gate 2
+
+**Next actions:**
+
+1. S4-13 automated scenarios
+2. Expand lesson bodies (S0-45) for real multi-screen Continue flows
 
 ### Session 2026-07-12 (S4-11/S4-12)
 
