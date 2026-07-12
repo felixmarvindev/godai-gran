@@ -27,6 +27,7 @@ import { createWhatsAppWebhooksRouter } from "./routes/webhooks-whatsapp.js";
 import { createUssdEngine } from "./ussd/create-ussd-engine.js";
 import type { UssdEngine } from "@godai/channels";
 import {
+  createPrismaAssignmentDonePort,
   createPrismaEnrolmentPausePort,
   createPrismaKeywordUserLookup,
   createPrismaLessonLogPort,
@@ -155,7 +156,8 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
       await cancelPendingLessonReminder(event);
     },
     createPrismaQuizKeywordPort(prisma),
-    createPrismaProgressKeywordPort(prisma)
+    createPrismaProgressKeywordPort(prisma),
+    createPrismaAssignmentDonePort(prisma)
   );
 
   const v1 = express.Router();

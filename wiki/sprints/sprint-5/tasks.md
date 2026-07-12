@@ -201,7 +201,7 @@ S5-01 INDEX + exit stub
 ### S5-12 — Assignment DONE → `assignments.submitted`
 
 - **Epic:** E-17
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -209,6 +209,7 @@ S5-01 INDEX + exit stub
 - **Depends on:** S3-12
 - **Spec refs:** AS-08; progression-engine Assignments
 - **Done when:** Keyword `DONE` marks current week assignment submitted (create row if needed); idempotent; SMS/WA ack; unit tests. (Admin remediation = Sprint 6.)
+- **Signed:** 2026-07-12 — `AssignmentService` + `DONE` keyword → `assignments.submitted`
 
 ### S5-13 — Tests TC-06 / TC-07 / TC-08 / TC-11 + Gate 3
 

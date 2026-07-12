@@ -8,8 +8,9 @@ export const STOP_REPLY = "Lessons paused. Reply START or RESUME when you are re
 
 export const RESUME_REPLY = "Welcome back. Lessons will resume on the next scheduled day.";
 
-export const DONE_STUB_REPLY =
-  "Assignment received. Thank you! (Full assignment workflow ships in a later sprint.)";
+export const DONE_REPLY = "Assignment received. Thank you! Dial *384# for progress.";
+
+export const DONE_STUB_REPLY = DONE_REPLY;
 
 export const DEFERRED_REPLY =
   "Thanks — that feature is coming soon. Reply 1 after reading a lesson, or HELP for support.";
@@ -29,6 +30,24 @@ export type ProgressKeywordStatus = { status: "ok"; summary: string } | { status
 
 export interface ProgressKeywordPort {
   getSummary(userId: string): Promise<ProgressKeywordStatus>;
+}
+
+export type AssignmentDoneResult =
+  | { status: "submitted"; weekNumber: number; alreadySubmitted: boolean }
+  | { status: "no_enrolment" };
+
+export interface AssignmentDonePort {
+  markDone(userId: string): Promise<AssignmentDoneResult>;
+}
+
+export function formatAssignmentKeywordReply(result: AssignmentDoneResult): string {
+  if (result.status === "no_enrolment") {
+    return "No active course. Dial *384# to enrol, then reply DONE after your Friday task.";
+  }
+  if (result.alreadySubmitted) {
+    return `Week ${result.weekNumber} assignment already recorded. Thank you! Dial *384# anytime.`;
+  }
+  return `Week ${result.weekNumber} assignment received. Thank you! Dial *384# for progress.`;
 }
 
 /** WA/SMS reply for QUIZ keyword — USSD-first (S5-08). */
@@ -75,8 +94,8 @@ export type OnReadConfirmed = (event: {
 }) => Promise<void> | void;
 
 /**
- * Apply inbound keyword actions (S3-12 / S5-08).
- * QUIZ → unlock status + USSD dial hint. PROGRESS/CERT still deferred.
+ * Apply inbound keyword actions (S3-12 / S5-08 / S5-12).
+ * QUIZ → unlock + dial hint. DONE → assignments.submitted. CERT deferred.
  */
 export class InboundKeywordHandler {
   constructor(
@@ -85,7 +104,8 @@ export class InboundKeywordHandler {
     private readonly enrolments: EnrolmentPausePort,
     private readonly onReadConfirmed?: OnReadConfirmed,
     private readonly quizStatus?: QuizKeywordPort,
-    private readonly progressStatus?: ProgressKeywordPort
+    private readonly progressStatus?: ProgressKeywordPort,
+    private readonly assignments?: AssignmentDonePort
   ) {}
 
   async handle(input: { msisdn: string; text: string }): Promise<KeywordHandleResult> {
@@ -114,8 +134,18 @@ export class InboundKeywordHandler {
           ...(confirmed ? { lessonLogId: confirmed.lessonLogId } : {}),
         };
       }
-      case "submit_assignment":
-        return { action: action.type, reply: DONE_STUB_REPLY, handled: true };
+      case "submit_assignment": {
+        const user = await this.users.findByMsisdn(msisdn);
+        if (!user || !this.assignments) {
+          return { action: action.type, reply: DONE_REPLY, handled: true };
+        }
+        const result = await this.assignments.markDone(user.id);
+        return {
+          action: action.type,
+          reply: formatAssignmentKeywordReply(result),
+          handled: true,
+        };
+      }
       case "help":
         return { action: action.type, reply: HELP_REPLY, handled: true };
       case "stop": {

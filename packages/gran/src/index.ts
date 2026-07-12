@@ -40,6 +40,12 @@ export {
   type LearnerProgressDto,
   type ProgressLookup,
 } from "./progress-service.js";
+export { AssignmentRepository, type AssignmentDto } from "./assignment-repository.js";
+export {
+  AssignmentService,
+  formatAssignmentDoneReply,
+  type MarkAssignmentDoneResult,
+} from "./assignment-service.js";
 export {
   LessonDeliveryService,
   computeNextProgress,
@@ -118,12 +124,16 @@ export {
 } from "./keyword-parser.js";
 export {
   DEFERRED_REPLY,
+  DONE_REPLY,
   DONE_STUB_REPLY,
   HELP_REPLY,
   InboundKeywordHandler,
   RESUME_REPLY,
   STOP_REPLY,
   formatQuizKeywordReply,
+  formatAssignmentKeywordReply,
+  type AssignmentDonePort,
+  type AssignmentDoneResult,
   type EnrolmentPausePort,
   type KeywordHandleResult,
   type KeywordHandlerUserLookup,

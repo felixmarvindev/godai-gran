@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   DEFERRED_REPLY,
-  DONE_STUB_REPLY,
+  DONE_REPLY,
   formatQuizKeywordReply,
   HELP_REPLY,
   InboundKeywordHandler,
   STOP_REPLY,
+  type AssignmentDonePort,
   type QuizKeywordPort,
 } from "./inbound-keyword-handler.js";
 
@@ -37,8 +38,23 @@ describe("InboundKeywordHandler", () => {
       attemptsRemaining: 2,
     })),
   };
+  const assignments: AssignmentDonePort = {
+    markDone: vi.fn(async () => ({
+      status: "submitted" as const,
+      weekNumber: 1,
+      alreadySubmitted: false,
+    })),
+  };
 
-  const handler = new InboundKeywordHandler(users, lessonLogs, enrolments, undefined, quizStatus);
+  const handler = new InboundKeywordHandler(
+    users,
+    lessonLogs,
+    enrolments,
+    undefined,
+    quizStatus,
+    undefined,
+    assignments
+  );
 
   it("confirms read for keyword 1", async () => {
     const result = await handler.handle({ msisdn: "+254712345678", text: "1" });
@@ -62,9 +78,18 @@ describe("InboundKeywordHandler", () => {
     expect(enrolments.pauseActive).toHaveBeenCalledWith("user-1");
   });
 
-  it("stubs DONE", async () => {
+  it("DONE marks assignment submitted (S5-12)", async () => {
     const result = await handler.handle({ msisdn: "+254712345678", text: "DONE" });
-    expect(result.reply).toBe(DONE_STUB_REPLY);
+    expect(result.action).toBe("submit_assignment");
+    expect(result.handled).toBe(true);
+    expect(result.reply).toContain("Week 1 assignment received");
+    expect(assignments.markDone).toHaveBeenCalledWith("user-1");
+  });
+
+  it("DONE without port falls back to generic ack", async () => {
+    const bare = new InboundKeywordHandler(users, lessonLogs, enrolments);
+    const result = await bare.handle({ msisdn: "+254712345678", text: "DONE" });
+    expect(result.reply).toBe(DONE_REPLY);
   });
 
   it("QUIZ replies with unlock status and USSD dial hint (S5-08)", async () => {

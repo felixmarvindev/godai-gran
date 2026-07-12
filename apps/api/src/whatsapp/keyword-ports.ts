@@ -1,5 +1,8 @@
 import type { PrismaClient } from "@prisma/client";
 import {
+  AssignmentRepository,
+  AssignmentService,
+  CourseRepository,
   EnrolmentRepository,
   LessonLogRepository,
   ProgressService,
@@ -7,7 +10,7 @@ import {
   QuizAttemptRepository,
   QuizRepository,
   QuizService,
-  CourseRepository,
+  type AssignmentDonePort,
   type EnrolmentPausePort,
   type KeywordHandlerUserLookup,
   type LessonLogPort,
@@ -139,5 +142,16 @@ export function createPrismaProgressKeywordPort(prisma: PrismaClient): ProgressK
         summary: `GRAN: Wk${p.currentWeek} L${p.currentLesson}/${p.totalLessons}. Del ${p.lessonsDelivered} Conf ${p.lessonsConfirmed}. Quiz ${p.quizzesPassed} pass${avg}. Assign ${p.assignmentsSubmitted}. Dial *384# → 3.`,
       };
     },
+  };
+}
+
+/** DONE keyword → mark assignment submitted (S5-12 / AS-08). */
+export function createPrismaAssignmentDonePort(prisma: PrismaClient): AssignmentDonePort {
+  const enrolments = new EnrolmentRepository(prisma);
+  const lessonLogs = new LessonLogRepository(prisma);
+  const assignments = new AssignmentRepository(prisma);
+  const service = new AssignmentService(enrolments, lessonLogs, assignments);
+  return {
+    markDone: (userId) => service.markDone(userId),
   };
 }

@@ -7,7 +7,7 @@
 - **Phase:** Sprint 5 — Quiz + Progress (Gate 3)
 - **Active sprint:** Sprint 5
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S5-10/S5-11 My Progress
+- **Last agent:** Cursor — S5-12 Assignment DONE
 
 ## Completed
 
@@ -111,6 +111,7 @@
 - [x] **S5-08** — WA / keyword QUIZ entry (USSD dial hint)
 - [x] **S5-10** — My Progress service + USSD screen
 - [x] **S5-11** — Main menu → My Progress
+- [x] **S5-12** — Assignment DONE keyword → `assignments.submitted`
 
 ## In Progress
 
@@ -183,6 +184,30 @@
 
 | 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
 
+### Session 2026-07-12 (S5-12)
+
+**Agent:** Cursor
+
+**Worked on:** S5-12 Assignment DONE → `assignments.submitted`
+
+**Completed:**
+
+- [x] `AssignmentRepository.markSubmitted` (create/upsert, idempotent)
+- [x] `AssignmentService.markDone` (week resolution: ≥5 delivered, not yet submitted)
+- [x] `DONE` keyword wired via `AssignmentDonePort` + Prisma port
+- [x] Unit tests (repo, service, keyword handler)
+
+**In progress:**
+
+- [ ] S5-13 Gate 3 tests
+- [ ] S5-09 quiz reminder (P2)
+
+**Next actions:**
+
+1. S5-13 TC-06/07/08/11 + `npm run test:quiz` / `test:gate3`
+2. S5-14 Sprint 5 exit
+3. Optional: S5-09 quiz reminder
+
 ### Session 2026-07-12 (S5-10/S5-11)
 
 **Agent:** Cursor
@@ -198,12 +223,11 @@
 
 **In progress:**
 
-- [ ] S5-12 Assignment DONE
+- [x] S5-12 Assignment DONE (completed later same day)
 
 **Next actions:**
 
-1. S5-12 DONE → assignments.submitted
-2. S5-13 Gate 3 suite
+1. S5-13 Gate 3 suite
 
 ### Session 2026-07-12 (S5-08)
 
