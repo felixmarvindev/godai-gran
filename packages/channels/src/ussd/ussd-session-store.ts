@@ -2,12 +2,19 @@ import type { Redis } from "ioredis";
 import { Redis as RedisClient } from "ioredis";
 
 /** Bump when USSD menu structure changes — stale sessions restart. */
-export const USSD_MENU_VERSION = "2026-07-12-progress-v1";
+export const USSD_MENU_VERSION = "2026-07-12-cert-v1";
 
 export const USSD_SESSION_TTL_SECONDS = 180;
 
 export type UssdFlow =
-  "registration" | "enrolment" | "main_menu" | "paused" | "lesson" | "quiz" | "progress";
+  | "registration"
+  | "enrolment"
+  | "main_menu"
+  | "paused"
+  | "lesson"
+  | "quiz"
+  | "progress"
+  | "certificates";
 
 /** Flow-specific temp data (not yet persisted to DB). */
 export type UssdSessionContext = Record<string, unknown>;

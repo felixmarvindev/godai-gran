@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  DEFERRED_REPLY,
   DONE_REPLY,
+  formatCertKeywordReply,
   formatQuizKeywordReply,
   HELP_REPLY,
   InboundKeywordHandler,
   STOP_REPLY,
   type AssignmentDonePort,
+  type CertKeywordPort,
   type QuizKeywordPort,
 } from "./inbound-keyword-handler.js";
 
@@ -45,6 +46,13 @@ describe("InboundKeywordHandler", () => {
       alreadySubmitted: false,
     })),
   };
+  const certStatus: CertKeywordPort = {
+    getStatus: vi.fn(async () => ({
+      status: "issued" as const,
+      certificateCode: "GRAN-AVO-ABC12345",
+      courseTitle: "Avocado Farming",
+    })),
+  };
 
   const handler = new InboundKeywordHandler(
     users,
@@ -53,7 +61,8 @@ describe("InboundKeywordHandler", () => {
     undefined,
     quizStatus,
     undefined,
-    assignments
+    assignments,
+    certStatus
   );
 
   it("confirms read for keyword 1", async () => {
@@ -122,9 +131,16 @@ describe("InboundKeywordHandler", () => {
     expect(result.reply).toContain("3/5");
   });
 
-  it("defers CERT", async () => {
+  it("returns CERT status with dial hint (S6-09)", async () => {
     const result = await handler.handle({ msisdn: "+254712345678", text: "CERT" });
-    expect(result.reply).toBe(DEFERRED_REPLY);
+    expect(result.reply).toContain("GRAN-AVO-ABC12345");
+    expect(result.reply).toContain("*384#");
+    expect(result.handled).toBe(true);
+  });
+
+  it("formats eligible CERT reply", () => {
+    expect(formatCertKeywordReply({ status: "eligible" })).toContain("eligible");
+    expect(formatCertKeywordReply({ status: "not_yet" })).toContain("Not eligible yet");
   });
 
   it("no-ops confirm when user missing", async () => {

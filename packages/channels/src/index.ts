@@ -112,6 +112,19 @@ export type {
   UssdProgressPort,
   UssdProgressSummary,
 } from "./ussd/progress/progress-ports.js";
+export { CertificatesUssdHandler } from "./ussd/certificates/certificate-handler.js";
+export {
+  createCertificateSession,
+  formatCertificateEmptyScreen,
+  formatCertificateScreen,
+  formatCertIssuedDate,
+  USSD_CERTIFICATE_DISCLAIMER,
+} from "./ussd/certificates/certificate-session.js";
+export type {
+  UssdCertificateLookup,
+  UssdCertificatePort,
+  UssdCertificateSummary,
+} from "./ussd/certificates/certificate-ports.js";
 export {
   createPausedSession,
   formatPausedPrompt,

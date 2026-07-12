@@ -12,6 +12,12 @@ import type { UssdQuizPort } from "../quiz/quiz-ports.js";
 import { createQuizSession, formatQuizIntro, formatQuizLocked } from "../quiz/quiz-session.js";
 import type { UssdProgressPort } from "../progress/progress-ports.js";
 import { createProgressSession, formatProgressScreen } from "../progress/progress-session.js";
+import type { UssdCertificatePort } from "../certificates/certificate-ports.js";
+import {
+  createCertificateSession,
+  formatCertificateEmptyScreen,
+  formatCertificateScreen,
+} from "../certificates/certificate-session.js";
 
 const COMING_SOON = "Available soon. Dial *384# later.";
 const NO_LESSON = "No lesson available yet. Check back after 8:00 AM.";
@@ -53,7 +59,8 @@ export class MainMenuUssdHandler implements UssdFlowHandler {
   constructor(
     private readonly lessons?: UssdLessonPort,
     private readonly quizzes?: UssdQuizPort,
-    private readonly progress?: UssdProgressPort
+    private readonly progress?: UssdProgressPort,
+    private readonly certificates?: UssdCertificatePort
   ) {}
 
   async handle(ctx: UssdHandlerContext): Promise<UssdHandlerResult> {
@@ -119,11 +126,15 @@ export class MainMenuUssdHandler implements UssdFlowHandler {
       return this.openProgress(ctx, prompt);
     }
 
-    if (["4", "5"].includes(ctx.input)) {
+    if (ctx.input === "4") {
       return con(truncateUssdPrompt(`${COMING_SOON}\n\n${prompt}`), {
         ...ctx.session,
         context: { ...ctx.session.context, mainMenuPrompt: prompt },
       });
+    }
+
+    if (ctx.input === "5") {
+      return this.openCertificates(ctx, prompt);
     }
 
     return {
@@ -210,6 +221,28 @@ export class MainMenuUssdHandler implements UssdFlowHandler {
       courseTitle: lookup.progress.courseTitle,
     });
     return con(formatProgressScreen(lookup.progress), progressSession);
+  }
+
+  private async openCertificates(
+    ctx: UssdHandlerContext,
+    prompt: string
+  ): Promise<UssdHandlerResult> {
+    if (!this.certificates || !ctx.session.userId) {
+      return con(truncateUssdPrompt(`${COMING_SOON}\n\n${prompt}`), {
+        ...ctx.session,
+        context: { ...ctx.session.context, mainMenuPrompt: prompt },
+      });
+    }
+
+    const lookup = await this.certificates.listCertificates(ctx.session.userId);
+    const certs = lookup.status === "issued" ? lookup.certificates : [];
+    const screen =
+      certs.length > 0 ? formatCertificateScreen(certs[0]!) : formatCertificateEmptyScreen();
+    const certSession = createCertificateSession(ctx.session.userId, certs, {
+      ...ctx.session.context,
+      mainMenuPrompt: prompt,
+    });
+    return con(screen, certSession);
   }
 }
 

@@ -63,7 +63,7 @@ describe("MainMenuUssdHandler", () => {
     expect(exit.message).toContain("GRAN —");
   });
 
-  it("stubs options 4–5 and exits on 0", async () => {
+  it("stubs option 4 and exits on 0", async () => {
     const sessions = new MemoryUssdSessionStore();
     const engine = new UssdEngine({
       sessions,

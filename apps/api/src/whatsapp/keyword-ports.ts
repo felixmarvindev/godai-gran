@@ -10,7 +10,11 @@ import {
   QuizAttemptRepository,
   QuizRepository,
   QuizService,
+  CertificateRepository,
+  CertificationEligibilityService,
   type AssignmentDonePort,
+  type CertKeywordPort,
+  type CertKeywordStatus,
   type EnrolmentPausePort,
   type KeywordHandlerUserLookup,
   type LessonLogPort,
@@ -153,5 +157,47 @@ export function createPrismaAssignmentDonePort(prisma: PrismaClient): Assignment
   const service = new AssignmentService(enrolments, lessonLogs, assignments);
   return {
     markDone: (userId) => service.markDone(userId),
+  };
+}
+
+/** CERT keyword → issued / eligible / not yet (S6-09). */
+export function createPrismaCertKeywordPort(prisma: PrismaClient): CertKeywordPort {
+  const certificates = new CertificateRepository(prisma);
+  const enrolments = new EnrolmentRepository(prisma);
+  const attempts = new QuizAttemptRepository(prisma);
+  const assignments = new AssignmentRepository(prisma);
+  const courses = new CourseRepository(prisma);
+  const eligibility = new CertificationEligibilityService(prisma, attempts, assignments);
+
+  return {
+    async getStatus(userId: string): Promise<CertKeywordStatus> {
+      const issued = await certificates.listByUser(userId);
+      if (issued.length > 0) {
+        const latest = issued[0]!;
+        const course = await courses.findCourseById(latest.courseId);
+        return {
+          status: "issued",
+          certificateCode: latest.certificateCode,
+          courseTitle: course?.title ?? "Course",
+        };
+      }
+
+      const enrolment = await enrolments.getActiveEnrolment(userId);
+      if (!enrolment) {
+        const any = await prisma.enrolment.findFirst({
+          where: { userId, status: { in: ["active", "completed", "paused"] } },
+          orderBy: { updatedAt: "desc" },
+          select: { courseId: true },
+        });
+        if (!any) {
+          return { status: "unavailable" };
+        }
+        const result = await eligibility.evaluate(userId, any.courseId);
+        return { status: result.eligible ? "eligible" : "not_yet" };
+      }
+
+      const result = await eligibility.evaluate(userId, enrolment.courseId);
+      return { status: result.eligible ? "eligible" : "not_yet" };
+    },
   };
 }

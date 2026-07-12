@@ -150,7 +150,7 @@ S6-01 INDEX + exit stub
 ### S6-08 — USSD My Certificates + menu option 5
 
 - **Epic:** E-19
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -158,11 +158,12 @@ S6-01 INDEX + exit stub
 - **Depends on:** S6-02, S3-08
 - **Spec refs:** ussd-flows.md; KDPA disclaimer line
 - **Done when:** Menu option 5 shows issued cert code + dial hint / verify message; empty state when none; ≤182 chars
+- **Signed:** 2026-07-12 — `CertificatesUssdHandler` + menu option 5
 
 ### S6-09 — Keyword CERT
 
 - **Epic:** E-19
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** S
 - **Priority:** P1
@@ -170,6 +171,7 @@ S6-01 INDEX + exit stub
 - **Depends on:** S6-05, S3-12
 - **Spec refs:** keyword parser; FR-07
 - **Done when:** `CERT` returns status (eligible/issued/not yet) + dial `*384#` hint; no longer deferred stub
+- **Signed:** 2026-07-12 — `CertKeywordPort` + formatCertKeywordReply
 
 ### S6-10 — Admin: assignment submissions list
 

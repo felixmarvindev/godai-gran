@@ -7,7 +7,7 @@
 - **Phase:** Sprint 6 — Certification + Admin
 - **Active sprint:** Sprint 6
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S6-06/S6-07 certificates API
+- **Last agent:** Cursor — S6-08/S6-09 USSD certs + CERT keyword
 
 ## Completed
 
@@ -122,10 +122,12 @@
 - [x] **S6-05** — Issue certificate + delivery/remedial notify
 - [x] **S6-06** — Public verify `GET /certificates/verify/:code`
 - [x] **S6-07** — Authenticated list + `POST /certificates/generate`
+- [x] **S6-08** — USSD My Certificates + menu option 5
+- [x] **S6-09** — Keyword CERT (issued/eligible/not yet)
 
 ## In Progress
 
-- **S6-08** — USSD My Certificates + menu option 5
+- **S6-10** — Admin assignment submissions list (P2)
 
 ## Blockers
 
@@ -134,9 +136,9 @@
 
 ## Next Actions (ordered)
 
-1. **S6-08** — USSD My Certificates + menu option 5
-2. **S6-09** — Keyword CERT
-3. **S6-10–S6-12** — Admin P2 (assignments, blocked-week, lesson/quiz patch)
+1. **S6-10–S6-12** — Admin P2 (assignments, blocked-week, lesson/quiz patch)
+2. **S6-13** — `npm run test:cert` + runbook
+3. **S6-14** — Sprint 6 exit checklist
 4. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
 
 ## Decisions Log
@@ -197,6 +199,31 @@
 | 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
 
 | 2026-07-12 | **Sprint 6 scoped** — cert PDF, eligibility, verify, USSD My Certificates, minimal admin | `wiki/sprints/sprint-6/tasks.md` |
+
+### Session 2026-07-12 (S6-08/S6-09)
+
+**Agent:** Cursor
+
+**Worked on:** S6-08 USSD My Certificates + S6-09 CERT keyword
+
+**Completed:**
+
+- [x] `CertificatesUssdHandler` + main menu option 5 (code + KDPA disclaimer / empty state)
+- [x] `CertKeywordPort` — issued / eligible / not yet + `*384#` hint
+- [x] Wired in USSD engine + WA keyword handler
+
+**In progress:**
+
+- [ ] S6-10 admin assignments list
+
+**Blockers:**
+
+- None new
+
+**Next actions:**
+
+1. S6-10–S6-12 admin P2
+2. S6-13 test:cert + S6-14 exit
 
 ### Session 2026-07-12 (S6-06/S6-07)
 

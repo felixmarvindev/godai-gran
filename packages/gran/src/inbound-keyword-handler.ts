@@ -32,6 +32,16 @@ export interface ProgressKeywordPort {
   getSummary(userId: string): Promise<ProgressKeywordStatus>;
 }
 
+export type CertKeywordStatus =
+  | { status: "issued"; certificateCode: string; courseTitle: string }
+  | { status: "eligible" }
+  | { status: "not_yet" }
+  | { status: "unavailable" };
+
+export interface CertKeywordPort {
+  getStatus(userId: string): Promise<CertKeywordStatus>;
+}
+
 export type AssignmentDoneResult =
   | { status: "submitted"; weekNumber: number; alreadySubmitted: boolean }
   | { status: "no_enrolment" };
@@ -66,6 +76,20 @@ export function formatQuizKeywordReply(status: QuizKeywordStatus): string {
   }
 }
 
+/** WA/SMS reply for CERT keyword (S6-09). */
+export function formatCertKeywordReply(status: CertKeywordStatus): string {
+  switch (status.status) {
+    case "issued":
+      return `Certified: ${status.courseTitle}. Code: ${status.certificateCode}. Dial *384# → 5 My Certificates.`;
+    case "eligible":
+      return `You're eligible for a certificate. Dial *384# → 5 My Certificates to claim.`;
+    case "not_yet":
+      return `Not eligible yet. Keep lessons, quizzes & assignments. Dial *384#.`;
+    case "unavailable":
+      return `Certificate status unavailable. Dial *384# or reply HELP.`;
+  }
+}
+
 export interface KeywordHandlerUserLookup {
   findByMsisdn(msisdn: string): Promise<{ id: string } | null>;
 }
@@ -94,8 +118,8 @@ export type OnReadConfirmed = (event: {
 }) => Promise<void> | void;
 
 /**
- * Apply inbound keyword actions (S3-12 / S5-08 / S5-12).
- * QUIZ → unlock + dial hint. DONE → assignments.submitted. CERT deferred.
+ * Apply inbound keyword actions (S3-12 / S5-08 / S5-12 / S6-09).
+ * QUIZ → unlock + dial hint. DONE → assignments.submitted. CERT → status + dial hint.
  */
 export class InboundKeywordHandler {
   constructor(
@@ -105,7 +129,8 @@ export class InboundKeywordHandler {
     private readonly onReadConfirmed?: OnReadConfirmed,
     private readonly quizStatus?: QuizKeywordPort,
     private readonly progressStatus?: ProgressKeywordPort,
-    private readonly assignments?: AssignmentDonePort
+    private readonly assignments?: AssignmentDonePort,
+    private readonly certStatus?: CertKeywordPort
   ) {}
 
   async handle(input: { msisdn: string; text: string }): Promise<KeywordHandleResult> {
@@ -195,8 +220,22 @@ export class InboundKeywordHandler {
           handled: true,
         };
       }
-      case "cert":
-        return { action: action.type, reply: DEFERRED_REPLY, handled: true };
+      case "cert": {
+        const user = await this.users.findByMsisdn(msisdn);
+        if (!user || !this.certStatus) {
+          return {
+            action: action.type,
+            reply: formatCertKeywordReply({ status: "unavailable" }),
+            handled: true,
+          };
+        }
+        const status = await this.certStatus.getStatus(user.id);
+        return {
+          action: action.type,
+          reply: formatCertKeywordReply(status),
+          handled: true,
+        };
+      }
       case "unknown":
         return { action: action.type, reply: null, handled: false };
     }

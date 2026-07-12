@@ -28,6 +28,7 @@ import { createUssdEngine } from "./ussd/create-ussd-engine.js";
 import type { UssdEngine } from "@godai/channels";
 import {
   createPrismaAssignmentDonePort,
+  createPrismaCertKeywordPort,
   createPrismaEnrolmentPausePort,
   createPrismaKeywordUserLookup,
   createPrismaLessonLogPort,
@@ -158,7 +159,8 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
     },
     createPrismaQuizKeywordPort(prisma),
     createPrismaProgressKeywordPort(prisma),
-    createPrismaAssignmentDonePort(prisma)
+    createPrismaAssignmentDonePort(prisma),
+    createPrismaCertKeywordPort(prisma)
   );
 
   const v1 = express.Router();

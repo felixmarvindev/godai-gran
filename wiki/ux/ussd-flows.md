@@ -143,6 +143,12 @@ Week 3 | Lesson 13 of 50
 
 Shows: course, week, lessons done, quizzes passed, assignments, avg score.
 
+## My Certificates
+
+- Menu option 5 — latest issued code, issue date, KDPA disclaimer (≤182 chars)
+- Empty: “No certificate yet” + dial hint
+- Keyword `CERT` (WA/SMS): issued / eligible / not yet + dial `*384# → 5`
+
 ## Godai top-level menu (ecosystem — Phase 2)
 
 See [godai-menu-architecture.md](../ecosystem/godai-menu-architecture.md).

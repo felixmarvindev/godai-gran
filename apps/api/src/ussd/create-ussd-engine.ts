@@ -10,6 +10,7 @@ import {
   MainMenuUssdHandler,
   PausedUssdHandler,
   ProgressUssdHandler,
+  CertificatesUssdHandler,
   QuizUssdHandler,
   RegistrationUssdHandler,
   UssdEngine,
@@ -24,6 +25,7 @@ import {
 import { createUssdLessonPort } from "./lesson-ports.js";
 import { createUssdQuizPort } from "./quiz-ports.js";
 import { createUssdProgressPort } from "./progress-ports.js";
+import { createUssdCertificatePort } from "./certificate-ports.js";
 import { parseSmsAllowlist } from "../notifications/sms-allowlist.js";
 
 export interface CreateUssdEngineOptions {
@@ -46,6 +48,7 @@ export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
     },
   });
   const progressPort = createUssdProgressPort(options.prisma);
+  const certificatePort = createUssdCertificatePort(options.prisma);
   const entryResolver = createUssdEntryResolver(
     createIdentityUssdUserLookup(options.identity),
     enrolmentLookup
@@ -61,10 +64,11 @@ export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
         createUssdEnrolmentCatalogPort(options.prisma),
         createUssdEnrolmentServicePort(options.prisma, options.onEnrolmentCreated)
       ),
-      new MainMenuUssdHandler(lessonPort, quizPort, progressPort),
+      new MainMenuUssdHandler(lessonPort, quizPort, progressPort, certificatePort),
       new LessonUssdHandler(lessonPort),
       new QuizUssdHandler(quizPort),
       new ProgressUssdHandler(),
+      new CertificatesUssdHandler(),
       new PausedUssdHandler(enrolmentLookup),
     ],
   });
