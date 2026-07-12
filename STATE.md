@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Sprint 5 complete — Gate 3 passed; Sprint 6 next (certification)
-- **Active sprint:** Sprint 5 (exit signed; all P1 + S5-09 done)
+- **Phase:** Sprint 6 — Certification + Admin
+- **Active sprint:** Sprint 6
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S5-09 quiz reminder
+- **Last agent:** Cursor — S6-01/S6-02/S6-03
 
 ## Completed
 
@@ -115,10 +115,13 @@
 - [x] **S5-13** — Gate 3 tests TC-06/07/08/11 (`npm run test:quiz`)
 - [x] **S5-14** — Sprint 5 exit / Gate 3 sign-off
 - [x] **S5-09** — 3-day quiz reminder job (`gran_quiz_reminder_v1`)
+- [x] **S6-01** — Sprint 6 tasks registered
+- [x] **S6-02** — CertificateRepository
+- [x] **S6-03** — CertificationEligibilityService (ADR-001)
 
 ## In Progress
 
-- Sprint 6 planning (certification / Gate 4)
+- **S6-04** — PDF generator + storage port
 
 ## Blockers
 
@@ -127,9 +130,10 @@
 
 ## Next Actions (ordered)
 
-1. **Sprint 6** — certification eligibility + PDF (Gate 4)
-2. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
-3. Lesson content 160–300 words (GA-003)
+1. **S6-04** — PDF generator + storage port
+2. **S6-05** — Issue certificate + `gran_certificate_delivery_v1`
+3. **S6-06/S6-07** — Verify + generate API
+4. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
 
 ## Decisions Log
 
@@ -188,6 +192,29 @@
 
 | 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
 
+| 2026-07-12 | **Sprint 6 scoped** — cert PDF, eligibility, verify, USSD My Certificates, minimal admin | `wiki/sprints/sprint-6/tasks.md` |
+
+### Session 2026-07-12 (S6-01/S6-02/S6-03)
+
+**Agent:** Cursor
+
+**Worked on:** Sprint 6 kickoff — tasks + cert eligibility core
+
+**Completed:**
+
+- [x] `wiki/sprints/sprint-6/tasks.md` + exit stub + INDEX S6-01–S6-14
+- [x] `CertificateRepository` (findByCode / user+course / create)
+- [x] `CertificationEligibilityService` (ADR-001 thresholds)
+
+**In progress:**
+
+- [ ] S6-04 PDF generator + storage
+
+**Next actions:**
+
+1. S6-04 PDF + storage port
+2. S6-05 issue + notify
+
 ### Session 2026-07-12 (S5-09)
 
 **Agent:** Cursor
@@ -203,11 +230,11 @@
 
 **In progress:**
 
-- [ ] Sprint 6 certification
+- [x] Sprint 6 certification (started)
 
 **Next actions:**
 
-1. Sprint 6 — certificate eligibility + PDF (Gate 4)
+1. S6-04 PDF generator
 
 ### Session 2026-07-12 (S5-13/S5-14)
 

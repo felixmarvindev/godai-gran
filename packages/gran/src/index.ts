@@ -47,6 +47,22 @@ export {
   type MarkAssignmentDoneResult,
 } from "./assignment-service.js";
 export {
+  CertificateRepository,
+  type CertificateDto,
+  type CreateCertificateInput,
+} from "./certificate-repository.js";
+export {
+  CertificationEligibilityService,
+  CERT_REQUIRED_LESSONS_DELIVERED,
+  CERT_REQUIRED_QUIZ_WEEKS_ATTEMPTED,
+  CERT_REQUIRED_WEEKS_PASSED,
+  CERT_REQUIRED_ASSIGNMENTS,
+  CERT_REQUIRED_CONFIRMATIONS,
+  type EligibilityCounts,
+  type EligibilityFailureReason,
+  type EligibilityResult,
+} from "./certification-eligibility-service.js";
+export {
   LessonDeliveryService,
   computeNextProgress,
   type DeliverLessonOptions,

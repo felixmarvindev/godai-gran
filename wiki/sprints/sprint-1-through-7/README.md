@@ -34,6 +34,8 @@ Task breakdown: [`sprint-5/tasks.md`](../sprint-5/tasks.md)
 
 **Certification + Admin** — PDF cert, assignment DONE tracking, admin CRUD, dashboards.
 
+Task breakdown: [`sprint-6/tasks.md`](../sprint-6/tasks.md)
+
 ## Sprint 7 (Weeks 15–16)
 
 **QA, UAT, Pilot** — E2E tests, 10 farmer UAT, production deploy, 50-user soft launch.

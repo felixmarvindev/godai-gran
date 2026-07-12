@@ -126,4 +126,14 @@ describe("QuizAttemptRepository", () => {
       select: { quizId: true },
     });
   });
+
+  it("countAttemptedWeeks uses distinct quizId", async () => {
+    const prisma = {
+      quizAttempt: {
+        findMany: vi.fn().mockResolvedValue([{ quizId: "quiz-1" }, { quizId: "quiz-2" }]),
+      },
+    };
+    const repo = new QuizAttemptRepository(prisma as unknown as PrismaClient);
+    expect(await repo.countAttemptedWeeks("user-1", "course-1")).toBe(2);
+  });
 });

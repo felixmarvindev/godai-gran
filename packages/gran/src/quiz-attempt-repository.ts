@@ -86,6 +86,19 @@ export class QuizAttemptRepository {
     });
     return passed.length;
   }
+
+  /** Distinct weekly quizzes with at least one attempt (ADR-001: all 10 attempted). */
+  async countAttemptedWeeks(userId: string, courseId: string): Promise<number> {
+    const attempted = await this.prisma.quizAttempt.findMany({
+      where: {
+        userId,
+        quiz: { courseId },
+      },
+      distinct: ["quizId"],
+      select: { quizId: true },
+    });
+    return attempted.length;
+  }
 }
 
 function isUniqueConstraintError(error: unknown): boolean {
