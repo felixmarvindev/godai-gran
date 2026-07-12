@@ -97,8 +97,8 @@ describe("InboundKeywordHandler", () => {
     expect(result.reply).toContain("3/5");
   });
 
-  it("defers PROGRESS", async () => {
-    const result = await handler.handle({ msisdn: "+254712345678", text: "PROGRESS" });
+  it("defers CERT", async () => {
+    const result = await handler.handle({ msisdn: "+254712345678", text: "CERT" });
     expect(result.reply).toBe(DEFERRED_REPLY);
   });
 

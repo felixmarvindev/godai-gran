@@ -105,6 +105,13 @@ export type {
   UssdQuizReady,
   UssdQuizSubmitResult,
 } from "./ussd/quiz/quiz-ports.js";
+export { ProgressUssdHandler } from "./ussd/progress/progress-handler.js";
+export { createProgressSession, formatProgressScreen } from "./ussd/progress/progress-session.js";
+export type {
+  UssdProgressLookup,
+  UssdProgressPort,
+  UssdProgressSummary,
+} from "./ussd/progress/progress-ports.js";
 export {
   createPausedSession,
   formatPausedPrompt,

@@ -36,6 +36,11 @@ export {
   type WeekBlockedEvent,
 } from "./quiz-service.js";
 export {
+  ProgressService,
+  type LearnerProgressDto,
+  type ProgressLookup,
+} from "./progress-service.js";
+export {
   LessonDeliveryService,
   computeNextProgress,
   type DeliverLessonOptions,
@@ -126,5 +131,7 @@ export {
   type OnReadConfirmed,
   type QuizKeywordPort,
   type QuizKeywordStatus,
+  type ProgressKeywordPort,
+  type ProgressKeywordStatus,
 } from "./inbound-keyword-handler.js";
 export { cancelPendingLessonReminder, type ReadConfirmedEvent } from "./lesson-reminder-hooks.js";

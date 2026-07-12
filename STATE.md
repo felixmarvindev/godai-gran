@@ -7,7 +7,7 @@
 - **Phase:** Sprint 5 — Quiz + Progress (Gate 3)
 - **Active sprint:** Sprint 5
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S5-08 keyword QUIZ
+- **Last agent:** Cursor — S5-10/S5-11 My Progress
 
 ## Completed
 
@@ -109,10 +109,12 @@
 - [x] **S5-06** — USSD quiz flow (5 MCQ)
 - [x] **S5-07** — Main menu → Take Quiz
 - [x] **S5-08** — WA / keyword QUIZ entry (USSD dial hint)
+- [x] **S5-10** — My Progress service + USSD screen
+- [x] **S5-11** — Main menu → My Progress
 
 ## In Progress
 
-- **S5-10** — My Progress service + USSD screen
+- **S5-12** — Assignment DONE → assignments.submitted
 
 ## Blockers
 
@@ -121,11 +123,10 @@
 
 ## Next Actions (ordered)
 
-1. **S5-10** — My Progress service + USSD (AS-10 / TC-11)
-2. **S5-11** — Main menu → My Progress
-3. **S5-09** — 3-day quiz reminder job (P2)
-4. **S5-12** — Assignment DONE → assignments.submitted
-5. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
+1. **S5-12** — Assignment DONE → assignments.submitted
+2. **S5-09** — 3-day quiz reminder job (P2)
+3. **S5-13** — Gate 3 tests TC-06/07/08/11
+4. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
 
 ## Decisions Log
 
@@ -181,6 +182,28 @@
 | 2026-07-12 | **Gate 2 passed** — dispatch → deliver <60s via `npm run test:lessons` (37); unit 222 | `sprint-4-exit.md`; TC-03/04/05/19 |
 
 | 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
+
+### Session 2026-07-12 (S5-10/S5-11)
+
+**Agent:** Cursor
+
+**Worked on:** S5-10 My Progress + S5-11 menu option 3
+
+**Completed:**
+
+- [x] `ProgressService` aggregates lessons/quizzes/assignments
+- [x] USSD My Progress screen + menu option 3
+- [x] PROGRESS keyword compact summary
+- [x] Menu version `2026-07-12-progress-v1`
+
+**In progress:**
+
+- [ ] S5-12 Assignment DONE
+
+**Next actions:**
+
+1. S5-12 DONE → assignments.submitted
+2. S5-13 Gate 3 suite
 
 ### Session 2026-07-12 (S5-08)
 

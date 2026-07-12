@@ -10,9 +10,12 @@ import {
 } from "../lesson/lesson-session.js";
 import type { UssdQuizPort } from "../quiz/quiz-ports.js";
 import { createQuizSession, formatQuizIntro, formatQuizLocked } from "../quiz/quiz-session.js";
+import type { UssdProgressPort } from "../progress/progress-ports.js";
+import { createProgressSession, formatProgressScreen } from "../progress/progress-session.js";
 
 const COMING_SOON = "Available soon. Dial *384# later.";
 const NO_LESSON = "No lesson available yet. Check back after 8:00 AM.";
+const NO_PROGRESS = "No enrolment found. Dial *384# to enrol.";
 
 function con(message: string, session: UssdSessionState): UssdHandlerResult {
   return { valid: true, outbound: { message, continueSession: true }, session };
@@ -49,7 +52,8 @@ export class MainMenuUssdHandler implements UssdFlowHandler {
 
   constructor(
     private readonly lessons?: UssdLessonPort,
-    private readonly quizzes?: UssdQuizPort
+    private readonly quizzes?: UssdQuizPort,
+    private readonly progress?: UssdProgressPort
   ) {}
 
   async handle(ctx: UssdHandlerContext): Promise<UssdHandlerResult> {
@@ -111,7 +115,11 @@ export class MainMenuUssdHandler implements UssdFlowHandler {
       return this.openQuiz(ctx, prompt);
     }
 
-    if (["3", "4", "5"].includes(ctx.input)) {
+    if (ctx.input === "3") {
+      return this.openProgress(ctx, prompt);
+    }
+
+    if (["4", "5"].includes(ctx.input)) {
       return con(truncateUssdPrompt(`${COMING_SOON}\n\n${prompt}`), {
         ...ctx.session,
         context: { ...ctx.session.context, mainMenuPrompt: prompt },
@@ -175,6 +183,33 @@ export class MainMenuUssdHandler implements UssdFlowHandler {
       ...ctx.session,
       context: { ...ctx.session.context, mainMenuPrompt: prompt },
     });
+  }
+
+  private async openProgress(ctx: UssdHandlerContext, prompt: string): Promise<UssdHandlerResult> {
+    if (!this.progress || !ctx.session.userId) {
+      return con(truncateUssdPrompt(`${COMING_SOON}\n\n${prompt}`), {
+        ...ctx.session,
+        context: { ...ctx.session.context, mainMenuPrompt: prompt },
+      });
+    }
+
+    const lookup = await this.progress.getProgress(ctx.session.userId);
+    if (lookup.status !== "ok") {
+      return con(truncateUssdPrompt(`${NO_PROGRESS}\n\n${prompt}`), {
+        ...ctx.session,
+        context: { ...ctx.session.context, mainMenuPrompt: prompt },
+      });
+    }
+
+    const progressSession = createProgressSession(ctx.session.userId, lookup.progress, {
+      ...ctx.session.context,
+      mainMenuPrompt: prompt,
+      currentWeek: lookup.progress.currentWeek,
+      currentLesson: lookup.progress.currentLesson,
+      totalLessons: lookup.progress.totalLessons,
+      courseTitle: lookup.progress.courseTitle,
+    });
+    return con(formatProgressScreen(lookup.progress), progressSession);
   }
 }
 

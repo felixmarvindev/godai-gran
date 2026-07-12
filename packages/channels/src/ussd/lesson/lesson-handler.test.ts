@@ -197,7 +197,7 @@ describe("LessonUssdHandler + MainMenu option 1 (S4-11/S4-12)", () => {
     expect(afterConfirm.message).toContain("Read Today's Lesson");
   });
 
-  it("keeps options 3–5 as Available soon; 0 exits", async () => {
+  it("keeps options 4–5 as Available soon; 0 exits", async () => {
     const lessons = createLessonPort();
     const sessions = new MemoryUssdSessionStore();
     const engine = new UssdEngine({
@@ -209,10 +209,10 @@ describe("LessonUssdHandler + MainMenu option 1 (S4-11/S4-12)", () => {
     });
 
     await engine.handle(inbound());
-    const soon = await engine.handle(inbound({ text: "3" }));
+    const soon = await engine.handle(inbound({ text: "4" }));
     expect(soon.message).toContain("Available soon");
 
-    const exit = await engine.handle(inbound({ text: "3*0" }));
+    const exit = await engine.handle(inbound({ text: "4*0" }));
     expect(exit.continueSession).toBe(false);
     expect(exit.message).toContain("Goodbye");
   });

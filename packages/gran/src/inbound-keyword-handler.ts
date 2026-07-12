@@ -25,6 +25,12 @@ export interface QuizKeywordPort {
   getStatus(userId: string): Promise<QuizKeywordStatus>;
 }
 
+export type ProgressKeywordStatus = { status: "ok"; summary: string } | { status: "unavailable" };
+
+export interface ProgressKeywordPort {
+  getSummary(userId: string): Promise<ProgressKeywordStatus>;
+}
+
 /** WA/SMS reply for QUIZ keyword — USSD-first (S5-08). */
 export function formatQuizKeywordReply(status: QuizKeywordStatus): string {
   switch (status.status) {
@@ -78,7 +84,8 @@ export class InboundKeywordHandler {
     private readonly lessonLogs: LessonLogPort,
     private readonly enrolments: EnrolmentPausePort,
     private readonly onReadConfirmed?: OnReadConfirmed,
-    private readonly quizStatus?: QuizKeywordPort
+    private readonly quizStatus?: QuizKeywordPort,
+    private readonly progressStatus?: ProgressKeywordPort
   ) {}
 
   async handle(input: { msisdn: string; text: string }): Promise<KeywordHandleResult> {
@@ -141,7 +148,23 @@ export class InboundKeywordHandler {
           handled: true,
         };
       }
-      case "progress":
+      case "progress": {
+        const user = await this.users.findByMsisdn(msisdn);
+        if (!user || !this.progressStatus) {
+          return {
+            action: action.type,
+            reply: "Progress unavailable. Dial *384# → 3 My Progress.",
+            handled: true,
+          };
+        }
+        const status = await this.progressStatus.getSummary(user.id);
+        return {
+          action: action.type,
+          reply:
+            status.status === "ok" ? status.summary : "No enrolment found. Dial *384# to enrol.",
+          handled: true,
+        };
+      }
       case "cert":
         return { action: action.type, reply: DEFERRED_REPLY, handled: true };
       case "unknown":

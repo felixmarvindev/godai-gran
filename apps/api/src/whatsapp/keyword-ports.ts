@@ -2,13 +2,16 @@ import type { PrismaClient } from "@prisma/client";
 import {
   EnrolmentRepository,
   LessonLogRepository,
+  ProgressService,
   QUIZ_LESSONS_PER_WEEK,
   QuizAttemptRepository,
   QuizRepository,
   QuizService,
+  CourseRepository,
   type EnrolmentPausePort,
   type KeywordHandlerUserLookup,
   type LessonLogPort,
+  type ProgressKeywordPort,
   type QuizKeywordPort,
   type QuizKeywordStatus,
 } from "@godai/gran";
@@ -109,6 +112,31 @@ export function createPrismaQuizKeywordPort(prisma: PrismaClient): QuizKeywordPo
         status: "ready",
         weekNumber,
         attemptsRemaining: status.attemptsRemaining,
+      };
+    },
+  };
+}
+
+/** PROGRESS keyword → compact SMS/WA summary (S5-10). */
+export function createPrismaProgressKeywordPort(prisma: PrismaClient): ProgressKeywordPort {
+  const enrolments = new EnrolmentRepository(prisma);
+  const attempts = new QuizAttemptRepository(prisma);
+  const courseRepo = new CourseRepository(prisma);
+  const service = new ProgressService(prisma, enrolments, attempts, {
+    findById: (id) => courseRepo.findCourseById(id),
+  });
+
+  return {
+    async getSummary(userId) {
+      const result = await service.getForUser(userId);
+      if (result.status !== "ok") {
+        return { status: "unavailable" };
+      }
+      const p = result.progress;
+      const avg = p.avgBestScorePct !== null ? ` avg${p.avgBestScorePct}%` : "";
+      return {
+        status: "ok",
+        summary: `GRAN: Wk${p.currentWeek} L${p.currentLesson}/${p.totalLessons}. Del ${p.lessonsDelivered} Conf ${p.lessonsConfirmed}. Quiz ${p.quizzesPassed} pass${avg}. Assign ${p.assignmentsSubmitted}. Dial *384# → 3.`,
       };
     },
   };

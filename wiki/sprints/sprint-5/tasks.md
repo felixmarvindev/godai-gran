@@ -175,7 +175,7 @@ S5-01 INDEX + exit stub
 ### S5-10 — My Progress service + USSD screen
 
 - **Epic:** E-18
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -183,11 +183,12 @@ S5-01 INDEX + exit stub
 - **Depends on:** S5-02, S4-02
 - **Spec refs:** PRD FR-06; AS-10; TC-11
 - **Done when:** Aggregates week, lessons delivered/confirmed, quizzes passed/attempts, assignments submitted; USSD screen(s) ≤182 chars; matches DB in tests
+- **Signed:** 2026-07-12 — `ProgressService` + `ProgressUssdHandler`; PROGRESS keyword summary
 
 ### S5-11 — Main menu → My Progress
 
 - **Epic:** E-18
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** S
 - **Priority:** P1
@@ -195,6 +196,7 @@ S5-01 INDEX + exit stub
 - **Depends on:** S5-10
 - **Spec refs:** `wiki/ux/ussd-flows.md`
 - **Done when:** Menu option opens My Progress; back to menu works
+- **Signed:** 2026-07-12 — main menu option 3
 
 ### S5-12 — Assignment DONE → `assignments.submitted`
 
