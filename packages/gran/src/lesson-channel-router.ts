@@ -14,6 +14,8 @@ export const QUIZ_UNLOCK_TEMPLATE_ID = "gran_quiz_unlock_v1" as const;
 export const QUIZ_RESULT_PASS_TEMPLATE_ID = "gran_quiz_result_pass_v1" as const;
 export const QUIZ_RESULT_FAIL_TEMPLATE_ID = "gran_quiz_result_fail_v1" as const;
 export const QUIZ_REMINDER_TEMPLATE_ID = "gran_quiz_reminder_v1" as const;
+export const CERTIFICATE_DELIVERY_TEMPLATE_ID = "gran_certificate_delivery_v1" as const;
+export const CERTIFICATE_REMEDIAL_TEMPLATE_ID = "gran_certificate_remedial_v1" as const;
 
 /** Days after delivery before an unconfirmed lesson gets a reminder (FR-03 / WA-05). */
 export const LESSON_REMINDER_DAYS = 3 as const;
@@ -62,6 +64,22 @@ export function quizReminderIdempotencyKey(
   channel: MessageChannel | "sms-fallback"
 ): string {
   return `quiz-reminder:${userId}:${courseId}:w${weekNumber}:${channel}`;
+}
+
+export function certificateDeliveryIdempotencyKey(
+  userId: string,
+  courseId: string,
+  channel: MessageChannel | "sms-fallback"
+): string {
+  return `cert-delivery:${userId}:${courseId}:${channel}`;
+}
+
+export function certificateRemedialIdempotencyKey(
+  userId: string,
+  courseId: string,
+  channel: MessageChannel | "sms-fallback"
+): string {
+  return `cert-remedial:${userId}:${courseId}:${channel}`;
 }
 
 /** Cutoff: deliveries at or before this time are eligible for reminder. */

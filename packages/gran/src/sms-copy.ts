@@ -142,13 +142,21 @@ export type QuizReminderTemplatePayload = {
   preview: string;
 };
 
+export type CertificateDeliveryTemplatePayload = {
+  templateName: "gran_certificate_delivery_v1";
+  languageCode: "en";
+  bodyParameters: [string, string, string, string];
+  preview: string;
+};
+
 export type WhatsAppTemplatePayload =
   | LessonDeliveryTemplatePayload
   | LessonReminderTemplatePayload
   | QuizUnlockTemplatePayload
   | QuizResultPassTemplatePayload
   | QuizResultFailTemplatePayload
-  | QuizReminderTemplatePayload;
+  | QuizReminderTemplatePayload
+  | CertificateDeliveryTemplatePayload;
 
 export function serializeWhatsAppOutboxBody(payload: WhatsAppTemplatePayload): string {
   return JSON.stringify(payload);
@@ -212,6 +220,14 @@ export function parseWhatsAppOutboxBody(body: string): WhatsAppTemplatePayload |
         templateName: "gran_quiz_reminder_v1",
         languageCode: "en",
         bodyParameters: params as [string, string],
+        preview,
+      };
+    }
+    if (obj.templateName === "gran_certificate_delivery_v1" && params.length === 4) {
+      return {
+        templateName: "gran_certificate_delivery_v1",
+        languageCode: "en",
+        bodyParameters: params as [string, string, string, string],
         preview,
       };
     }
@@ -371,4 +387,38 @@ export function buildQuizReminderTemplatePayload(input: {
     bodyParameters: [name, week],
     preview,
   };
+}
+
+/** SMS when certificate issued (AS-09 / gran_certificate_delivery_v1). */
+export function buildCertificateDeliverySms(input: {
+  fullName: string;
+  courseTitle: string;
+  certificateCode: string;
+  pdfUrl: string;
+}): string {
+  const name = firstNameFromFullName(input.fullName);
+  return `Congratulations ${name}! Certified: ${input.courseTitle}. Code: ${input.certificateCode}. Dial *384# → My Certificates. ${input.pdfUrl}`;
+}
+
+/** gran_certificate_delivery_v1: {{1}} name, {{2}} course, {{3}} code, {{4}} PDF URL. */
+export function buildCertificateDeliveryTemplatePayload(input: {
+  fullName: string;
+  courseTitle: string;
+  certificateCode: string;
+  pdfUrl: string;
+}): CertificateDeliveryTemplatePayload {
+  const name = firstNameFromFullName(input.fullName);
+  const preview = `Congratulations ${name}! Certified: ${input.courseTitle}. Code: ${input.certificateCode}.`;
+  return {
+    templateName: "gran_certificate_delivery_v1",
+    languageCode: "en",
+    bodyParameters: [name, input.courseTitle, input.certificateCode, input.pdfUrl],
+    preview,
+  };
+}
+
+/** SMS when not eligible after course attempt (AS-09b). */
+export function buildCertificateRemedialSms(input: { fullName: string }): string {
+  const name = firstNameFromFullName(input.fullName);
+  return `Thank you ${name} for completing GRAN Avocado Training. Review lessons and retake quizzes to qualify for certification. Dial *384#.`;
 }

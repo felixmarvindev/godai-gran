@@ -98,7 +98,7 @@ S6-01 INDEX + exit stub
 ### S6-04 — PDF generator + storage port
 
 - **Epic:** E-19
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -106,11 +106,12 @@ S6-01 INDEX + exit stub
 - **Depends on:** S6-03
 - **Spec refs:** FR-07; KDPA disclaimer on PDF
 - **Done when:** Generates PDF (name, course, date, code, platform-training disclaimer); `CertificateStorage` port with local filesystem default + S3-ready adapter; unit/smoke test
+- **Signed:** 2026-07-12 — `generateCertificatePdf` + `LocalCertificateStorage` / S3 stub
 
 ### S6-05 — Issue certificate + delivery notify
 
 - **Epic:** E-19
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -118,6 +119,7 @@ S6-01 INDEX + exit stub
 - **Depends on:** S6-04, S4-04
 - **Spec refs:** AS-09 / AS-09b; `gran_certificate_delivery_v1`
 - **Done when:** `issueCertificate(userId, courseId)` is idempotent; on eligible → PDF + row + notify; on not eligible → remedial SMS/WA, no row; unit tests
+- **Signed:** 2026-07-12 — `CertificateIssueService` + `issueCertificateAndNotify`
 
 ### S6-06 — Public verify `GET /certificates/verify/:code`
 

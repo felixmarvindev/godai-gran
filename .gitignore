@@ -25,3 +25,6 @@ prisma/migrations/**/migration_lock.toml
 
 # TypeScript
 *.tsbuildinfo
+
+# Local certificate PDFs (S6-04)
+data/certificates/

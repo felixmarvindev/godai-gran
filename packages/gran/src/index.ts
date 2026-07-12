@@ -105,6 +105,9 @@ export {
   buildQuizResultFailTemplatePayload,
   buildQuizReminderSms,
   buildQuizReminderTemplatePayload,
+  buildCertificateDeliverySms,
+  buildCertificateDeliveryTemplatePayload,
+  buildCertificateRemedialSms,
   serializeWhatsAppOutboxBody,
   parseWhatsAppOutboxBody,
   WHATSAPP_LESSON_BODY_MAX,
@@ -119,6 +122,7 @@ export {
   type QuizResultPassTemplatePayload,
   type QuizResultFailTemplatePayload,
   type QuizReminderTemplatePayload,
+  type CertificateDeliveryTemplatePayload,
   type WhatsAppTemplatePayload,
 } from "./sms-copy.js";
 export {
@@ -128,6 +132,8 @@ export {
   QUIZ_RESULT_PASS_TEMPLATE_ID,
   QUIZ_RESULT_FAIL_TEMPLATE_ID,
   QUIZ_REMINDER_TEMPLATE_ID,
+  CERTIFICATE_DELIVERY_TEMPLATE_ID,
+  CERTIFICATE_REMEDIAL_TEMPLATE_ID,
   LESSON_REMINDER_DAYS,
   QUIZ_REMINDER_DAYS,
   lessonDeliveryIdempotencyKey,
@@ -135,10 +141,30 @@ export {
   quizUnlockIdempotencyKey,
   quizResultIdempotencyKey,
   quizReminderIdempotencyKey,
+  certificateDeliveryIdempotencyKey,
+  certificateRemedialIdempotencyKey,
   lessonReminderCutoff,
   quizReminderCutoff,
   resolveLessonPushChannel,
 } from "./lesson-channel-router.js";
+export { generateCertificateCode } from "./certificate-code.js";
+export {
+  CERTIFICATE_DISCLAIMER,
+  generateCertificatePdf,
+  type CertificatePdfInput,
+} from "./certificate-pdf.js";
+export {
+  LocalCertificateStorage,
+  S3CertificateStorage,
+  createCertificateStorage,
+  type CertificateStorage,
+  type StoredCertificate,
+} from "./certificate-storage.js";
+export {
+  CertificateIssueService,
+  type IssueCertificateInput,
+  type IssueCertificateResult,
+} from "./certificate-issue-service.js";
 export {
   listEligibleQuizReminderTargets,
   resolveQuizUnlockedAt,

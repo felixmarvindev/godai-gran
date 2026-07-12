@@ -7,7 +7,7 @@
 - **Phase:** Sprint 6 — Certification + Admin
 - **Active sprint:** Sprint 6
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S6-01/S6-02/S6-03
+- **Last agent:** Cursor — S6-04/S6-05 cert PDF + issue
 
 ## Completed
 
@@ -118,10 +118,12 @@
 - [x] **S6-01** — Sprint 6 tasks registered
 - [x] **S6-02** — CertificateRepository
 - [x] **S6-03** — CertificationEligibilityService (ADR-001)
+- [x] **S6-04** — PDF generator + local/S3 storage port
+- [x] **S6-05** — Issue certificate + delivery/remedial notify
 
 ## In Progress
 
-- **S6-04** — PDF generator + storage port
+- **S6-06** — Public verify endpoint
 
 ## Blockers
 
@@ -130,9 +132,9 @@
 
 ## Next Actions (ordered)
 
-1. **S6-04** — PDF generator + storage port
-2. **S6-05** — Issue certificate + `gran_certificate_delivery_v1`
-3. **S6-06/S6-07** — Verify + generate API
+1. **S6-06** — `GET /certificates/verify/:code`
+2. **S6-07** — Authenticated list + generate
+3. **S6-08/S6-09** — USSD My Certificates + CERT keyword
 4. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
 
 ## Decisions Log
@@ -193,6 +195,28 @@
 | 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
 
 | 2026-07-12 | **Sprint 6 scoped** — cert PDF, eligibility, verify, USSD My Certificates, minimal admin | `wiki/sprints/sprint-6/tasks.md` |
+
+### Session 2026-07-12 (S6-04/S6-05)
+
+**Agent:** Cursor
+
+**Worked on:** S6-04 PDF/storage + S6-05 issue + notify
+
+**Completed:**
+
+- [x] Minimal PDF generator + KDPA disclaimer
+- [x] `LocalCertificateStorage` + S3 stub + env (`CERT_STORAGE*`)
+- [x] `CertificateIssueService` (idempotent)
+- [x] `issueCertificateAndNotify` delivery / remedial
+
+**In progress:**
+
+- [ ] S6-06 public verify
+
+**Next actions:**
+
+1. S6-06 / S6-07 API routes
+2. S6-08 USSD My Certificates
 
 ### Session 2026-07-12 (S6-01/S6-02/S6-03)
 
