@@ -71,4 +71,42 @@ export class QuizRepository {
     });
     return questions.map(toQuestionDto);
   }
+
+  async findQuestionById(questionId: string): Promise<QuizQuestionDto | null> {
+    const question = await this.prisma.quizQuestion.findUnique({ where: { id: questionId } });
+    return question ? toQuestionDto(question) : null;
+  }
+
+  /** Admin patch question prompt/options (S6-12). Options stored as `{label,text,is_correct}`. */
+  async updateQuestion(
+    questionId: string,
+    input: { prompt?: string; options?: QuizOption[] }
+  ): Promise<QuizQuestionDto | null> {
+    const existing = await this.findQuestionById(questionId);
+    if (!existing) {
+      return null;
+    }
+    const data: {
+      prompt?: string;
+      options?: Array<{ label: string; text: string; is_correct: boolean }>;
+    } = {};
+    if (input.prompt !== undefined) {
+      data.prompt = input.prompt;
+    }
+    if (input.options !== undefined) {
+      data.options = input.options.map((o) => ({
+        label: o.label,
+        text: o.text,
+        is_correct: o.isCorrect,
+      }));
+    }
+    if (Object.keys(data).length === 0) {
+      return existing;
+    }
+    const updated = await this.prisma.quizQuestion.update({
+      where: { id: questionId },
+      data,
+    });
+    return toQuestionDto(updated);
+  }
 }

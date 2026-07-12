@@ -46,6 +46,25 @@ export class AssignmentRepository {
     });
   }
 
+  /** List submitted DONE assignments (S6-10 admin). Newest first. */
+  async listSubmitted(filters?: {
+    courseId?: string;
+    weekNumber?: number;
+    take?: number;
+  }): Promise<AssignmentDto[]> {
+    const take = Math.min(Math.max(filters?.take ?? 100, 1), 500);
+    const rows = await this.prisma.assignment.findMany({
+      where: {
+        submitted: true,
+        ...(filters?.courseId ? { courseId: filters.courseId } : {}),
+        ...(filters?.weekNumber !== undefined ? { weekNumber: filters.weekNumber } : {}),
+      },
+      orderBy: [{ submittedAt: "desc" }, { weekNumber: "asc" }],
+      take,
+    });
+    return rows.map(toDto);
+  }
+
   /**
    * Mark assignment submitted for user/course/week (create if missing). Idempotent.
    */

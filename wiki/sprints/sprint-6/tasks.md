@@ -176,7 +176,7 @@ S6-01 INDEX + exit stub
 ### S6-10 — Admin: assignment submissions list
 
 - **Epic:** E-20
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P2
@@ -184,11 +184,12 @@ S6-01 INDEX + exit stub
 - **Depends on:** S5-12
 - **Spec refs:** api-spec.md admin
 - **Done when:** `GET /v1/admin/assignments` lists submitted DONE by week (JWT admin or dispatch-key pattern); filter by course/week
+- **Signed:** 2026-07-12 — `GET /admin/assignments` + filters
 
 ### S6-11 — Admin: blocked-week remediation notify
 
 - **Epic:** E-20
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P2
@@ -196,11 +197,12 @@ S6-01 INDEX + exit stub
 - **Depends on:** S5-03
 - **Spec refs:** TC-09; progression-engine
 - **Done when:** Endpoint or job lists learners blocked on week (2 fails); can send staff/learner notify stub; unit tests
+- **Signed:** 2026-07-12 — list/notify + USSD `onWeekBlocked` stub outbox
 
 ### S6-12 — Admin: minimal lesson/quiz content patch
 
 - **Epic:** E-20
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P2
@@ -208,6 +210,7 @@ S6-01 INDEX + exit stub
 - **Depends on:** S3-10, S0-43
 - **Spec refs:** api-spec.md `/admin/lessons`, `/admin/quizzes`
 - **Done when:** PATCH lesson body/title + publish; PATCH quiz question options; reuses publish validation
+- **Signed:** 2026-07-12 — PATCH/publish lessons + PATCH quiz questions
 
 ### S6-13 — Tests AS-09 / AS-09b / TC-17 + `test:cert`
 

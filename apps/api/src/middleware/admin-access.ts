@@ -1,0 +1,27 @@
+import type { NextFunction, Request, Response } from "express";
+import { UnauthorizedError } from "@godai/platform-kernel";
+
+/**
+ * Production gate used by admin/manual ops (S4-07 / S6-10+).
+ * Non-production: access JWT only (caller still applies auth middleware).
+ * Production: also requires `x-lesson-dispatch-key` === LESSON_DISPATCH_KEY.
+ */
+export function requireAdminDispatchKey(deps: {
+  nodeEnv: string;
+  dispatchKey?: string;
+}): (req: Request, _res: Response, next: NextFunction) => void {
+  return (req, _res, next) => {
+    if (deps.nodeEnv === "production") {
+      if (!deps.dispatchKey) {
+        next(new UnauthorizedError("Admin dispatch is not configured for production"));
+        return;
+      }
+      const key = req.header("x-lesson-dispatch-key");
+      if (key !== deps.dispatchKey) {
+        next(new UnauthorizedError("Invalid lesson dispatch key"));
+        return;
+      }
+    }
+    next();
+  };
+}

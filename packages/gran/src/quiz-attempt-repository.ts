@@ -99,6 +99,78 @@ export class QuizAttemptRepository {
     });
     return attempted.length;
   }
+
+  /**
+   * Learners blocked on a week quiz (2 fails, never passed) — S6-11 / TC-09.
+   */
+  async listBlockedLearners(filters?: { courseId?: string; weekNumber?: number }): Promise<
+    Array<{
+      userId: string;
+      quizId: string;
+      courseId: string;
+      weekNumber: number;
+      attemptCount: number;
+    }>
+  > {
+    const quizzes = await this.prisma.quiz.findMany({
+      where: {
+        ...(filters?.courseId ? { courseId: filters.courseId } : {}),
+        ...(filters?.weekNumber !== undefined ? { weekNumber: filters.weekNumber } : {}),
+      },
+      select: { id: true, courseId: true, weekNumber: true },
+    });
+    if (quizzes.length === 0) {
+      return [];
+    }
+
+    const quizById = new Map(quizzes.map((q) => [q.id, q]));
+    const attempts = await this.prisma.quizAttempt.findMany({
+      where: { quizId: { in: quizzes.map((q) => q.id) } },
+      select: { userId: true, quizId: true, passed: true },
+    });
+
+    const agg = new Map<string, { count: number; passed: boolean }>();
+    for (const a of attempts) {
+      const key = `${a.userId}:${a.quizId}`;
+      const cur = agg.get(key) ?? { count: 0, passed: false };
+      cur.count += 1;
+      if (a.passed) {
+        cur.passed = true;
+      }
+      agg.set(key, cur);
+    }
+
+    const blocked: Array<{
+      userId: string;
+      quizId: string;
+      courseId: string;
+      weekNumber: number;
+      attemptCount: number;
+    }> = [];
+
+    for (const [key, stats] of agg) {
+      if (stats.count < 2 || stats.passed) {
+        continue;
+      }
+      const sep = key.indexOf(":");
+      const userId = key.slice(0, sep);
+      const quizId = key.slice(sep + 1);
+      const quiz = quizById.get(quizId);
+      if (!quiz) {
+        continue;
+      }
+      blocked.push({
+        userId,
+        quizId,
+        courseId: quiz.courseId,
+        weekNumber: quiz.weekNumber,
+        attemptCount: stats.count,
+      });
+    }
+
+    blocked.sort((a, b) => a.weekNumber - b.weekNumber || a.userId.localeCompare(b.userId));
+    return blocked;
+  }
 }
 
 function isUniqueConstraintError(error: unknown): boolean {

@@ -37,6 +37,8 @@ import {
 } from "./whatsapp/keyword-ports.js";
 
 import { createAdminLessonsRouter } from "./routes/admin-lessons.js";
+import { createAdminAssignmentsRouter } from "./routes/admin-assignments.js";
+import { createAdminQuizzesRouter } from "./routes/admin-quizzes.js";
 import { createCertificatesRouter } from "./routes/certificates.js";
 import { createSmsNotificationHooks } from "./notifications/sms-hooks.js";
 import { parseSmsAllowlist } from "./notifications/sms-allowlist.js";
@@ -187,6 +189,24 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
       nodeEnv: env.NODE_ENV,
       dispatchKey: env.LESSON_DISPATCH_KEY,
       whatsappSender,
+    })
+  );
+  v1.use(
+    "/admin/assignments",
+    createAdminAssignmentsRouter({
+      prisma,
+      jwtService,
+      nodeEnv: env.NODE_ENV,
+      dispatchKey: env.LESSON_DISPATCH_KEY,
+    })
+  );
+  v1.use(
+    "/admin/quizzes",
+    createAdminQuizzesRouter({
+      prisma,
+      jwtService,
+      nodeEnv: env.NODE_ENV,
+      dispatchKey: env.LESSON_DISPATCH_KEY,
     })
   );
   v1.use("/webhooks/ussd", createUssdWebhooksRouter(ussdEngine, createAfricasTalkingUssdAdapter()));

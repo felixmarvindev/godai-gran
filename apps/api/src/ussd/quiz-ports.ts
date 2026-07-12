@@ -11,6 +11,7 @@ import {
 } from "@godai/gran";
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
 import { notifyQuizResult } from "../notifications/quiz-result.js";
+import { createOnWeekBlockedHandler } from "../notifications/week-blocked.js";
 
 export type CreateUssdQuizPortOptions = {
   smsAdapter?: SmsAdapter | null;
@@ -62,7 +63,13 @@ export function createUssdQuizPort(
   const attempts = new QuizAttemptRepository(prisma);
   const enrolments = new EnrolmentRepository(prisma);
   const lessonLogs = new LessonLogRepository(prisma);
-  const service = new QuizService(quizzes, attempts, enrolments, lessonLogs);
+  const service = new QuizService(
+    quizzes,
+    attempts,
+    enrolments,
+    lessonLogs,
+    createOnWeekBlockedHandler(prisma)
+  );
 
   const smsAdapter = options?.smsAdapter ?? null;
   const allowlistPolicy = options?.allowlistPolicy ?? {

@@ -3,15 +3,18 @@ import { z } from "zod";
 import type { PrismaClient } from "@prisma/client";
 import type { MetaWhatsAppSender, SmsAdapter } from "@godai/channels";
 import {
+  chunkLessonForUssd,
   CourseRepository,
   EnrolmentRepository,
   LessonDeliveryService,
   LessonLogRepository,
   LessonRepository,
+  validateLessonForPublish,
 } from "@godai/gran";
 import type { JwtService } from "@godai/platform-kernel";
-import { UnauthorizedError, ValidationError } from "@godai/platform-kernel";
+import { NotFoundError, ValidationError } from "@godai/platform-kernel";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
+import { requireAdminDispatchKey } from "../middleware/admin-access.js";
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
 import { pushLessonToUser, type LessonPushResult } from "../notifications/lesson-push.js";
 
@@ -20,6 +23,15 @@ const dispatchBodySchema = z.object({
   userId: z.string().uuid().optional(),
   /** When true (default for manual), ignore weekend schedule. */
   respectWeekdaySchedule: z.boolean().optional().default(false),
+});
+
+const patchLessonSchema = z.object({
+  title: z.string().min(1).max(200).optional(),
+  bodyText: z.string().min(1).max(20000).optional(),
+});
+
+const publishBodySchema = z.object({
+  allowShort: z.boolean().optional().default(false),
 });
 
 export type LessonDispatchDeps = {
@@ -51,33 +63,28 @@ function summarizePush(result: LessonPushResult) {
 }
 
 /**
- * POST /v1/admin/lessons/dispatch — Gate 2 manual trigger (S4-07).
+ * Admin lessons: dispatch (S4-07) + PATCH/publish content (S6-12).
  * Non-production: access JWT.
  * Production: access JWT + `x-lesson-dispatch-key` matching LESSON_DISPATCH_KEY.
  */
 export function createAdminLessonsRouter(deps: LessonDispatchDeps): Router {
   const router = Router();
   const auth = createAuthMiddleware(deps.jwtService);
+  const gate = requireAdminDispatchKey({
+    nodeEnv: deps.nodeEnv,
+    dispatchKey: deps.dispatchKey,
+  });
   const enrolmentRepo = new EnrolmentRepository(deps.prisma);
+  const lessonRepo = new LessonRepository(deps.prisma);
   const deliveryService = new LessonDeliveryService(
     new CourseRepository(deps.prisma),
     enrolmentRepo,
-    new LessonRepository(deps.prisma),
+    lessonRepo,
     new LessonLogRepository(deps.prisma)
   );
 
-  router.post("/dispatch", auth, requireAccessToken, async (req, res, next) => {
+  router.post("/dispatch", auth, requireAccessToken, gate, async (req, res, next) => {
     try {
-      if (deps.nodeEnv === "production") {
-        if (!deps.dispatchKey) {
-          throw new UnauthorizedError("Lesson dispatch is not configured for production");
-        }
-        const key = req.header("x-lesson-dispatch-key");
-        if (key !== deps.dispatchKey) {
-          throw new UnauthorizedError("Invalid lesson dispatch key");
-        }
-      }
-
       const body = dispatchBodySchema.parse(req.body ?? {});
       const started = Date.now();
 
@@ -109,6 +116,62 @@ export function createAdminLessonsRouter(deps: LessonDispatchDeps): Router {
         dispatched: results.length,
         elapsedMs: Date.now() - started,
         results,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.patch("/:lessonId", auth, requireAccessToken, gate, async (req, res, next) => {
+    try {
+      const lessonId = String(req.params.lessonId);
+      const body = patchLessonSchema.parse(req.body ?? {});
+      if (body.title === undefined && body.bodyText === undefined) {
+        throw new ValidationError("Provide title and/or bodyText");
+      }
+      const updated = await lessonRepo.updateContent(lessonId, body);
+      if (!updated) {
+        throw new NotFoundError("Lesson not found");
+      }
+      res.json({
+        lesson: {
+          id: updated.id,
+          title: updated.title,
+          status: updated.status,
+          version: updated.version,
+          updatedAt: updated.updatedAt.toISOString(),
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post("/:lessonId/publish", auth, requireAccessToken, gate, async (req, res, next) => {
+    try {
+      const lessonId = String(req.params.lessonId);
+      const body = publishBodySchema.parse(req.body ?? {});
+      const result = await lessonRepo.publish(lessonId, {
+        allowShort: body.allowShort,
+        chunk: chunkLessonForUssd,
+        validate: validateLessonForPublish,
+      });
+      if (!result.ok) {
+        if (result.reason === "Lesson not found") {
+          throw new NotFoundError(result.reason);
+        }
+        throw new ValidationError(result.reason);
+      }
+      res.json({
+        lesson: {
+          id: result.lesson.id,
+          title: result.lesson.title,
+          status: result.lesson.status,
+          publishedAt: result.lesson.publishedAt?.toISOString() ?? null,
+          version: result.lesson.version,
+          wordCount: result.wordCount,
+          ussdScreenCount: result.lesson.ussdScreens?.length ?? 0,
+        },
       });
     } catch (error) {
       next(error);

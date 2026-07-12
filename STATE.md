@@ -7,7 +7,7 @@
 - **Phase:** Sprint 6 — Certification + Admin
 - **Active sprint:** Sprint 6
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S6-08/S6-09 USSD certs + CERT keyword
+- **Last agent:** Cursor — S6-10/S6-11/S6-12 admin P2
 
 ## Completed
 
@@ -124,10 +124,13 @@
 - [x] **S6-07** — Authenticated list + `POST /certificates/generate`
 - [x] **S6-08** — USSD My Certificates + menu option 5
 - [x] **S6-09** — Keyword CERT (issued/eligible/not yet)
+- [x] **S6-10** — Admin assignment submissions list
+- [x] **S6-11** — Blocked-week list + stub notify
+- [x] **S6-12** — Admin lesson/quiz content patch + publish
 
 ## In Progress
 
-- **S6-10** — Admin assignment submissions list (P2)
+- **S6-13** — `npm run test:cert` + runbook
 
 ## Blockers
 
@@ -136,10 +139,9 @@
 
 ## Next Actions (ordered)
 
-1. **S6-10–S6-12** — Admin P2 (assignments, blocked-week, lesson/quiz patch)
-2. **S6-13** — `npm run test:cert` + runbook
-3. **S6-14** — Sprint 6 exit checklist
-4. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
+1. **S6-13** — `npm run test:cert` + runbook
+2. **S6-14** — Sprint 6 exit checklist
+3. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
 
 ## Decisions Log
 
@@ -199,6 +201,28 @@
 | 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
 
 | 2026-07-12 | **Sprint 6 scoped** — cert PDF, eligibility, verify, USSD My Certificates, minimal admin | `wiki/sprints/sprint-6/tasks.md` |
+
+### Session 2026-07-12 (S6-10/S6-11/S6-12)
+
+**Agent:** Cursor
+
+**Worked on:** Admin P2 — assignments, blocked-week notify, lesson/quiz patch
+
+**Completed:**
+
+- [x] `GET /v1/admin/assignments` (course/week filters; dispatch-key gate)
+- [x] `GET/POST /v1/admin/quizzes/blocked` + USSD `onWeekBlocked` stub outbox
+- [x] `PATCH/POST publish` lessons + `PATCH` quiz questions
+- [x] OpenAPI paths + unit tests
+
+**In progress:**
+
+- [ ] S6-13 test:cert
+
+**Next actions:**
+
+1. S6-13 `npm run test:cert` + runbook
+2. S6-14 Sprint 6 exit
 
 ### Session 2026-07-12 (S6-08/S6-09)
 

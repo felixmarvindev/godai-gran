@@ -82,4 +82,74 @@ export class LessonRepository {
   ): Promise<LessonDto | null> {
     return this.findPublishedByLessonNumber(enrolment.courseId, enrolment.currentLesson);
   }
+
+  /** Admin content edit (S6-12) — does not publish. */
+  async updateContent(
+    lessonId: string,
+    input: { title?: string; bodyText?: string }
+  ): Promise<LessonDto | null> {
+    const existing = await this.findById(lessonId);
+    if (!existing) {
+      return null;
+    }
+    const data: { title?: string; bodyText?: string; status?: "draft"; publishedAt?: null } = {};
+    if (input.title !== undefined) {
+      data.title = input.title;
+    }
+    if (input.bodyText !== undefined) {
+      data.bodyText = input.bodyText;
+      // Body change un-publishes so validation must re-run.
+      if (existing.status === "published") {
+        data.status = "draft";
+        data.publishedAt = null;
+      }
+    }
+    if (Object.keys(data).length === 0) {
+      return existing;
+    }
+    const updated = await this.prisma.lesson.update({
+      where: { id: lessonId },
+      data,
+    });
+    return toLessonDto(updated);
+  }
+
+  /**
+   * Publish lesson after word-count validation (S6-12 / S3-10).
+   * Re-chunks USSD screens from bodyText.
+   */
+  async publish(
+    lessonId: string,
+    options: {
+      allowShort?: boolean;
+      chunk: (bodyText: string) => string[];
+      validate: (
+        bodyText: string,
+        opts?: { allowShort?: boolean }
+      ) => { ok: true; wordCount: number } | { ok: false; wordCount: number; reason: string };
+    }
+  ): Promise<
+    | { ok: true; lesson: LessonDto; wordCount: number }
+    | { ok: false; reason: string; wordCount: number }
+  > {
+    const existing = await this.findById(lessonId);
+    if (!existing) {
+      return { ok: false, reason: "Lesson not found", wordCount: 0 };
+    }
+    const validation = options.validate(existing.bodyText, { allowShort: options.allowShort });
+    if (!validation.ok) {
+      return { ok: false, reason: validation.reason, wordCount: validation.wordCount };
+    }
+    const ussdScreens = options.chunk(existing.bodyText);
+    const updated = await this.prisma.lesson.update({
+      where: { id: lessonId },
+      data: {
+        status: "published",
+        publishedAt: new Date(),
+        ussdScreens,
+        version: existing.version + 1,
+      },
+    });
+    return { ok: true, lesson: toLessonDto(updated), wordCount: validation.wordCount };
+  }
 }

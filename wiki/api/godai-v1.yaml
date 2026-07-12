@@ -347,6 +347,208 @@ paths:
         "400":
           description: No active enrolments / validation error
 
+  /admin/lessons/{lessonId}:
+    patch:
+      tags: [Admin]
+      summary: Patch lesson title/body (S6-12)
+      operationId: adminPatchLesson
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: x-lesson-dispatch-key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                bodyText:
+                  type: string
+      responses:
+        "200":
+          description: Lesson updated (body change may revert to draft)
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not found
+
+  /admin/lessons/{lessonId}/publish:
+    post:
+      tags: [Admin]
+      summary: Publish lesson with word-count validation (S6-12)
+      operationId: adminPublishLesson
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: x-lesson-dispatch-key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                allowShort:
+                  type: boolean
+                  default: false
+      responses:
+        "200":
+          description: Published
+        "400":
+          description: Validation failed
+        "401":
+          description: Unauthorized
+
+  /admin/assignments:
+    get:
+      tags: [Admin]
+      summary: List submitted assignments (S6-10)
+      operationId: adminListAssignments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: courseId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: weekNumber
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+        - name: x-lesson-dispatch-key
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Submitted DONE assignments
+        "401":
+          description: Unauthorized
+
+  /admin/quizzes/blocked:
+    get:
+      tags: [Admin]
+      summary: List learners blocked on week quiz (S6-11 / TC-09)
+      operationId: adminListBlockedQuizzes
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: courseId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: weekNumber
+          in: query
+          schema:
+            type: integer
+        - name: x-lesson-dispatch-key
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Blocked learners
+        "401":
+          description: Unauthorized
+
+  /admin/quizzes/blocked/notify:
+    post:
+      tags: [Admin]
+      summary: Stub remediation notify for blocked week (S6-11)
+      operationId: adminNotifyBlockedQuizzes
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                  format: uuid
+                courseId:
+                  type: string
+                  format: uuid
+                weekNumber:
+                  type: integer
+                all:
+                  type: boolean
+      responses:
+        "200":
+          description: Stub outbox queued
+        "401":
+          description: Unauthorized
+
+  /admin/quizzes/questions/{questionId}:
+    patch:
+      tags: [Admin]
+      summary: Patch quiz question prompt/options (S6-12)
+      operationId: adminPatchQuizQuestion
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                prompt:
+                  type: string
+                options:
+                  type: array
+                  items:
+                    type: object
+                    required: [label, text, isCorrect]
+                    properties:
+                      label:
+                        type: string
+                      text:
+                        type: string
+                      isCorrect:
+                        type: boolean
+      responses:
+        "200":
+          description: Question updated
+        "400":
+          description: Validation error
+        "401":
+          description: Unauthorized
+
 components:
   securitySchemes:
     bearerAuth:
