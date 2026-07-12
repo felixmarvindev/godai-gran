@@ -10,6 +10,12 @@ const envSchema = z.object({
   META_VERIFY_TOKEN: z.string().default("dev-meta-verify-token"),
   /** Optional; when set, POST verifies X-Hub-Signature-256. */
   META_APP_SECRET: z.string().optional(),
+  /** VasPro transactional SMS API key — when unset, SMS is logged/skipped. */
+  VASPRO_API_KEY: z.string().optional(),
+  VASPRO_API_URL: z.string().default("https://api.vaspro.co.ke"),
+  VASPRO_SENDER_ID: z.string().default("GRAN"),
+  VASPRO_CALLBACK_URL: z.string().optional(),
+  DEFAULT_SMS_PROVIDER: z.string().default("vaspro"),
 });
 
 export type Env = z.infer<typeof envSchema>;

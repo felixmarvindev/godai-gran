@@ -11,7 +11,7 @@ async function main() {
   console.log("Seeding reference data (S0-41, S0-42, S0-43, S0-58)...");
 
   await seedChannelProviders(prisma);
-  console.log("  channel_providers: meta_whatsapp_primary, africas_talking_ussd");
+  console.log("  channel_providers: meta_whatsapp_primary, africas_talking_ussd, vaspro_sms");
 
   const verticalId = await seedVerticals(prisma);
   console.log("  verticals: farm-ops");

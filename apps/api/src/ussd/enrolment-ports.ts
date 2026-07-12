@@ -5,8 +5,10 @@ import {
   EnrolmentService,
   USSD_MAX_PROMPT_CHARS,
   type CourseListItem,
+  type EnrolmentCreatedHandler,
 } from "@godai/gran";
 import type {
+  UssdActiveEnrolmentSummary,
   UssdEnrolmentCatalogPort,
   UssdEnrolmentLookup,
   UssdEnrolmentServicePort,
@@ -18,6 +20,20 @@ import type { PrismaClient } from "@prisma/client";
 function truncatePrompt(message: string): string {
   if (message.length <= USSD_MAX_PROMPT_CHARS) return message;
   return `${message.slice(0, USSD_MAX_PROMPT_CHARS - 1)}…`;
+}
+
+async function toSummary(
+  prisma: PrismaClient,
+  enrolment: { courseId: string; currentWeek: number; currentLesson: number }
+): Promise<UssdActiveEnrolmentSummary> {
+  const courses = new CourseRepository(prisma);
+  const course = await courses.findCourseById(enrolment.courseId);
+  return {
+    courseTitle: course?.title ?? "Learning",
+    currentWeek: enrolment.currentWeek,
+    currentLesson: enrolment.currentLesson,
+    totalLessons: course?.totalLessons ?? 50,
+  };
 }
 
 export function createUssdEnrolmentCatalogPort(prisma: PrismaClient): UssdEnrolmentCatalogPort {
@@ -61,21 +77,14 @@ export function createUssdEnrolmentCatalogPort(prisma: PrismaClient): UssdEnrolm
   };
 }
 
-export function createUssdEnrolmentServicePort(prisma: PrismaClient): UssdEnrolmentServicePort {
+export function createUssdEnrolmentServicePort(
+  prisma: PrismaClient,
+  onEnrolmentCreated?: EnrolmentCreatedHandler
+): UssdEnrolmentServicePort {
   const service = new EnrolmentService(
     new CourseRepository(prisma),
     new EnrolmentRepository(prisma),
-    async (event) => {
-      if (process.env.NODE_ENV !== "production") {
-        console.log(
-          JSON.stringify({
-            level: "info",
-            message: "Enrolment created (dev hook)",
-            ...event,
-          })
-        );
-      }
-    }
+    onEnrolmentCreated
   );
 
   return {
@@ -94,19 +103,23 @@ export function createUssdEnrolmentServicePort(prisma: PrismaClient): UssdEnrolm
 
 export function createUssdEnrolmentLookup(prisma: PrismaClient): UssdEnrolmentLookup {
   const enrolments = new EnrolmentRepository(prisma);
-  const courses = new CourseRepository(prisma);
 
   return {
     async getActiveEnrolment(userId) {
       const enrolment = await enrolments.getActiveEnrolment(userId);
       if (!enrolment) return null;
-      const course = await courses.findCourseById(enrolment.courseId);
-      return {
-        courseTitle: course?.title ?? "Learning",
-        currentWeek: enrolment.currentWeek,
-        currentLesson: enrolment.currentLesson,
-        totalLessons: course?.totalLessons ?? 50,
-      };
+      return toSummary(prisma, enrolment);
+    },
+    async getPausedEnrolment(userId) {
+      const enrolment = await enrolments.getPausedEnrolment(userId);
+      if (!enrolment) return null;
+      return toSummary(prisma, enrolment);
+    },
+    async resumePausedEnrolment(userId) {
+      const enrolment = await enrolments.getPausedEnrolment(userId);
+      if (!enrolment) return null;
+      await enrolments.setStatus(enrolment.id, "active");
+      return toSummary(prisma, { ...enrolment, currentWeek: enrolment.currentWeek });
     },
   };
 }

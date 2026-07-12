@@ -1,21 +1,30 @@
-# SMS Fallback
+# SMS Fallback & Milestone Confirmations
 
-Used when WhatsApp is unavailable or user opted out.
+## Phase 1 policy (Sprint 3)
 
-## Triggers
+Transactional milestones send **SMS via VasPro** (even if WhatsApp opted-in). Prefer-WhatsApp routing for lesson push remains for Sprint 4+ after Meta template approval (S0-22).
 
-- `whatsapp_opted_in = false` at registration
-- WhatsApp delivery failure
+**Provider:** VasPro — `packages/channels/src/sms/vaspro-adapter.ts`  
+**Outbox:** `notification_outbox` (`channel=sms`) then inline send  
+**Sender ID:** `GRAN` (env `VASPRO_SENDER_ID`)
+
+## Milestone SMS matrix
+
+| ID  | When                                              | Logical template                 | Personalization        |
+| --- | ------------------------------------------------- | -------------------------------- | ---------------------- |
+| S1  | OTP issued (USSD reg or `POST /v1/auth/send-otp`) | `gran_otp_v1`                    | Code only              |
+| S2  | Registration complete                             | `gran_registration_welcome_v1`   | First name, user type  |
+| S3  | Enrolment success (USSD or REST)                  | `gran_enrolment_confirmation_v1` | Name, course, duration |
+| S4  | STOP / PAUSE keyword                              | `gran_lessons_paused_v1`         | First name             |
+| S5  | RESUME / START keyword                            | `gran_lessons_resumed_v1`        | First name             |
+
+**No SMS** for: HELP, DONE stub, confirm-read (`1`), mid-USSD screen navigation.
+
+## Lesson / future triggers (deferred S4+)
+
+- `whatsapp_opted_in = false` → SMS lesson body
+- WhatsApp delivery failure → SMS
 - User requests "Resend via SMS" on lesson reminder
-- OTP verification (always SMS)
-
-## Content rules
-
-- Condense lesson to fit SMS segment limits
-- Include USSD pull instruction: `Dial *384# → My Learning`
-- Sender ID: **GRAN** (Africa's Talking registration)
-
-## Scheduler logic
 
 ```
 IF user.whatsapp_opted_in:
@@ -24,6 +33,12 @@ IF user.whatsapp_opted_in:
 ELSE:
   SMS
 ```
+
+## Content rules
+
+- Keep bodies short (prefer ≤320 chars)
+- Include USSD hint where useful: `Dial *384#`
+- OTP: never log code in production
 
 ## Cost note
 

@@ -70,7 +70,9 @@ export class EnrolmentUssdHandler implements UssdFlowHandler {
     const names = categories.map((c) => c.name);
 
     if (ctx.input === "") {
-      return con(prompt, {
+      const firstName = getString(ctx.session.context, "firstName");
+      const welcome = firstName ? `Welcome back, ${firstName}.\n` : "";
+      return con(`${welcome}${prompt}`, {
         ...ctx.session,
         context: { ...ctx.session.context, categoryNames: names },
       });
@@ -203,13 +205,16 @@ export class EnrolmentUssdHandler implements UssdFlowHandler {
   }
 }
 
-export function createInitialEnrolmentSession(userId: string): UssdSessionState {
+export function createInitialEnrolmentSession(
+  userId: string,
+  firstName?: string
+): UssdSessionState {
   return {
     flow: "enrolment",
     screen: 1,
     menuVersion: USSD_MENU_VERSION,
     userId,
-    context: {},
+    context: firstName ? { firstName } : {},
     updatedAt: new Date().toISOString(),
   };
 }

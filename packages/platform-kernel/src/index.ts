@@ -19,10 +19,10 @@ export {
   type AuthTokenResult,
   type TokenPurpose,
 } from "./auth/jwt-service.js";
-export { OtpService, type OtpSendResult } from "./otp/otp-service.js";
+export { OtpService, type OtpSendResult, type OtpIssuedHandler } from "./otp/otp-service.js";
 export { MemoryOtpStore, RedisOtpStore, type OtpStore } from "./otp/otp-store.js";
 export { createOtpService } from "./otp/create-otp-service.js";
-export { IdentityService } from "./identity/identity-service.js";
+export { IdentityService, type UserRegisteredHandler } from "./identity/identity-service.js";
 export {
   sendOtpSchema,
   verifyOtpSchema,

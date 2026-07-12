@@ -36,4 +36,19 @@ export async function seedChannelProviders(prisma: PrismaClient): Promise<void> 
       isActive: true,
     },
   });
+
+  await prisma.channelProvider.upsert({
+    where: { id: "vaspro_sms" },
+    create: {
+      id: "vaspro_sms",
+      channelType: "sms",
+      vendor: "vaspro",
+      priority: 1,
+      region: "ke",
+      isActive: true,
+    },
+    update: {
+      isActive: true,
+    },
+  });
 }

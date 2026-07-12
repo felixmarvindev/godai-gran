@@ -27,9 +27,10 @@
 
 ## WhatsApp / content (manual or dev log)
 
-- [ ] Enrolment creates `notification_outbox` row (or dev log for `gran_enrolment_confirmation_v1`)
-- [ ] Weeks 1–2 lessons `status = published` in DB (minimum dev dataset)
+- [x] Enrolment creates `notification_outbox` row (or dev log for `gran_enrolment_confirmation_v1`)
+- [x] Weeks 1–2 lessons `status = published` in DB (minimum dev dataset)
 - [x] Meta webhook verify challenge returns hub token (if S0-23 configured)
+- [x] VasPro SMS milestones (OTP, reg welcome, enrolment) via outbox (`npm run test:sms`)
 
 ---
 

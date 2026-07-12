@@ -49,4 +49,7 @@ export type UssdActiveEnrolmentSummary = {
 
 export interface UssdEnrolmentLookup {
   getActiveEnrolment(userId: string): Promise<UssdActiveEnrolmentSummary | null>;
+  getPausedEnrolment(userId: string): Promise<UssdActiveEnrolmentSummary | null>;
+  /** Resume paused enrolment → active; returns summary for main menu. */
+  resumePausedEnrolment(userId: string): Promise<UssdActiveEnrolmentSummary | null>;
 }

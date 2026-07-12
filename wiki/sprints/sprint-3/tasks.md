@@ -199,7 +199,7 @@ S3-01 INDEX
 ### S3-13 — Enrolment confirmation notification (outbox + dev log)
 
 - **Epic:** E-14
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration Eng
 - **Size:** M
 - **Priority:** P1

@@ -26,12 +26,15 @@ Templates stored in `message_templates` with `provider` + `external_name` — sc
 
 ## SMS providers
 
-| Vendor               | Phase       | Sprint 0 | Adapter package                |
-| -------------------- | ----------- | -------- | ------------------------------ |
-| **Africa's Talking** | 1 (default) | S0-24    | `channels/sms/africas-talking` |
-| Twilio / Vonage      | 2+          | —        | New adapter                    |
+| Vendor           | Phase       | Sprint 0 | Adapter package                |
+| ---------------- | ----------- | -------- | ------------------------------ |
+| **VasPro**       | 1 (default) | S3 SMS   | `channels/sms/vaspro`          |
+| Africa's Talking | 1 (alt)     | S0-24    | `channels/sms/africas-talking` |
+| Twilio / Vonage  | 2+          | —        | New adapter                    |
 
-Sender ID `GRAN` per provider registration rules.
+**Phase 1 default for this deploy:** VasPro transactional SMS (`POST /v3/BulkSMS/api/create`). Sender ID `GRAN` (or account shortCode).
+
+Milestone SMS (not every USSD keypress) — see [sms-fallback.md](../ux/sms-fallback.md).
 
 ## AWS (infrastructure — not swappable at app level)
 
@@ -64,7 +67,7 @@ KNBS lists → seed once → served from DB (`locations` table), not static file
 # Default providers (overridable per region in DB)
 DEFAULT_USSD_PROVIDER=africas_talking
 DEFAULT_WHATSAPP_PROVIDER=meta
-DEFAULT_SMS_PROVIDER=africas_talking
+DEFAULT_SMS_PROVIDER=vaspro
 ```
 
 Secrets per provider in AWS Secrets Manager — referenced by `channel_providers.config_encrypted`.

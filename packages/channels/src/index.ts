@@ -6,6 +6,14 @@ export {
   createAfricasTalkingUssdAdapter,
   parseAfricasTalkingUssdPayload,
 } from "./ussd/africas-talking-adapter.js";
+export type { SmsAdapter, SmsSendRequest, SmsSendResult } from "./sms/sms-adapter.js";
+export { VASPRO_SMS_PROVIDER_ID } from "./sms/sms-adapter.js";
+export type { VasproSmsAdapterOptions } from "./sms/vaspro-adapter.js";
+export {
+  VasproSmsAdapter,
+  createVasproSmsAdapter,
+  toVasproRecipient,
+} from "./sms/vaspro-adapter.js";
 export type {
   UssdFlow,
   UssdSessionContext,
@@ -35,6 +43,7 @@ export {
 export {
   createUssdEntryResolver,
   ENROLMENT_COMING_SOON_MESSAGE,
+  firstNameFrom,
   type UssdUserLookup,
 } from "./ussd/ussd-entry-resolver.js";
 export { RegisteredPlaceholderHandler } from "./ussd/registered-placeholder-handler.js";
@@ -69,6 +78,11 @@ export {
   formatMainMenuPrompt,
   MainMenuUssdHandler,
 } from "./ussd/main-menu/main-menu-handler.js";
+export {
+  createPausedSession,
+  formatPausedPrompt,
+  PausedUssdHandler,
+} from "./ussd/paused/paused-handler.js";
 export type {
   UssdRegistrationIdentityPort,
   UssdRegistrationPayload,

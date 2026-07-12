@@ -159,6 +159,10 @@ export class UssdEngine {
 export function createRegistrationEntryResolver(): UssdEntryResolver {
   return createUssdEntryResolver(
     { findByMsisdn: async () => null },
-    { getActiveEnrolment: async () => null }
+    {
+      getActiveEnrolment: async () => null,
+      getPausedEnrolment: async () => null,
+      resumePausedEnrolment: async () => null,
+    }
   );
 }

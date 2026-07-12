@@ -29,6 +29,14 @@ export {
   type PublishValidationResult,
 } from "./lesson-publish-validation.js";
 export {
+  buildEnrolmentConfirmationSms,
+  buildLessonsPausedSms,
+  buildLessonsResumedSms,
+  buildOtpSms,
+  buildRegistrationWelcomeSms,
+  firstNameFromFullName,
+} from "./sms-copy.js";
+export {
   normalizeKeywordText,
   parseKeyword,
   type KeywordAction,

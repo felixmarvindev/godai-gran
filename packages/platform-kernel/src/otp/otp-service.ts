@@ -11,10 +11,13 @@ export interface OtpSendResult {
   devOtp?: string;
 }
 
+export type OtpIssuedHandler = (msisdn: string, code: string) => void | Promise<void>;
+
 export class OtpService {
   constructor(
     private readonly store: OtpStore,
-    private readonly isDevelopment: boolean
+    private readonly isDevelopment: boolean,
+    private readonly onOtpIssued?: OtpIssuedHandler
   ) {}
 
   async sendOtp(msisdn: string): Promise<OtpSendResult> {
@@ -30,6 +33,10 @@ export class OtpService {
       console.info(
         JSON.stringify({ level: "info", message: "OTP issued (dev only)", msisdn, otp: code })
       );
+    }
+
+    if (this.onOtpIssued) {
+      await this.onOtpIssued(msisdn, code);
     }
 
     return {

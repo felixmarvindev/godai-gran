@@ -13,35 +13,46 @@ function end(message: string, session: UssdSessionState): UssdHandlerResult {
   return { valid: true, outbound: { message, continueSession: false }, session };
 }
 
-export function formatMainMenuPrompt(summary: UssdActiveEnrolmentSummary): string {
+export function formatMainMenuPrompt(
+  summary: UssdActiveEnrolmentSummary,
+  firstName?: string
+): string {
   const shortTitle = summary.courseTitle.replace(/^Commercial\s+/i, "");
-  return truncateUssdPrompt(
-    [
-      `GRAN — ${shortTitle}`,
-      `Week ${summary.currentWeek} | Lesson ${summary.currentLesson} of ${summary.totalLessons}`,
-      "1. Read Today's Lesson",
-      "2. Take This Week's Quiz",
-      "3. My Progress",
-      "4. Assignments",
-      "5. My Certificates",
-      "0. Exit",
-    ].join("\n")
+  const lines: string[] = [];
+  if (firstName) {
+    lines.push(`Welcome back, ${firstName}.`);
+  }
+  lines.push(
+    `GRAN — ${shortTitle}`,
+    `Week ${summary.currentWeek} | Lesson ${summary.currentLesson} of ${summary.totalLessons}`,
+    "1. Read Today's Lesson",
+    "2. Take This Week's Quiz",
+    "3. My Progress",
+    "4. Assignments",
+    "5. My Certificates",
+    "0. Exit"
   );
+  return truncateUssdPrompt(lines.join("\n"));
 }
 
 export class MainMenuUssdHandler implements UssdFlowHandler {
   readonly flow = "main_menu" as const;
 
   handle(ctx: UssdHandlerContext): UssdHandlerResult {
+    const firstName =
+      typeof ctx.session.context.firstName === "string" ? ctx.session.context.firstName : undefined;
     const prompt =
       typeof ctx.session.context.mainMenuPrompt === "string"
         ? ctx.session.context.mainMenuPrompt
-        : formatMainMenuPrompt({
-            courseTitle: String(ctx.session.context.courseTitle ?? "Learning"),
-            currentWeek: Number(ctx.session.context.currentWeek ?? 1),
-            currentLesson: Number(ctx.session.context.currentLesson ?? 1),
-            totalLessons: Number(ctx.session.context.totalLessons ?? 50),
-          });
+        : formatMainMenuPrompt(
+            {
+              courseTitle: String(ctx.session.context.courseTitle ?? "Learning"),
+              currentWeek: Number(ctx.session.context.currentWeek ?? 1),
+              currentLesson: Number(ctx.session.context.currentLesson ?? 1),
+              totalLessons: Number(ctx.session.context.totalLessons ?? 50),
+            },
+            firstName
+          );
 
     if (ctx.input === "") {
       return con(prompt, {
@@ -72,9 +83,10 @@ export class MainMenuUssdHandler implements UssdFlowHandler {
 
 export function createMainMenuSession(
   userId: string,
-  summary: UssdActiveEnrolmentSummary
+  summary: UssdActiveEnrolmentSummary,
+  firstName?: string
 ): UssdSessionState {
-  const prompt = formatMainMenuPrompt(summary);
+  const prompt = formatMainMenuPrompt(summary, firstName);
   return {
     flow: "main_menu",
     screen: 1,
@@ -86,6 +98,7 @@ export function createMainMenuSession(
       currentLesson: summary.currentLesson,
       totalLessons: summary.totalLessons,
       mainMenuPrompt: prompt,
+      ...(firstName ? { firstName } : {}),
     },
     updatedAt: new Date().toISOString(),
   };

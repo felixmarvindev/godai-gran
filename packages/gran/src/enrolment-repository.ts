@@ -26,6 +26,21 @@ export class EnrolmentRepository {
     return enrolment ? toEnrolmentDto(enrolment) : null;
   }
 
+  async getPausedEnrolment(userId: string): Promise<EnrolmentDto | null> {
+    const enrolment = await this.prisma.enrolment.findFirst({
+      where: { userId, status: "paused" },
+      orderBy: { updatedAt: "desc" },
+    });
+    return enrolment ? toEnrolmentDto(enrolment) : null;
+  }
+
+  async setStatus(enrolmentId: string, status: "active" | "paused" | "completed"): Promise<void> {
+    await this.prisma.enrolment.update({
+      where: { id: enrolmentId },
+      data: { status },
+    });
+  }
+
   async createEnrolment(input: CreateEnrolmentInput): Promise<EnrolmentDto> {
     try {
       const enrolment = await this.prisma.enrolment.create({

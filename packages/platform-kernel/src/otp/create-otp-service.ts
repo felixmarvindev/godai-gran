@@ -1,6 +1,6 @@
 import { Redis } from "ioredis";
 import { MemoryOtpStore, RedisOtpStore, type OtpStore } from "./otp-store.js";
-import { OtpService } from "./otp-service.js";
+import { OtpService, type OtpIssuedHandler } from "./otp-service.js";
 
 export function createOtpStore(redisUrl?: string): OtpStore {
   if (redisUrl) {
@@ -10,6 +10,10 @@ export function createOtpStore(redisUrl?: string): OtpStore {
   return new MemoryOtpStore();
 }
 
-export function createOtpService(redisUrl: string | undefined, nodeEnv: string): OtpService {
-  return new OtpService(createOtpStore(redisUrl), nodeEnv !== "production");
+export function createOtpService(
+  redisUrl: string | undefined,
+  nodeEnv: string,
+  onOtpIssued?: OtpIssuedHandler
+): OtpService {
+  return new OtpService(createOtpStore(redisUrl), nodeEnv !== "production", onOtpIssued);
 }

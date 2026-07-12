@@ -7,7 +7,7 @@ export function createIdentityUssdUserLookup(identity: IdentityService): UssdUse
     async findByMsisdn(msisdn: string) {
       try {
         const user = await identity.getByMsisdn(msisdn);
-        return { id: user.id };
+        return { id: user.id, fullName: user.fullName };
       } catch (error) {
         if (error instanceof NotFoundError) {
           return null;

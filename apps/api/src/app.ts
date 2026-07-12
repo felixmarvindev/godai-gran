@@ -7,7 +7,12 @@ import {
   EnrolmentService,
   InboundKeywordHandler,
 } from "@godai/gran";
-import { createAfricasTalkingUssdAdapter, createMetaWhatsAppAdapter } from "@godai/channels";
+import {
+  createAfricasTalkingUssdAdapter,
+  createMetaWhatsAppAdapter,
+  createVasproSmsAdapter,
+  type SmsAdapter,
+} from "@godai/channels";
 import { loadEnv, type Env } from "./env.js";
 import { prisma } from "./prisma.js";
 import { errorHandler } from "./middleware/error-handler.js";
@@ -23,36 +28,57 @@ import {
   createPrismaKeywordUserLookup,
   createPrismaLessonLogPort,
 } from "./whatsapp/keyword-ports.js";
+import { createSmsNotificationHooks } from "./notifications/sms-hooks.js";
 
 export interface CreateAppOptions {
   ussdEngine?: UssdEngine;
+  smsAdapter?: SmsAdapter | null;
+}
+
+function createSmsAdapterFromEnv(env: Env): SmsAdapter | null {
+  if (!env.VASPRO_API_KEY) {
+    return null;
+  }
+  return createVasproSmsAdapter({
+    apiKey: env.VASPRO_API_KEY,
+    baseUrl: env.VASPRO_API_URL,
+    senderId: env.VASPRO_SENDER_ID,
+    callbackUrl: env.VASPRO_CALLBACK_URL,
+  });
 }
 
 export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions) {
   const baseEnv = loadEnv();
   const env = { ...baseEnv, ...envOverride };
+  const smsAdapter =
+    options?.smsAdapter !== undefined ? options.smsAdapter : createSmsAdapterFromEnv(env);
+  const smsHooks = createSmsNotificationHooks(prisma, smsAdapter);
+
   const jwtService = new JwtService(env.JWT_SECRET);
-  const otpService = createOtpService(env.REDIS_URL, env.NODE_ENV);
-  const identity = new IdentityService(prisma, otpService, jwtService);
+  const otpService = createOtpService(env.REDIS_URL, env.NODE_ENV, (msisdn, code) =>
+    smsHooks.onOtpIssued(msisdn, code)
+  );
+  const identity = new IdentityService(prisma, otpService, jwtService, (user) =>
+    smsHooks.onRegistrationComplete({
+      id: user.id,
+      msisdn: user.msisdn,
+      fullName: user.fullName,
+      userType: user.userType,
+    })
+  );
   const courseRepository = new CourseRepository(prisma);
   const enrolmentRepository = new EnrolmentRepository(prisma);
-  const enrolmentService = new EnrolmentService(
-    courseRepository,
-    enrolmentRepository,
-    async (event) => {
-      if (env.NODE_ENV !== "production") {
-        console.log(
-          JSON.stringify({
-            level: "info",
-            message: "Enrolment created (dev hook)",
-            ...event,
-          })
-        );
-      }
-    }
+  const enrolmentService = new EnrolmentService(courseRepository, enrolmentRepository, (event) =>
+    smsHooks.onEnrolmentCreated(event)
   );
   const ussdEngine =
-    options?.ussdEngine ?? createUssdEngine({ prisma, identity, redisUrl: env.REDIS_URL });
+    options?.ussdEngine ??
+    createUssdEngine({
+      prisma,
+      identity,
+      redisUrl: env.REDIS_URL,
+      onEnrolmentCreated: (event) => smsHooks.onEnrolmentCreated(event),
+    });
 
   const app = express();
   app.use(
@@ -77,10 +103,27 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
     verifyToken: env.META_VERIFY_TOKEN,
     appSecret: env.META_APP_SECRET,
   });
+
+  const pausePort = createPrismaEnrolmentPausePort(prisma);
   const keywordHandler = new InboundKeywordHandler(
     createPrismaKeywordUserLookup(prisma),
     createPrismaLessonLogPort(prisma),
-    createPrismaEnrolmentPausePort(prisma)
+    {
+      async pauseActive(userId) {
+        const ok = await pausePort.pauseActive(userId);
+        if (ok) {
+          await smsHooks.onLessonsPaused(userId);
+        }
+        return ok;
+      },
+      async resumePaused(userId) {
+        const ok = await pausePort.resumePaused(userId);
+        if (ok) {
+          await smsHooks.onLessonsResumed(userId);
+        }
+        return ok;
+      },
+    }
   );
 
   const v1 = express.Router();

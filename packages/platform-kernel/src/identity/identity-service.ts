@@ -21,11 +21,14 @@ function toUserDto(user: User): UserDto {
   };
 }
 
+export type UserRegisteredHandler = (user: UserDto) => void | Promise<void>;
+
 export class IdentityService {
   constructor(
     private readonly prisma: PrismaClient,
     private readonly otpService: OtpService,
-    private readonly jwtService: JwtService
+    private readonly jwtService: JwtService,
+    private readonly onUserRegistered?: UserRegisteredHandler
   ) {}
 
   async sendOtp(rawMsisdn: string): Promise<OtpSendResult> {
@@ -72,7 +75,11 @@ export class IdentityService {
       },
     });
 
-    return toUserDto(user);
+    const dto = toUserDto(user);
+    if (this.onUserRegistered) {
+      await this.onUserRegistered(dto);
+    }
+    return dto;
   }
 
   async getByMsisdn(rawMsisdn: string): Promise<UserDto> {

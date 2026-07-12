@@ -7,7 +7,7 @@
 - **Phase:** Sprint 3 — Enrolment + content + WA inbound
 - **Active sprint:** Sprint 3
 - **Last updated:** 2026-07-11
-- **Last agent:** Cursor — S3-12 keyword parser
+- **Last agent:** Cursor — VasPro SMS + welcome-back
 
 ## Completed
 
@@ -83,10 +83,12 @@
 - [x] **S3-11** — Meta WA webhook GET hub challenge + POST ingest + `webhook_events` idempotency
 - [x] **S3-12** — `parseKeyword` + `InboundKeywordHandler` (confirm read / DONE stub / HELP / STOP pause)
 - [x] **S3-14** — TC-02 USSD + keyword unit suite (`test:ussd`, `test:keywords`)
+- [x] **S3-13** — SMS outbox + VasPro adapter; OTP / reg welcome / enrolment / STOP / RESUME
+- [x] **USSD welcome-back** — personalized entry; paused enrolment resume path
 
 ## In Progress
 
-- **S3-13** — Enrolment confirmation outbox (dev log)
+- **S3-15** — Sprint 3 exit checklist + sandbox sign-off (SMS live with `VASPRO_API_KEY`)
 
 ## Blockers
 
@@ -94,7 +96,7 @@
 
 ## Next Actions (ordered)
 
-1. **S3-13** — Enrolment confirmation outbox
+1. Set `VASPRO_API_KEY` + sender ID; sandbox dial → receive OTP + enrolment SMS
 2. **S3-15** — Sprint 3 exit checklist + sandbox sign-off
 3. **TC-12** — Re-dial session resume (P2 backlog)
 
@@ -142,6 +144,26 @@
 | 2026-07-11 | **courses.slug** — unique slug for catalog lookup (`avocado-farming`) | Enables `findCourseBySlug`; S3-02 |
 
 | 2026-07-11 | **Lesson import** — `--allow-short` for stub publish (dev only); agronomist gate before pilot | GA-003 / S0-45 |
+
+| 2026-07-11 | **Phase 1 SMS = VasPro** — milestone SMS via outbox; WA prefer deferred to S4/S0-22 | Provider-agnostic `SmsAdapter` |
+
+### Session 2026-07-11 (VasPro SMS + welcome-back)
+
+**Agent:** Cursor
+
+**Worked on:** VasPro SMS milestones, outbox, USSD welcome-back / paused path
+
+**Completed:**
+
+- [x] `VasproSmsAdapter` + `notification_outbox` enqueue/send
+- [x] SMS on OTP, registration welcome, enrolment, STOP/RESUME
+- [x] USSD “Welcome back, {name}” + paused resume menu
+- [x] Docs: integrations + sms-fallback; `npm run test:sms`
+
+**Next actions:**
+
+1. Configure `VASPRO_API_KEY` for live SMS
+2. S3-15 sandbox sign-off
 
 ### Session 2026-07-11 (S3-12 / S3-14)
 
