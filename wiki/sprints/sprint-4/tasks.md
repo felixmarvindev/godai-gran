@@ -122,7 +122,7 @@ S4-01 INDEX
 ### S4-06 — Daily lesson cron (Mon–Fri 8:00 AM EAT)
 
 - **Epic:** E-15
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1

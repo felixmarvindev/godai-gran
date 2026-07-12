@@ -17,3 +17,23 @@ export { MemoryJobQueue } from "./memory-job-queue.js";
 export { BullmqJobQueue, redisConnectionFromUrl } from "./bullmq-job-queue.js";
 export { createJobQueue, type CreateJobQueueOptions } from "./create-job-queue.js";
 export { startNoopLessonWorker, enqueueNoopJob } from "./noop-worker.js";
+export {
+  enqueueDailyLessonDispatch,
+  enqueueLessonPushJobs,
+  formatDateKeyInTimeZone,
+  type DispatchLessonsPayload,
+  type PushLessonUserPayload,
+} from "./lesson-dispatch.js";
+export {
+  DEFAULT_LESSON_CRON,
+  parseLessonCronConfig,
+  startLessonCron,
+  type LessonCronConfig,
+  type LessonCronHandle,
+} from "./lesson-cron.js";
+export {
+  startLessonDispatchWorker,
+  startLessonPushWorker,
+  type ListActiveEnrolmentUserIds,
+  type PushLessonForUser,
+} from "./lesson-workers.js";

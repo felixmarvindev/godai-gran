@@ -12,6 +12,10 @@
     "@godai/gran": "*",
     "@godai/platform-kernel": "*",
     "bullmq": "^5.80.2",
-    "ioredis": "^5.11.1"
+    "ioredis": "^5.11.1",
+    "node-cron": "^4.6.0"
+  },
+  "devDependencies": {
+    "@types/node-cron": "^3.0.11"
   }
 }

@@ -30,10 +30,13 @@ import {
 } from "./whatsapp/keyword-ports.js";
 import { createSmsNotificationHooks } from "./notifications/sms-hooks.js";
 import { parseSmsAllowlist } from "./notifications/sms-allowlist.js";
+import { startLessonScheduler } from "./scheduler/start-lesson-scheduler.js";
 
 export interface CreateAppOptions {
   ussdEngine?: UssdEngine;
   smsAdapter?: SmsAdapter | null;
+  /** When false, never start lesson cron (tests). Default: start if LESSON_CRON_ENABLED. */
+  startLessonCron?: boolean;
 }
 
 function createSmsAdapterFromEnv(env: Env): SmsAdapter | null {
@@ -140,5 +143,15 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
   app.use("/v1", v1);
 
   app.use(errorHandler);
+
+  if (options?.startLessonCron !== false && env.NODE_ENV !== "test") {
+    startLessonScheduler({
+      env,
+      prisma,
+      smsAdapter,
+      allowlistPolicy,
+    });
+  }
+
   return app;
 }

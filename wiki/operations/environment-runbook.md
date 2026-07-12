@@ -53,6 +53,21 @@ curl http://localhost:3000/health
 - Never commit `.env` — only `.env.example`.
 - Lesson content in `wiki/content/` is **seed/reference**; runtime content lives in PostgreSQL.
 
+### Lesson cron (Sprint 4 / Gate 2)
+
+Daily lesson fan-out is **opt-in** so local API boots do not enqueue pushes by accident.
+
+| Env                   | Default                             | Purpose                                            |
+| --------------------- | ----------------------------------- | -------------------------------------------------- |
+| `LESSON_CRON_ENABLED` | off (`false` / unset)               | Set `true` on staging/prod to start cron + workers |
+| `LESSON_CRON`         | `0 8 * * 1-5`                       | node-cron: minute hour; Mon–Fri 08:00              |
+| `LESSON_TZ`           | `Africa/Nairobi`                    | IANA timezone for the schedule                     |
+| `QUEUE_BACKEND`       | `redis` if `REDIS_URL`, else memory | BullMQ vs in-memory (tests)                        |
+
+Flow: cron → enqueue `dispatch_lessons` on `scheduler:lessons` → worker fans out `push_lesson_user` on `notifications:bulk` (one job per active enrolment). Weekends are a no-op even if cron is misconfigured for Sat/Sun.
+
+For Gate 2 without waiting for 08:00, use the manual dispatch endpoint (S4-07).
+
 ---
 
 ## Local dev → public subdomain (no VPS deploy)

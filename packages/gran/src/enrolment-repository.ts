@@ -86,6 +86,16 @@ export class EnrolmentRepository {
       throw error;
     }
   }
+
+  /** Distinct user IDs with at least one active enrolment (daily lesson fan-out). */
+  async listActiveEnrolmentUserIds(): Promise<string[]> {
+    const rows = await this.prisma.enrolment.findMany({
+      where: { status: "active" },
+      select: { userId: true },
+      distinct: ["userId"],
+    });
+    return rows.map((r) => r.userId);
+  }
 }
 
 function isUniqueConstraintError(error: unknown): boolean {

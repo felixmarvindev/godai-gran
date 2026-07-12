@@ -22,6 +22,14 @@ const envSchema = z.object({
    * In production: empty = allow all; if set, only listed numbers.
    */
   SMS_ALLOWLIST: z.string().optional(),
+  /** Enable Mon–Fri lesson cron (default off — set true on staging/prod). */
+  LESSON_CRON_ENABLED: z.string().optional(),
+  /** node-cron expression; default `0 8 * * 1-5` (08:00 Mon–Fri). */
+  LESSON_CRON: z.string().optional(),
+  /** IANA TZ for lesson cron; default Africa/Nairobi. */
+  LESSON_TZ: z.string().optional(),
+  /** memory | redis — default redis when REDIS_URL set. */
+  QUEUE_BACKEND: z.enum(["memory", "redis"]).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
