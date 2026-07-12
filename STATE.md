@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Sprint 6 complete — ready for Sprint 7 (UAT / Gate 4)
-- **Active sprint:** Sprint 6 (exit signed)
+- **Phase:** Sprint 7 — QA, UAT, Pilot
+- **Active sprint:** Sprint 7
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S6-13/S6-14 test:cert + exit
+- **Last agent:** Cursor — S7-01/S7-02 Sprint 7 + Gate 4 scorecard
 
 ## Completed
 
@@ -129,21 +129,24 @@
 - [x] **S6-12** — Admin lesson/quiz content patch + publish
 - [x] **S6-13** — `npm run test:cert` (41 passed) + runbook
 - [x] **S6-14** — Sprint 6 exit checklist signed (Gate 4 UAT → Sprint 7)
+- [x] **S7-01** — Sprint 7 tasks registered
+- [x] **S7-02** — Gate 4 UAT scorecard (`gate4-uat-scorecard.md`)
 
 ## In Progress
 
-- **Sprint 7** — E2E / UAT / Gate 4 pilot (not started)
+- **S7-03** — E2E critical-path automated suite
 
 ## Blockers
 
-- **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; pilot gate (OQ-07, OQ-08). Dev uses `--allow-short`.
-- **S0-22** Meta WA templates not approved — submit pack in `wiki/templates/whatsapp/`; runtime uses Graph API when token set, else outbox/dev log.
+- **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; pilot gate (OQ-07, OQ-08). Dev uses `--allow-short`. **Sprint 7 S7-04/S7-05** address for soft launch.
+- **S0-22** Meta WA templates not approved — submit pack in `wiki/templates/whatsapp/`; runtime uses Graph API when token set, else outbox/dev log. **Sprint 7 S7-06**.
 
 ## Next Actions (ordered)
 
-1. **Sprint 7** — plan UAT / Gate 4 (≥95% scenarios) + production deploy path
-2. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
-3. Content workstream — expand lessons past stubs (GA-003)
+1. **S7-03** — E2E critical-path suite (`npm run test:e2e`)
+2. **S7-04/S7-05** — Content publish + quiz MCQ completeness (parallel)
+3. **S7-06** — Meta WA template submission tracking
+4. **S7-07/S7-08** — Prod channel cutover + deploy smoke
 
 ## Decisions Log
 
@@ -204,7 +207,30 @@
 
 | 2026-07-12 | **Sprint 6 scoped** — cert PDF, eligibility, verify, USSD My Certificates, minimal admin | `wiki/sprints/sprint-6/tasks.md` |
 
+| 2026-07-12 | **Sprint 7 scoped** — Gate 4 UAT, E2E, content gate, prod deploy, 50-user soft launch | `wiki/sprints/sprint-7/tasks.md` |
+
 | 2026-07-12 | **Sprint 6 exit** — cert engine + admin P2; Gate 4 UAT deferred to Sprint 7 | `sprint-6-exit.md`; `npm run test:cert` |
+
+### Session 2026-07-12 (S7-01/S7-02)
+
+**Agent:** Cursor
+
+**Worked on:** Sprint 7 kickoff + Gate 4 scorecard
+
+**Completed:**
+
+- [x] `wiki/sprints/sprint-7/tasks.md` + exit stub + INDEX S7-01–S7-13
+- [x] `wiki/verification/gate4-uat-scorecard.md` (TC-01–26)
+
+**In progress:**
+
+- [ ] S7-03 E2E critical-path suite
+
+**Next actions:**
+
+1. S7-03 `test:e2e`
+2. S7-04/05 content (parallel)
+3. S7-06 Meta template tracking
 
 ### Session 2026-07-12 (S6-13/S6-14)
 

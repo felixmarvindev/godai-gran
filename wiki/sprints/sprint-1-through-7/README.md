@@ -40,6 +40,8 @@ Task breakdown: [`sprint-6/tasks.md`](../sprint-6/tasks.md)
 
 **QA, UAT, Pilot** — E2E tests, 10 farmer UAT, production deploy, 50-user soft launch.
 
+Task breakdown: [`sprint-7/tasks.md`](../sprint-7/tasks.md)
+
 ---
 
 When Sprint N starts: copy Sprint 0 task format into `wiki/sprints/sprint-N/tasks.md` and register in `tasks/INDEX.md`.
