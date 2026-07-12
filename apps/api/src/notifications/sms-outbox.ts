@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import type { SmsAdapter } from "@godai/channels";
+import { isSmsRecipientAllowed, type SmsAllowlistPolicy } from "./sms-allowlist.js";
 
 export type EnqueueSmsInput = {
   msisdn: string;
@@ -42,15 +43,21 @@ export async function enqueueSmsNotification(
   }
 }
 
+export type SendPendingSmsOptions = {
+  allowSkipWithoutAdapter?: boolean;
+  allowlistPolicy?: SmsAllowlistPolicy;
+};
+
 /**
  * Send a pending outbox row via SmsAdapter (inline Sprint-3 worker).
  * When adapter is null (no credentials), logs and marks sent in non-production.
+ * When allowlistPolicy blocks the MSISDN, skips live provider send (no spam).
  */
 export async function sendPendingSms(
   prisma: PrismaClient,
   outboxId: string,
   adapter: SmsAdapter | null,
-  options?: { allowSkipWithoutAdapter?: boolean }
+  options?: SendPendingSmsOptions
 ): Promise<void> {
   const row = await prisma.notificationOutbox.findUnique({ where: { id: outboxId } });
   if (!row || row.status !== "pending") {
@@ -61,6 +68,25 @@ export async function sendPendingSms(
     where: { id: outboxId },
     data: { attempts: { increment: 1 } },
   });
+
+  const policy = options?.allowlistPolicy;
+  if (policy && !isSmsRecipientAllowed(row.msisdn, policy)) {
+    console.info(
+      JSON.stringify({
+        level: "info",
+        message: "SMS suppressed (recipient not on SMS_ALLOWLIST)",
+        outboxId,
+        msisdn: row.msisdn,
+        templateId: row.templateId,
+        nodeEnv: policy.nodeEnv,
+      })
+    );
+    await prisma.notificationOutbox.update({
+      where: { id: outboxId },
+      data: { status: "sent" },
+    });
+    return;
+  }
 
   if (!adapter) {
     if (options?.allowSkipWithoutAdapter !== false) {
@@ -127,11 +153,12 @@ export async function sendPendingSms(
 export async function enqueueAndSendSms(
   prisma: PrismaClient,
   adapter: SmsAdapter | null,
-  input: EnqueueSmsInput
+  input: EnqueueSmsInput,
+  options?: SendPendingSmsOptions
 ): Promise<EnqueueSmsResult> {
   const result = await enqueueSmsNotification(prisma, input);
   if (result.isNew) {
-    await sendPendingSms(prisma, result.outboxId, adapter);
+    await sendPendingSms(prisma, result.outboxId, adapter, options);
   }
   return result;
 }

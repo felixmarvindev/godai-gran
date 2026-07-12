@@ -8,6 +8,15 @@ Transactional milestones send **SMS via VasPro** (even if WhatsApp opted-in). Pr
 **Outbox:** `notification_outbox` (`channel=sms`) then inline send  
 **Sender ID:** `GRAN` (env `VASPRO_SENDER_ID`)
 
+### SMS allowlist (anti-spam)
+
+| Env                      | `NODE_ENV=development` / `test`              | `NODE_ENV=production`        |
+| ------------------------ | -------------------------------------------- | ---------------------------- |
+| `SMS_ALLOWLIST` empty    | **No live sends** (outbox logged/suppressed) | Send to any MSISDN           |
+| `SMS_ALLOWLIST=+2547…,…` | Live send **only** if recipient is listed    | Live send **only** if listed |
+
+Put your sandbox/test handsets on `SMS_ALLOWLIST` so OTP and enrolment SMS still arrive during local/AT sandbox work. Integration tests do not need the list when `smsAdapter: null`.
+
 ## Milestone SMS matrix
 
 | ID  | When                                              | Logical template                 | Personalization        |

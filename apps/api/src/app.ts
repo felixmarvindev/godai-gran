@@ -29,6 +29,7 @@ import {
   createPrismaLessonLogPort,
 } from "./whatsapp/keyword-ports.js";
 import { createSmsNotificationHooks } from "./notifications/sms-hooks.js";
+import { parseSmsAllowlist } from "./notifications/sms-allowlist.js";
 
 export interface CreateAppOptions {
   ussdEngine?: UssdEngine;
@@ -52,7 +53,11 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
   const env = { ...baseEnv, ...envOverride };
   const smsAdapter =
     options?.smsAdapter !== undefined ? options.smsAdapter : createSmsAdapterFromEnv(env);
-  const smsHooks = createSmsNotificationHooks(prisma, smsAdapter);
+  const allowlistPolicy = {
+    nodeEnv: env.NODE_ENV,
+    allowlist: parseSmsAllowlist(env.SMS_ALLOWLIST),
+  };
+  const smsHooks = createSmsNotificationHooks(prisma, smsAdapter, allowlistPolicy);
 
   const jwtService = new JwtService(env.JWT_SECRET);
   const otpService = createOtpService(env.REDIS_URL, env.NODE_ENV, (msisdn, code) =>

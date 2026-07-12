@@ -16,6 +16,12 @@ const envSchema = z.object({
   VASPRO_SENDER_ID: z.string().default("GRAN"),
   VASPRO_CALLBACK_URL: z.string().optional(),
   DEFAULT_SMS_PROVIDER: z.string().default("vaspro"),
+  /**
+   * Comma-separated MSISDNs allowed for live SMS.
+   * In development/test: empty = never call provider (prevents spam).
+   * In production: empty = allow all; if set, only listed numbers.
+   */
+  SMS_ALLOWLIST: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
