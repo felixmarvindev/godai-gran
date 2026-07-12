@@ -19,3 +19,5 @@ export const JOB_TYPE_DISPATCH_LESSONS = "dispatch_lessons" as const;
 export const JOB_TYPE_PUSH_LESSON_USER = "push_lesson_user" as const;
 export const JOB_TYPE_SCAN_LESSON_REMINDERS = "scan_lesson_reminders" as const;
 export const JOB_TYPE_REMIND_LESSON_USER = "remind_lesson_user" as const;
+export const JOB_TYPE_SCAN_QUIZ_REMINDERS = "scan_quiz_reminders" as const;
+export const JOB_TYPE_REMIND_QUIZ_USER = "remind_quiz_user" as const;

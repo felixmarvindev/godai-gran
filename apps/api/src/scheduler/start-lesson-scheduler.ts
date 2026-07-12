@@ -20,6 +20,10 @@ import {
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
 import { pushLessonToUser } from "../notifications/lesson-push.js";
 import { remindLessonToUser } from "../notifications/lesson-reminder.js";
+import {
+  createListEligibleQuizReminders,
+  remindQuizToUser,
+} from "../notifications/quiz-reminder.js";
 import type { Env } from "../env.js";
 
 export type LessonSchedulerHandles = {
@@ -31,7 +35,7 @@ export type LessonSchedulerHandles = {
 
 /**
  * Boot lesson cron + queue workers when LESSON_CRON_ENABLED.
- * Cron enqueues daily dispatch + reminder scan; workers fan-out and push/remind.
+ * Cron enqueues daily dispatch + lesson/quiz reminder scans; workers fan-out and push/remind.
  */
 export function startLessonScheduler(options: {
   env: Env;
@@ -75,12 +79,15 @@ export function startLessonScheduler(options: {
     lessonLogRepo
   );
 
+  const listEligibleQuizReminders = createListEligibleQuizReminders(options.prisma);
+
   const workers: JobWorkerHandle[] = [
     startLessonDispatchWorker(queue, () => enrolmentRepo.listActiveEnrolmentUserIds(), {
       listUnconfirmedLessonLogIds: async (cutoff) => {
         const logs = await lessonLogRepo.listUnconfirmedDeliveriesOlderThan(cutoff);
         return logs.map((l) => l.id);
       },
+      listEligibleQuizReminders,
     }),
     startLessonPushWorker(
       queue,
@@ -107,6 +114,15 @@ export function startLessonScheduler(options: {
             { whatsappSender: options.whatsappSender ?? null }
           );
         },
+        remindQuiz: async (userId, courseId, weekNumber) => {
+          await remindQuizToUser(
+            options.prisma,
+            options.smsAdapter,
+            options.allowlistPolicy,
+            { userId, courseId, weekNumber },
+            { whatsappSender: options.whatsappSender ?? null }
+          );
+        },
       }
     ),
   ];
@@ -117,12 +133,14 @@ export function startLessonScheduler(options: {
         JSON.stringify({
           level: "info",
           message: result.dispatch.skippedWeekend
-            ? "Lesson cron: weekend (dispatch skipped); reminder scan enqueued"
-            : "Lesson cron enqueued daily dispatch + reminder scan",
+            ? "Lesson cron: weekend (dispatch skipped); reminder scans enqueued"
+            : "Lesson cron enqueued daily dispatch + lesson/quiz reminder scans",
           dateKey: result.dispatch.dateKey,
           dispatchJobId: result.dispatch.jobId || null,
           reminderJobId: result.reminders.jobId,
           reminderCutoff: result.reminders.cutoff.toISOString(),
+          quizReminderJobId: result.quizReminders.jobId,
+          quizReminderCutoff: result.quizReminders.cutoff.toISOString(),
           timeZone: cronConfig.timeZone,
         })
       );

@@ -126,7 +126,7 @@ describe.runIf(runIntegration)("Gate 3 / TC-06 TC-07 TC-08 TC-11 (S5-13)", () =>
     const notify = await notifyQuizUnlock(
       prisma,
       {
-        send: async () => ({ providerMessageId: "gate3-unlock" }),
+        send: async () => ({ status: "sent" as const, providerMessageId: "gate3-unlock" }),
       },
       { nodeEnv: "test", allowlist: [TEST_MSISDN] },
       { userId, courseId, weekNumber: 1 }

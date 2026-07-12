@@ -12,6 +12,8 @@ export {
   JOB_TYPE_PUSH_LESSON_USER,
   JOB_TYPE_SCAN_LESSON_REMINDERS,
   JOB_TYPE_REMIND_LESSON_USER,
+  JOB_TYPE_SCAN_QUIZ_REMINDERS,
+  JOB_TYPE_REMIND_QUIZ_USER,
   type SchedulerQueueName,
 } from "./queue-names.js";
 
@@ -33,6 +35,13 @@ export {
   type RemindLessonUserPayload,
 } from "./lesson-reminders.js";
 export {
+  enqueueQuizReminderScan,
+  enqueueQuizReminderJobs,
+  type ScanQuizRemindersPayload,
+  type RemindQuizUserPayload,
+  type QuizReminderJobTarget,
+} from "./quiz-reminders.js";
+export {
   DEFAULT_LESSON_CRON,
   parseLessonCronConfig,
   startLessonCron,
@@ -45,6 +54,8 @@ export {
   startLessonPushWorker,
   type ListActiveEnrolmentUserIds,
   type ListUnconfirmedLessonLogIds,
+  type ListEligibleQuizReminders,
   type PushLessonForUser,
   type RemindLessonForLog,
+  type RemindQuizForUser,
 } from "./lesson-workers.js";

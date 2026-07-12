@@ -65,7 +65,7 @@ Daily lesson fan-out is **opt-in** so local API boots do not enqueue pushes by a
 | `QUEUE_BACKEND`       | `redis` if `REDIS_URL`, else memory | BullMQ vs in-memory (tests)                                      |
 | `LESSON_DISPATCH_KEY` | unset                               | Required for manual dispatch in **production**                   |
 
-Flow: cron → enqueue `dispatch_lessons` on `scheduler:lessons` → worker fans out `push_lesson_user` on `notifications:bulk` (one job per active enrolment). Weekends are a no-op even if cron is misconfigured for Sat/Sun.
+Flow: cron → enqueue `dispatch_lessons` on `scheduler:lessons` → worker fans out `push_lesson_user` on `notifications:bulk` (one job per active enrolment). Same cron tick also enqueues `scan_lesson_reminders` + `scan_quiz_reminders`. Weekends are a no-op for dispatch even if cron is misconfigured for Sat/Sun.
 
 **Manual Gate 2** (no wait for 08:00):
 
@@ -94,6 +94,8 @@ npm run test:quiz   # alias: npm run test:gate3
 ```
 
 Covers: unlock after 5 delivered lessons + unlock notify, pass 4/5 advances week, fail then retake pass (max 2 attempts), My Progress matches DB (`apps/api/src/gate3.integration.test.ts` + quiz/progress unit suites).
+
+**Quiz reminder (S5-09):** daily cron also scans unlocked-but-not-passed quizzes older than 3 days (`gran_quiz_reminder_v1`); skips paused / passed / max attempts.
 
 ---
 

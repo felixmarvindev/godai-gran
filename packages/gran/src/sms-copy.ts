@@ -135,12 +135,20 @@ export type QuizResultFailTemplatePayload = {
   preview: string;
 };
 
+export type QuizReminderTemplatePayload = {
+  templateName: "gran_quiz_reminder_v1";
+  languageCode: "en";
+  bodyParameters: [string, string];
+  preview: string;
+};
+
 export type WhatsAppTemplatePayload =
   | LessonDeliveryTemplatePayload
   | LessonReminderTemplatePayload
   | QuizUnlockTemplatePayload
   | QuizResultPassTemplatePayload
-  | QuizResultFailTemplatePayload;
+  | QuizResultFailTemplatePayload
+  | QuizReminderTemplatePayload;
 
 export function serializeWhatsAppOutboxBody(payload: WhatsAppTemplatePayload): string {
   return JSON.stringify(payload);
@@ -196,6 +204,14 @@ export function parseWhatsAppOutboxBody(body: string): WhatsAppTemplatePayload |
         templateName: "gran_quiz_result_fail_v1",
         languageCode: "en",
         bodyParameters: params as [string, string, string, string],
+        preview,
+      };
+    }
+    if (obj.templateName === "gran_quiz_reminder_v1" && params.length === 2) {
+      return {
+        templateName: "gran_quiz_reminder_v1",
+        languageCode: "en",
+        bodyParameters: params as [string, string],
         preview,
       };
     }
@@ -331,6 +347,28 @@ export function buildQuizResultFailTemplatePayload(input: {
     templateName: "gran_quiz_result_fail_v1",
     languageCode: "en",
     bodyParameters: [name, week, scoreLabel, retakes],
+    preview,
+  };
+}
+
+/** SMS 3-day quiz reminder (S5-09 / gran_quiz_reminder_v1). */
+export function buildQuizReminderSms(input: { fullName: string; weekNumber: number }): string {
+  const name = firstNameFromFullName(input.fullName);
+  return `Hi ${name}, Week ${input.weekNumber} quiz waiting. Dial *384# → Take Quiz.`;
+}
+
+/** gran_quiz_reminder_v1: {{1}} name, {{2}} week. */
+export function buildQuizReminderTemplatePayload(input: {
+  fullName: string;
+  weekNumber: number;
+}): QuizReminderTemplatePayload {
+  const name = firstNameFromFullName(input.fullName);
+  const week = String(input.weekNumber);
+  const preview = `Hi ${name}, Week ${week} quiz waiting. Dial *384# → Take Quiz.`;
+  return {
+    templateName: "gran_quiz_reminder_v1",
+    languageCode: "en",
+    bodyParameters: [name, week],
     preview,
   };
 }

@@ -3,6 +3,7 @@ import type { JobQueue } from "@godai/platform-kernel";
 import { LESSON_SCHEDULE_TZ } from "@godai/gran";
 import { enqueueDailyLessonDispatch } from "./lesson-dispatch.js";
 import { enqueueLessonReminderScan } from "./lesson-reminders.js";
+import { enqueueQuizReminderScan } from "./quiz-reminders.js";
 
 export const DEFAULT_LESSON_CRON = "0 8 * * 1-5" as const;
 
@@ -16,6 +17,7 @@ export type LessonCronConfig = {
 export type LessonCronTickResult = {
   dispatch: Awaited<ReturnType<typeof enqueueDailyLessonDispatch>>;
   reminders: Awaited<ReturnType<typeof enqueueLessonReminderScan>>;
+  quizReminders: Awaited<ReturnType<typeof enqueueQuizReminderScan>>;
 };
 
 export type LessonCronHandle = {
@@ -40,7 +42,7 @@ export function parseLessonCronConfig(env: {
 }
 
 /**
- * Start node-cron: daily lesson dispatch (weekdays) + reminder scan (every tick).
+ * Start node-cron: daily lesson dispatch (weekdays) + lesson/quiz reminder scans.
  * Note: default expression is Mon–Fri; set LESSON_CRON to include weekends if
  * Sunday reminders after Thursday delivery are required in production.
  */
@@ -71,7 +73,10 @@ export function startLessonCron(
           const reminders = await enqueueLessonReminderScan(queue, {
             timeZone: config.timeZone,
           });
-          options?.onTick?.({ dispatch, reminders });
+          const quizReminders = await enqueueQuizReminderScan(queue, {
+            timeZone: config.timeZone,
+          });
+          options?.onTick?.({ dispatch, reminders, quizReminders });
         } catch (error) {
           options?.onError?.(error);
         }

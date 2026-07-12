@@ -24,7 +24,7 @@
 - [x] Unlock / result templates via outbox (Meta or SMS / dev log) — `quiz-unlock.test.ts` / `quiz-result.test.ts`
 - [x] USSD Take Quiz from main menu — `quiz-handler.test.ts` (S5-06/S5-07)
 - [x] Keyword `QUIZ` / `DONE` paths — `inbound-keyword-handler.test.ts` (S5-08 / S5-12)
-- [ ] Quiz reminder skips passed / paused / max attempts — **deferred** with S5-09 (P2)
+- [x] Quiz reminder skips passed / paused / max attempts — S5-09 (`quiz-reminder.test.ts`)
 
 ---
 
@@ -34,7 +34,7 @@
 - [ ] TC-09 full admin remediation UI
 - [ ] All quiz MCQ copy finalized (content / GA-031)
 - [ ] Meta interactive quiz if USSD-first accepted
-- [ ] S5-09 3-day quiz reminder job (P2)
+- [x] S5-09 3-day quiz reminder job (P2) — completed 2026-07-12
 
 ---
 

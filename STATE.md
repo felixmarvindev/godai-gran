@@ -5,9 +5,9 @@
 ## Current Status
 
 - **Phase:** Sprint 5 complete — Gate 3 passed; Sprint 6 next (certification)
-- **Active sprint:** Sprint 5 (exit signed; S5-09 P2 open)
+- **Active sprint:** Sprint 5 (exit signed; all P1 + S5-09 done)
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S5-13/S5-14 Gate 3 exit
+- **Last agent:** Cursor — S5-09 quiz reminder
 
 ## Completed
 
@@ -114,10 +114,11 @@
 - [x] **S5-12** — Assignment DONE keyword → `assignments.submitted`
 - [x] **S5-13** — Gate 3 tests TC-06/07/08/11 (`npm run test:quiz`)
 - [x] **S5-14** — Sprint 5 exit / Gate 3 sign-off
+- [x] **S5-09** — 3-day quiz reminder job (`gran_quiz_reminder_v1`)
 
 ## In Progress
 
-- **S5-09** — 3-day quiz reminder job (P2, optional)
+- Sprint 6 planning (certification / Gate 4)
 
 ## Blockers
 
@@ -127,9 +128,8 @@
 ## Next Actions (ordered)
 
 1. **Sprint 6** — certification eligibility + PDF (Gate 4)
-2. **S5-09** — 3-day quiz reminder job (P2, optional)
-3. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
-4. Lesson content 160–300 words (GA-003)
+2. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
+3. Lesson content 160–300 words (GA-003)
 
 ## Decisions Log
 
@@ -187,6 +187,27 @@
 | 2026-07-12 | **Gate 3 passed** — unlock/pass/retake/progress via `npm run test:quiz` (32); unit 267 | `sprint-5-exit.md`; TC-06/07/08/11 |
 
 | 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
+
+### Session 2026-07-12 (S5-09)
+
+**Agent:** Cursor
+
+**Worked on:** S5-09 3-day quiz reminder job
+
+**Completed:**
+
+- [x] `gran_quiz_reminder_v1` SMS/WA copy + idempotency keys
+- [x] Eligibility: unlocked ≥3 days, skip paused/passed/max attempts
+- [x] Cron `scan_quiz_reminders` + `remind_quiz_user` fan-out
+- [x] Unit tests (eligibility, scheduler, notify)
+
+**In progress:**
+
+- [ ] Sprint 6 certification
+
+**Next actions:**
+
+1. Sprint 6 — certificate eligibility + PDF (Gate 4)
 
 ### Session 2026-07-12 (S5-13/S5-14)
 

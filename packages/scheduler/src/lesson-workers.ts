@@ -3,7 +3,9 @@ import {
   JOB_TYPE_DISPATCH_LESSONS,
   JOB_TYPE_PUSH_LESSON_USER,
   JOB_TYPE_REMIND_LESSON_USER,
+  JOB_TYPE_REMIND_QUIZ_USER,
   JOB_TYPE_SCAN_LESSON_REMINDERS,
+  JOB_TYPE_SCAN_QUIZ_REMINDERS,
   QUEUE_NOTIFICATIONS_BULK,
   QUEUE_SCHEDULER_LESSONS,
 } from "./queue-names.js";
@@ -17,6 +19,12 @@ import {
   type RemindLessonUserPayload,
   type ScanLessonRemindersPayload,
 } from "./lesson-reminders.js";
+import {
+  enqueueQuizReminderJobs,
+  type QuizReminderJobTarget,
+  type RemindQuizUserPayload,
+  type ScanQuizRemindersPayload,
+} from "./quiz-reminders.js";
 
 export type ListActiveEnrolmentUserIds = () => Promise<string[]>;
 
@@ -26,8 +34,17 @@ export type ListUnconfirmedLessonLogIds = (cutoff: Date) => Promise<string[]>;
 
 export type RemindLessonForLog = (lessonLogId: string, dateKey: string) => Promise<void>;
 
+export type ListEligibleQuizReminders = (cutoff: Date) => Promise<QuizReminderJobTarget[]>;
+
+export type RemindQuizForUser = (
+  userId: string,
+  courseId: string,
+  weekNumber: number,
+  dateKey: string
+) => Promise<void>;
+
 /**
- * Worker: dispatch_lessons → fan-out push; scan_lesson_reminders → fan-out remind.
+ * Worker: dispatch_lessons → fan-out push; scan_*_reminders → fan-out remind.
  * Single handler per queue (MemoryJobQueue / BullMQ).
  */
 export function startLessonDispatchWorker(
@@ -36,6 +53,7 @@ export function startLessonDispatchWorker(
   options?: {
     concurrency?: number;
     listUnconfirmedLessonLogIds?: ListUnconfirmedLessonLogIds;
+    listEligibleQuizReminders?: ListEligibleQuizReminders;
   }
 ): JobWorkerHandle {
   return queue.process(
@@ -53,6 +71,14 @@ export function startLessonDispatchWorker(
         if (!list) return;
         const lessonLogIds = await list(new Date(payload.cutoffIso));
         await enqueueLessonReminderJobs(queue, lessonLogIds, payload.dateKey, job.correlationId);
+        return;
+      }
+      if (job.jobType === JOB_TYPE_SCAN_QUIZ_REMINDERS) {
+        const payload = job.payload as ScanQuizRemindersPayload;
+        const list = options?.listEligibleQuizReminders;
+        if (!list) return;
+        const targets = await list(new Date(payload.cutoffIso));
+        await enqueueQuizReminderJobs(queue, targets, payload.dateKey, job.correlationId);
       }
     },
     { concurrency: options?.concurrency ?? 2 }
@@ -60,7 +86,7 @@ export function startLessonDispatchWorker(
 }
 
 /**
- * Worker: push_lesson_user + remind_lesson_user on notifications:bulk.
+ * Worker: push_lesson_user + remind_lesson_user + remind_quiz_user on notifications:bulk.
  */
 export function startLessonPushWorker(
   queue: JobQueue,
@@ -68,6 +94,7 @@ export function startLessonPushWorker(
   options?: {
     concurrency?: number;
     remindLesson?: RemindLessonForLog;
+    remindQuiz?: RemindQuizForUser;
   }
 ): JobWorkerHandle {
   return queue.process(
@@ -83,6 +110,13 @@ export function startLessonPushWorker(
         if (!remind) return;
         const payload = job.payload as RemindLessonUserPayload;
         await remind(payload.lessonLogId, payload.dateKey);
+        return;
+      }
+      if (job.jobType === JOB_TYPE_REMIND_QUIZ_USER) {
+        const remind = options?.remindQuiz;
+        if (!remind) return;
+        const payload = job.payload as RemindQuizUserPayload;
+        await remind(payload.userId, payload.courseId, payload.weekNumber, payload.dateKey);
       }
     },
     { concurrency: options?.concurrency ?? 5 }

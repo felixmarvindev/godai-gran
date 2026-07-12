@@ -87,6 +87,8 @@ export {
   buildQuizResultPassTemplatePayload,
   buildQuizResultFailSms,
   buildQuizResultFailTemplatePayload,
+  buildQuizReminderSms,
+  buildQuizReminderTemplatePayload,
   serializeWhatsAppOutboxBody,
   parseWhatsAppOutboxBody,
   WHATSAPP_LESSON_BODY_MAX,
@@ -100,6 +102,7 @@ export {
   type QuizUnlockTemplatePayload,
   type QuizResultPassTemplatePayload,
   type QuizResultFailTemplatePayload,
+  type QuizReminderTemplatePayload,
   type WhatsAppTemplatePayload,
 } from "./sms-copy.js";
 export {
@@ -108,14 +111,23 @@ export {
   QUIZ_UNLOCK_TEMPLATE_ID,
   QUIZ_RESULT_PASS_TEMPLATE_ID,
   QUIZ_RESULT_FAIL_TEMPLATE_ID,
+  QUIZ_REMINDER_TEMPLATE_ID,
   LESSON_REMINDER_DAYS,
+  QUIZ_REMINDER_DAYS,
   lessonDeliveryIdempotencyKey,
   lessonReminderIdempotencyKey,
   quizUnlockIdempotencyKey,
   quizResultIdempotencyKey,
+  quizReminderIdempotencyKey,
   lessonReminderCutoff,
+  quizReminderCutoff,
   resolveLessonPushChannel,
 } from "./lesson-channel-router.js";
+export {
+  listEligibleQuizReminderTargets,
+  resolveQuizUnlockedAt,
+  type QuizReminderTarget,
+} from "./quiz-reminder-eligibility.js";
 export {
   normalizeKeywordText,
   parseKeyword,

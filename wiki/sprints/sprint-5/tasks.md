@@ -163,7 +163,7 @@ S5-01 INDEX + exit stub
 ### S5-09 — 3-day quiz reminder job
 
 - **Epic:** E-17
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P2
@@ -171,6 +171,7 @@ S5-01 INDEX + exit stub
 - **Depends on:** S5-04, S4-05
 - **Spec refs:** `gran_quiz_reminder_v1`
 - **Done when:** Scan unlocked-but-not-passed quizzes older than 3 days; skip paused / already passed / max attempts; fan-out reminder; unit tests
+- **Signed:** 2026-07-12 — `remindQuizToUser` + cron `scan_quiz_reminders`; skips paused/passed/max attempts
 
 ### S5-10 — My Progress service + USSD screen
 

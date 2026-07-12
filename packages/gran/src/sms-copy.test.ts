@@ -8,6 +8,8 @@ import {
   buildOtpSms,
   buildQuizResultFailSms,
   buildQuizResultPassTemplatePayload,
+  buildQuizReminderSms,
+  buildQuizReminderTemplatePayload,
   buildQuizUnlockSms,
   buildQuizUnlockTemplatePayload,
   buildRegistrationWelcomeSms,
@@ -123,6 +125,17 @@ describe("sms-copy", () => {
       attemptsRemaining: 1,
     });
     expect(failSms).toContain("1 retake left");
+  });
+
+  it("builds quiz reminder SMS and WA template", () => {
+    const sms = buildQuizReminderSms({ fullName: "Jane Muranga", weekNumber: 2 });
+    expect(sms).toContain("Week 2 quiz waiting");
+    const wa = buildQuizReminderTemplatePayload({ fullName: "Jane Muranga", weekNumber: 2 });
+    expect(wa.templateName).toBe("gran_quiz_reminder_v1");
+    expect(wa.bodyParameters).toEqual(["Jane", "2"]);
+    expect(parseWhatsAppOutboxBody(serializeWhatsAppOutboxBody(wa))?.templateName).toBe(
+      "gran_quiz_reminder_v1"
+    );
   });
 
   it("computes reminder cutoff 3 days before now", () => {
