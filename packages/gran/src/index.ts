@@ -20,7 +20,16 @@ export {
   type CatalogCategory,
   type CourseListItem,
 } from "./course-catalog-service.js";
-export type { CourseDto, CreateEnrolmentInput, EnrolmentDto } from "./types.js";
+export { LessonRepository } from "./lesson-repository.js";
+export { LessonLogRepository } from "./lesson-log-repository.js";
+export type {
+  CourseDto,
+  CreateDeliveryLogInput,
+  CreateEnrolmentInput,
+  EnrolmentDto,
+  LessonDto,
+  LessonLogDto,
+} from "./types.js";
 export { chunkLessonForUssd, countWords } from "./lesson-chunk.js";
 export {
   LESSON_WORD_COUNT_MAX,

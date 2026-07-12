@@ -1,5 +1,10 @@
 import type { PrismaClient } from "@prisma/client";
-import type { EnrolmentPausePort, KeywordHandlerUserLookup, LessonLogPort } from "@godai/gran";
+import {
+  LessonLogRepository,
+  type EnrolmentPausePort,
+  type KeywordHandlerUserLookup,
+  type LessonLogPort,
+} from "@godai/gran";
 
 export function createPrismaKeywordUserLookup(prisma: PrismaClient): KeywordHandlerUserLookup {
   return {
@@ -14,25 +19,7 @@ export function createPrismaKeywordUserLookup(prisma: PrismaClient): KeywordHand
 }
 
 export function createPrismaLessonLogPort(prisma: PrismaClient): LessonLogPort {
-  return {
-    async confirmLatestDeliveredRead(userId) {
-      const log = await prisma.lessonLog.findFirst({
-        where: { userId, deliveredAt: { not: null } },
-        orderBy: { deliveredAt: "desc" },
-      });
-      if (!log) {
-        return null;
-      }
-      if (log.readConfirmedAt) {
-        return { lessonLogId: log.id };
-      }
-      await prisma.lessonLog.update({
-        where: { id: log.id },
-        data: { readConfirmedAt: new Date() },
-      });
-      return { lessonLogId: log.id };
-    },
-  };
+  return new LessonLogRepository(prisma);
 }
 
 export function createPrismaEnrolmentPausePort(prisma: PrismaClient): EnrolmentPausePort {

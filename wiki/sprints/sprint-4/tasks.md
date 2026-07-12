@@ -74,7 +74,7 @@ S4-01 INDEX
 ### S4-02 — Lesson + LessonLog repositories (`packages/gran`)
 
 - **Epic:** E-15
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
