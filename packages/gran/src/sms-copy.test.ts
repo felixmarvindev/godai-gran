@@ -6,8 +6,14 @@ import {
   buildLessonReminderSms,
   buildLessonReminderTemplatePayload,
   buildOtpSms,
+  buildQuizResultFailSms,
+  buildQuizResultPassTemplatePayload,
+  buildQuizUnlockSms,
+  buildQuizUnlockTemplatePayload,
   buildRegistrationWelcomeSms,
   firstNameFromFullName,
+  parseWhatsAppOutboxBody,
+  serializeWhatsAppOutboxBody,
   WHATSAPP_LESSON_BODY_MAX,
 } from "./sms-copy.js";
 import { lessonReminderCutoff, LESSON_REMINDER_DAYS } from "./lesson-channel-router.js";
@@ -81,6 +87,42 @@ describe("sms-copy", () => {
     });
     expect(wa.templateName).toBe("gran_lesson_reminder_v1");
     expect(wa.bodyParameters).toEqual(["Jane", "Intro", "Week 1 Day 1"]);
+  });
+
+  it("builds quiz unlock SMS and WA template", () => {
+    const sms = buildQuizUnlockSms({
+      fullName: "Jane Muranga",
+      weekNumber: 1,
+      courseTitle: "Commercial Avocado Farming",
+    });
+    expect(sms).toContain("quiz unlocked");
+    const wa = buildQuizUnlockTemplatePayload({
+      fullName: "Jane Muranga",
+      weekNumber: 1,
+      courseTitle: "Commercial Avocado Farming",
+    });
+    expect(wa.templateName).toBe("gran_quiz_unlock_v1");
+    expect(wa.bodyParameters).toEqual(["Jane", "1", "Commercial Avocado Farming"]);
+    expect(parseWhatsAppOutboxBody(serializeWhatsAppOutboxBody(wa))?.templateName).toBe(
+      "gran_quiz_unlock_v1"
+    );
+  });
+
+  it("builds quiz result pass/fail copy", () => {
+    const pass = buildQuizResultPassTemplatePayload({
+      fullName: "Jane Muranga",
+      weekNumber: 1,
+      score: 4,
+      nextWeek: 2,
+    });
+    expect(pass.bodyParameters).toEqual(["Jane", "1", "4/5", "2"]);
+    const failSms = buildQuizResultFailSms({
+      fullName: "Jane Muranga",
+      weekNumber: 1,
+      score: 2,
+      attemptsRemaining: 1,
+    });
+    expect(failSms).toContain("1 retake left");
   });
 
   it("computes reminder cutoff 3 days before now", () => {

@@ -98,7 +98,7 @@ S5-01 INDEX + exit stub
 ### S5-04 — Quiz unlock notification after 5th lesson
 
 - **Epic:** E-17
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -106,11 +106,12 @@ S5-01 INDEX + exit stub
 - **Depends on:** S5-03, S4-04
 - **Spec refs:** TC-06; WA-08; `gran_quiz_unlock_v1`
 - **Done when:** After week’s 5th successful delivery (or confirm), enqueue unlock notify (WA template / SMS / outbox); idempotent per user+week; unit or integration test
+- **Signed:** 2026-07-12 — `notifyQuizUnlock` + day-5 hook in `pushLessonToUser`
 
 ### S5-05 — Quiz result templates (pass / fail)
 
 - **Epic:** E-17
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -118,6 +119,7 @@ S5-01 INDEX + exit stub
 - **Depends on:** S5-03, S4-08
 - **Spec refs:** `gran_quiz_result_pass_v1`, `gran_quiz_result_fail_v1`; WA-10/11
 - **Done when:** On attempt complete, send pass or fail template via outbox/Meta (dev log without credentials); includes score + retakes remaining on fail
+- **Signed:** 2026-07-12 — `notifyQuizResult` (wire to USSD/WA submit in S5-06/S5-08)
 
 ### S5-06 — USSD quiz flow (5 MCQ)
 

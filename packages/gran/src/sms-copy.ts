@@ -114,15 +114,39 @@ export type LessonReminderTemplatePayload = {
   preview: string;
 };
 
-export function serializeWhatsAppOutboxBody(
-  payload: LessonDeliveryTemplatePayload | LessonReminderTemplatePayload
-): string {
+export type QuizUnlockTemplatePayload = {
+  templateName: "gran_quiz_unlock_v1";
+  languageCode: "en";
+  bodyParameters: [string, string, string];
+  preview: string;
+};
+
+export type QuizResultPassTemplatePayload = {
+  templateName: "gran_quiz_result_pass_v1";
+  languageCode: "en";
+  bodyParameters: [string, string, string, string];
+  preview: string;
+};
+
+export type QuizResultFailTemplatePayload = {
+  templateName: "gran_quiz_result_fail_v1";
+  languageCode: "en";
+  bodyParameters: [string, string, string, string];
+  preview: string;
+};
+
+export type WhatsAppTemplatePayload =
+  | LessonDeliveryTemplatePayload
+  | LessonReminderTemplatePayload
+  | QuizUnlockTemplatePayload
+  | QuizResultPassTemplatePayload
+  | QuizResultFailTemplatePayload;
+
+export function serializeWhatsAppOutboxBody(payload: WhatsAppTemplatePayload): string {
   return JSON.stringify(payload);
 }
 
-export function parseWhatsAppOutboxBody(
-  body: string
-): LessonDeliveryTemplatePayload | LessonReminderTemplatePayload | null {
+export function parseWhatsAppOutboxBody(body: string): WhatsAppTemplatePayload | null {
   try {
     const parsed = JSON.parse(body) as unknown;
     if (typeof parsed !== "object" || parsed === null) return null;
@@ -133,20 +157,46 @@ export function parseWhatsAppOutboxBody(
     ) {
       return null;
     }
-    if (obj.templateName === "gran_lesson_delivery_v1" && obj.bodyParameters.length === 4) {
+    const params = obj.bodyParameters as string[];
+    const preview = typeof obj.preview === "string" ? obj.preview : body;
+    if (obj.templateName === "gran_lesson_delivery_v1" && params.length === 4) {
       return {
         templateName: "gran_lesson_delivery_v1",
         languageCode: "en",
-        bodyParameters: obj.bodyParameters as [string, string, string, string],
-        preview: typeof obj.preview === "string" ? obj.preview : body,
+        bodyParameters: params as [string, string, string, string],
+        preview,
       };
     }
-    if (obj.templateName === "gran_lesson_reminder_v1" && obj.bodyParameters.length === 3) {
+    if (obj.templateName === "gran_lesson_reminder_v1" && params.length === 3) {
       return {
         templateName: "gran_lesson_reminder_v1",
         languageCode: "en",
-        bodyParameters: obj.bodyParameters as [string, string, string],
-        preview: typeof obj.preview === "string" ? obj.preview : body,
+        bodyParameters: params as [string, string, string],
+        preview,
+      };
+    }
+    if (obj.templateName === "gran_quiz_unlock_v1" && params.length === 3) {
+      return {
+        templateName: "gran_quiz_unlock_v1",
+        languageCode: "en",
+        bodyParameters: params as [string, string, string],
+        preview,
+      };
+    }
+    if (obj.templateName === "gran_quiz_result_pass_v1" && params.length === 4) {
+      return {
+        templateName: "gran_quiz_result_pass_v1",
+        languageCode: "en",
+        bodyParameters: params as [string, string, string, string],
+        preview,
+      };
+    }
+    if (obj.templateName === "gran_quiz_result_fail_v1" && params.length === 4) {
+      return {
+        templateName: "gran_quiz_result_fail_v1",
+        languageCode: "en",
+        bodyParameters: params as [string, string, string, string],
+        preview,
       };
     }
     return null;
@@ -184,6 +234,103 @@ export function buildLessonReminderTemplatePayload(input: {
     templateName: "gran_lesson_reminder_v1",
     languageCode: "en",
     bodyParameters: [name, title, weekLesson],
+    preview,
+  };
+}
+
+/** SMS when weekly quiz unlocks (TC-06 / WA-08). */
+export function buildQuizUnlockSms(input: {
+  fullName: string;
+  weekNumber: number;
+  courseTitle: string;
+}): string {
+  const name = firstNameFromFullName(input.fullName);
+  return `${name}, Week ${input.weekNumber} quiz unlocked for ${input.courseTitle}. 5 questions, pass 4/5. Dial *384# or reply QUIZ.`;
+}
+
+/** gran_quiz_unlock_v1: {{1}} name, {{2}} week, {{3}} course. */
+export function buildQuizUnlockTemplatePayload(input: {
+  fullName: string;
+  weekNumber: number;
+  courseTitle: string;
+}): QuizUnlockTemplatePayload {
+  const name = firstNameFromFullName(input.fullName);
+  const week = String(input.weekNumber);
+  const course = input.courseTitle;
+  const preview = `${name}, Week ${week} quiz unlocked for ${course}. 5 questions, pass 4/5. Dial *384# or tap Take Quiz.`;
+  return {
+    templateName: "gran_quiz_unlock_v1",
+    languageCode: "en",
+    bodyParameters: [name, week, course],
+    preview,
+  };
+}
+
+/** SMS quiz pass result (AS-06). */
+export function buildQuizResultPassSms(input: {
+  fullName: string;
+  weekNumber: number;
+  score: number;
+  nextWeek: number;
+}): string {
+  const name = firstNameFromFullName(input.fullName);
+  const scoreLabel = `${input.score}/5`;
+  return `${name} passed Week ${input.weekNumber}: ${scoreLabel}. Week ${input.nextWeek} unlocks Monday. Dial *384#.`;
+}
+
+/** gran_quiz_result_pass_v1: {{1}} name, {{2}} week, {{3}} score, {{4}} next week. */
+export function buildQuizResultPassTemplatePayload(input: {
+  fullName: string;
+  weekNumber: number;
+  score: number;
+  nextWeek: number;
+}): QuizResultPassTemplatePayload {
+  const name = firstNameFromFullName(input.fullName);
+  const week = String(input.weekNumber);
+  const scoreLabel = `${input.score}/5`;
+  const nextWeek = String(input.nextWeek);
+  const preview = `${name} passed Week ${week}: ${scoreLabel}. Week ${nextWeek} unlocks Monday.`;
+  return {
+    templateName: "gran_quiz_result_pass_v1",
+    languageCode: "en",
+    bodyParameters: [name, week, scoreLabel, nextWeek],
+    preview,
+  };
+}
+
+/** SMS quiz fail result (AS-07). */
+export function buildQuizResultFailSms(input: {
+  fullName: string;
+  weekNumber: number;
+  score: number;
+  attemptsRemaining: number;
+}): string {
+  const name = firstNameFromFullName(input.fullName);
+  const scoreLabel = `${input.score}/5`;
+  const retakes =
+    input.attemptsRemaining > 0
+      ? `${input.attemptsRemaining} retake left`
+      : "No retakes left — week blocked";
+  return `${name}, Week ${input.weekNumber} score ${scoreLabel}. ${retakes}. Dial *384# to retry.`;
+}
+
+/** gran_quiz_result_fail_v1: {{1}} name, {{2}} week, {{3}} score, {{4}} retakes. */
+export function buildQuizResultFailTemplatePayload(input: {
+  fullName: string;
+  weekNumber: number;
+  score: number;
+  attemptsRemaining: number;
+}): QuizResultFailTemplatePayload {
+  const name = firstNameFromFullName(input.fullName);
+  const week = String(input.weekNumber);
+  const scoreLabel = `${input.score}/5`;
+  const retakes =
+    input.attemptsRemaining > 0 ? `${input.attemptsRemaining} retake left` : "No retakes left";
+  const preview = `${name}, Week ${week} score ${scoreLabel}. ${retakes}. Dial *384# to retry.`;
+  return {
+    templateName: "gran_quiz_result_fail_v1",
+    languageCode: "en",
+    bodyParameters: [name, week, scoreLabel, retakes],
     preview,
   };
 }

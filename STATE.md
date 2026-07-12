@@ -7,7 +7,7 @@
 - **Phase:** Sprint 5 — Quiz + Progress (Gate 3)
 - **Active sprint:** Sprint 5
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S5-03 QuizService
+- **Last agent:** Cursor — S5-04/S5-05 quiz notify templates
 
 ## Completed
 
@@ -104,10 +104,12 @@
 - [x] **S5-01** — Sprint 5 tasks registered (`wiki/sprints/sprint-5/tasks.md`)
 - [x] **S5-02** — Quiz + QuizAttempt repositories (`packages/gran`)
 - [x] **S5-03** — QuizService (unlock, score, mastery gate)
+- [x] **S5-04** — Quiz unlock notification after 5th lesson (`gran_quiz_unlock_v1`)
+- [x] **S5-05** — Quiz result templates pass/fail (`notifyQuizResult`)
 
 ## In Progress
 
-- **S5-04** — Quiz unlock notification after 5th lesson
+- **S5-06** — USSD quiz flow (5 MCQ)
 
 ## Blockers
 
@@ -116,8 +118,8 @@
 
 ## Next Actions (ordered)
 
-1. **S5-04** — Quiz unlock notification after 5th lesson
-2. **S5-05** — Quiz result templates (pass / fail)
+1. **S5-06** — USSD quiz flow (5 MCQ)
+2. **S5-07** — Main menu → Take Quiz
 3. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
 4. Expand lessons / quiz MCQ copy (S0-45 / GA-031) before pilot
 5. **TC-12** — Re-dial session resume (P2 backlog)
@@ -176,6 +178,27 @@
 | 2026-07-12 | **Gate 2 passed** — dispatch → deliver <60s via `npm run test:lessons` (37); unit 222 | `sprint-4-exit.md`; TC-03/04/05/19 |
 
 | 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
+
+### Session 2026-07-12 (S5-04/S5-05)
+
+**Agent:** Cursor
+
+**Worked on:** S5-04 quiz unlock notify + S5-05 result templates
+
+**Completed:**
+
+- [x] `notifyQuizUnlock` + day-5 hook in `pushLessonToUser`
+- [x] `notifyQuizResult` pass/fail outbox (wire on USSD submit next)
+- [x] Copy builders + WA parse for `gran_quiz_*`
+
+**In progress:**
+
+- [ ] S5-06 USSD quiz flow
+
+**Next actions:**
+
+1. S5-06 / S5-07 USSD Take Quiz
+2. Call `notifyQuizResult` from quiz submit path
 
 ### Session 2026-07-12 (S5-03)
 

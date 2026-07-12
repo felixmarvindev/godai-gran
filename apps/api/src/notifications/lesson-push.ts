@@ -14,6 +14,7 @@ import type { SmsAllowlistPolicy } from "./sms-allowlist.js";
 import { enqueueNotification } from "./notification-outbox.js";
 import { enqueueAndSendSms } from "./sms-outbox.js";
 import { sendPendingWhatsApp } from "./whatsapp-outbox.js";
+import { notifyQuizUnlock, type QuizUnlockResult } from "./quiz-unlock.js";
 
 export type LessonPushOptions = {
   respectWeekdaySchedule?: boolean;
@@ -23,6 +24,8 @@ export type LessonPushOptions = {
   forceWhatsAppFail?: boolean;
   /** Meta Cloud API sender (S4-08); null → dev log. */
   whatsappSender?: MetaWhatsAppSender | null;
+  /** When false, skip quiz-unlock fan-out after Friday lesson (tests). Default true. */
+  notifyQuizUnlockOnWeekComplete?: boolean;
 };
 
 export type LessonPushResult = {
@@ -30,11 +33,13 @@ export type LessonPushResult = {
   channel: "whatsapp" | "sms";
   outboxId?: string;
   smsFallbackOutboxId?: string;
+  quizUnlock?: QuizUnlockResult;
 };
 
 /**
  * Deliver next lesson (S4-03) then enqueue WA or SMS (S4-04/S4-08).
  * WhatsApp opt-in → WA template outbox; else SMS. WA failure → SMS fallback.
+ * After day-5 (week complete) delivery, notifies quiz unlock (S5-04).
  */
 export async function pushLessonToUser(
   prisma: PrismaClient,
@@ -63,6 +68,9 @@ export async function pushLessonToUser(
   const { lesson } = delivery;
   const templateId = LESSON_DELIVERY_TEMPLATE_ID;
 
+  let outboxId: string | undefined;
+  let smsFallbackOutboxId: string | undefined;
+
   if (channel === "sms") {
     const body = buildLessonDeliverySms({
       fullName: user.fullName,
@@ -83,59 +91,78 @@ export async function pushLessonToUser(
       },
       { allowlistPolicy }
     );
-    return { delivery, channel, outboxId: outbox.outboxId };
+    outboxId = outbox.outboxId;
+  } else {
+    const templatePayload = buildLessonDeliveryTemplatePayload({
+      fullName: user.fullName,
+      weekNumber: lesson.weekNumber,
+      dayOfWeek: lesson.dayOfWeek,
+      title: lesson.title,
+      bodyText: lesson.bodyText,
+    });
+    const waOutbox = await enqueueNotification(prisma, {
+      msisdn: user.msisdn,
+      channel: "whatsapp",
+      body: serializeWhatsAppOutboxBody(templatePayload),
+      templateId,
+      idempotencyKey: lessonDeliveryIdempotencyKey(userId, lesson.id, "whatsapp"),
+      correlationId: options?.correlationId,
+    });
+    outboxId = waOutbox.outboxId;
+
+    if (waOutbox.isNew) {
+      const waStatus = await sendPendingWhatsApp(prisma, waOutbox.outboxId, {
+        forceFail: options?.forceWhatsAppFail,
+        sender: options?.whatsappSender ?? null,
+      });
+      if (waStatus === "failed") {
+        const smsBody = buildLessonDeliverySms({
+          fullName: user.fullName,
+          weekNumber: lesson.weekNumber,
+          dayOfWeek: lesson.dayOfWeek,
+          title: lesson.title,
+          bodyText: lesson.bodyText,
+        });
+        const smsOutbox = await enqueueAndSendSms(
+          prisma,
+          smsAdapter,
+          {
+            msisdn: user.msisdn,
+            body: smsBody,
+            templateId,
+            idempotencyKey: lessonDeliveryIdempotencyKey(userId, lesson.id, "sms-fallback"),
+            correlationId: options?.correlationId,
+          },
+          { allowlistPolicy }
+        );
+        smsFallbackOutboxId = smsOutbox.outboxId;
+      }
+    }
   }
 
-  const templatePayload = buildLessonDeliveryTemplatePayload({
-    fullName: user.fullName,
-    weekNumber: lesson.weekNumber,
-    dayOfWeek: lesson.dayOfWeek,
-    title: lesson.title,
-    bodyText: lesson.bodyText,
-  });
-  const waOutbox = await enqueueNotification(prisma, {
-    msisdn: user.msisdn,
-    channel: "whatsapp",
-    body: serializeWhatsAppOutboxBody(templatePayload),
-    templateId,
-    idempotencyKey: lessonDeliveryIdempotencyKey(userId, lesson.id, "whatsapp"),
-    correlationId: options?.correlationId,
-  });
-
-  let smsFallbackOutboxId: string | undefined;
-  if (waOutbox.isNew) {
-    const waStatus = await sendPendingWhatsApp(prisma, waOutbox.outboxId, {
-      forceFail: options?.forceWhatsAppFail,
-      sender: options?.whatsappSender ?? null,
-    });
-    if (waStatus === "failed") {
-      const smsBody = buildLessonDeliverySms({
-        fullName: user.fullName,
+  let quizUnlock: QuizUnlockResult | undefined;
+  if (options?.notifyQuizUnlockOnWeekComplete !== false && lesson.dayOfWeek === 5) {
+    quizUnlock = await notifyQuizUnlock(
+      prisma,
+      smsAdapter,
+      allowlistPolicy,
+      {
+        userId,
+        courseId: lesson.courseId,
         weekNumber: lesson.weekNumber,
-        dayOfWeek: lesson.dayOfWeek,
-        title: lesson.title,
-        bodyText: lesson.bodyText,
-      });
-      const smsOutbox = await enqueueAndSendSms(
-        prisma,
-        smsAdapter,
-        {
-          msisdn: user.msisdn,
-          body: smsBody,
-          templateId,
-          idempotencyKey: lessonDeliveryIdempotencyKey(userId, lesson.id, "sms-fallback"),
-          correlationId: options?.correlationId,
-        },
-        { allowlistPolicy }
-      );
-      smsFallbackOutboxId = smsOutbox.outboxId;
-    }
+      },
+      {
+        correlationId: options?.correlationId,
+        whatsappSender: options?.whatsappSender,
+      }
+    );
   }
 
   return {
     delivery,
     channel,
-    outboxId: waOutbox.outboxId,
+    outboxId,
     ...(smsFallbackOutboxId ? { smsFallbackOutboxId } : {}),
+    ...(quizUnlock ? { quizUnlock } : {}),
   };
 }

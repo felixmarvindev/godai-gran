@@ -10,6 +10,9 @@ export function resolveLessonPushChannel(whatsappOptedIn: boolean): MessageChann
 
 export const LESSON_DELIVERY_TEMPLATE_ID = "gran_lesson_delivery_v1" as const;
 export const LESSON_REMINDER_TEMPLATE_ID = "gran_lesson_reminder_v1" as const;
+export const QUIZ_UNLOCK_TEMPLATE_ID = "gran_quiz_unlock_v1" as const;
+export const QUIZ_RESULT_PASS_TEMPLATE_ID = "gran_quiz_result_pass_v1" as const;
+export const QUIZ_RESULT_FAIL_TEMPLATE_ID = "gran_quiz_result_fail_v1" as const;
 
 /** Days after delivery before an unconfirmed lesson gets a reminder (FR-03 / WA-05). */
 export const LESSON_REMINDER_DAYS = 3 as const;
@@ -28,6 +31,24 @@ export function lessonReminderIdempotencyKey(
   channel: MessageChannel | "sms-fallback"
 ): string {
   return `reminder:${userId}:${lessonId}:${channel}`;
+}
+
+export function quizUnlockIdempotencyKey(
+  userId: string,
+  courseId: string,
+  weekNumber: number,
+  channel: MessageChannel | "sms-fallback"
+): string {
+  return `quiz-unlock:${userId}:${courseId}:w${weekNumber}:${channel}`;
+}
+
+export function quizResultIdempotencyKey(
+  userId: string,
+  quizId: string,
+  attemptNumber: number,
+  channel: MessageChannel | "sms-fallback"
+): string {
+  return `quiz-result:${userId}:${quizId}:a${attemptNumber}:${channel}`;
 }
 
 /** Cutoff: deliveries at or before this time are eligible for reminder. */
