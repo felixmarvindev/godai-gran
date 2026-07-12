@@ -82,7 +82,7 @@ S7-01 INDEX + exit stub
 ### S7-03 — E2E critical-path automated suite
 
 - **Epic:** E-21
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration
 - **Size:** L
 - **Priority:** P1
@@ -90,6 +90,7 @@ S7-01 INDEX + exit stub
 - **Depends on:** S7-01; Gates 1–4 engine suites
 - **Spec refs:** test-strategy.md critical paths
 - **Done when:** `npm run test:e2e` (or documented alias) runs reg→enrol→lesson confirm→quiz→cert verify against seeded Postgres; documented in environment-runbook
+- **Signed:** 2026-07-12 — `npm run test:e2e` 3 passed; `e2e.critical-path.integration.test.ts` + runbook
 
 ### S7-04 — Content publish gate (GA-003)
 
@@ -130,7 +131,7 @@ S7-01 INDEX + exit stub
 ### S7-07 — Production channel cutover checklist
 
 - **Epic:** E-21
-- **Status:** pending
+- **Status:** deferred
 - **Owner:** DevOps / Integration
 - **Size:** M
 - **Priority:** P1
@@ -138,11 +139,12 @@ S7-01 INDEX + exit stub
 - **Depends on:** S2-13; S7-06 (in parallel OK)
 - **Spec refs:** environment-runbook; vps-dev-tunnel; AT/Meta prod apps
 - **Done when:** Checklist covers AT prod shortcode callback, Meta prod WABA/phone, SMS allowlist off in prod, webhook secrets; smoke commands documented
+- **Deferred:** 2026-07-12 — production cutover parked until after Phase 2 full admin; resume before soft launch
 
 ### S7-08 — Production deploy + smoke
 
 - **Epic:** E-21
-- **Status:** pending
+- **Status:** deferred
 - **Owner:** DevOps
 - **Size:** L
 - **Priority:** P1
@@ -150,11 +152,12 @@ S7-01 INDEX + exit stub
 - **Depends on:** S7-07; S0-35
 - **Spec refs:** cicd.md; Dockerfile; infrastructure.md
 - **Done when:** Prod (or prod-like) deploy runbook executed once; `/health` 200; migrate applied; OTP/USSD/WA smoke from prod URLs recorded
+- **Deferred:** 2026-07-12 — production deploy parked with S7-07
 
 ### S7-09 — Observability for pilot
 
 - **Epic:** E-21
-- **Status:** pending
+- **Status:** deferred
 - **Owner:** DevOps
 - **Size:** M
 - **Priority:** P1
@@ -162,6 +165,7 @@ S7-01 INDEX + exit stub
 - **Depends on:** S7-08
 - **Spec refs:** observability.md; pilot-runbook success metrics
 - **Done when:** Dashboards or log queries cover registration, lesson delivery, quiz attempts, certs issued, outbox failures; alert contacts listed
+- **Deferred:** 2026-07-12 — thin observability-only APIs superseded by Phase 2 full admin (S0-28); Grafana/alerts remain ops infra when prod resumes
 
 ### S7-10 — Field-agent dry-run + support MSISDN
 
@@ -178,7 +182,7 @@ S7-01 INDEX + exit stub
 ### S7-11 — Execute 10-farmer UAT (Gate 4)
 
 - **Epic:** E-21
-- **Status:** pending
+- **Status:** deferred
 - **Owner:** QA + Field
 - **Size:** XL
 - **Priority:** P1
@@ -186,11 +190,12 @@ S7-01 INDEX + exit stub
 - **Depends on:** S7-02, S7-03, S7-04 (UAT weeks), S7-07
 - **Spec refs:** Gate 4; ussd-test-scenarios.md
 - **Done when:** Scorecard ≥95% pass; zero open P1/P2; results attached to exit checklist
+- **Deferred:** 2026-07-12 — field UAT deferred with production phase
 
 ### S7-12 — Soft launch 50 users + Day-1 metrics
 
 - **Epic:** E-21
-- **Status:** pending
+- **Status:** deferred
 - **Owner:** PM + Field
 - **Size:** L
 - **Priority:** P1
@@ -198,11 +203,12 @@ S7-01 INDEX + exit stub
 - **Depends on:** S7-11, S7-08, S7-10
 - **Spec refs:** pilot-runbook.md
 - **Done when:** ≥50 active enrolments (or 60 sign-ups with buffer plan); Day-1 lesson confirm rate logged; rollback path rehearsed
+- **Deferred:** 2026-07-12 — soft launch deferred until prod + admin ready
 
 ### S7-13 — Sprint 7 exit / Gate 4 sign-off
 
 - **Epic:** E-21
-- **Status:** pending
+- **Status:** deferred
 - **Owner:** Integration / QA / Product
 - **Size:** S
 - **Priority:** P1
@@ -210,12 +216,13 @@ S7-01 INDEX + exit stub
 - **Depends on:** S7-11, S7-12
 - **Spec refs:** `wiki/verification/sprint-exit-checklists/sprint-7-exit.md`
 - **Done when:** Checklist signed; STATE handoff; Phase 2 gate note (pilot metrics review)
+- **Deferred:** 2026-07-12 — exit/sign-off waits on resumed UAT + soft launch
 
 ---
 
-## Out of scope (post–Sprint 7 / Phase 2)
+## Out of scope (moved to Phase 2 track)
 
-- Full Next.js admin SPA (S0-28)
+- ~~Full Next.js admin SPA (S0-28)~~ → **active Phase 2 track** after S7-03
 - SME Ops / HIREDD / Cedric modules
 - Photo/voice assignment proof
 - Paid commercial packaging

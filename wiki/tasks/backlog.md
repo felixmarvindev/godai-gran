@@ -13,3 +13,4 @@
 | B-07 | Mobile app (React Native)                    | phase-2 | pending |
 | B-08 | M-Pesa / Airtel Money integration            | phase-2 | pending |
 | B-09 | Multi-language support                       | phase-2 | pending |
+| B-10 | Full admin SPA (S0-28) + management APIs     | phase-2 | pending |

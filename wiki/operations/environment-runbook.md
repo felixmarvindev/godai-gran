@@ -112,7 +112,24 @@ Covers:
 - Public `GET /v1/certificates/verify/:code` (TC-17 / OQ-17)
 - USSD My Certificates + `CERT` keyword — unit
 
-> Full UAT Gate 4 (≥95% scenario pass) remains **Sprint 7**.
+> Full UAT Gate 4 (≥95% scenario pass) remains **Sprint 7** (field UAT deferred with production soft launch).
+
+### E2E critical path (Sprint 7 / S7-03)
+
+**Automated reg → enrol → lesson confirm → quiz → cert verify** (Postgres seeded):
+
+```bash
+npm run test:e2e
+```
+
+Covers one continuous learner journey in `apps/api/src/e2e.critical-path.integration.test.ts`:
+
+1. OTP register + enrol avocado course
+2. Admin lesson dispatch + keyword `1` confirm read
+3. Week-1 quiz unlock + pass (advances week)
+4. Accelerated remaining eligibility → `POST /v1/certificates/generate` → public verify
+
+Weeks 2–10 for cert thresholds are DB-seeded after the live quiz step (not wall-clock 10 weeks).
 
 ---
 
@@ -242,6 +259,7 @@ Counties, sub-counties, and wards are vendored from [kmacharia/kenyanCounties](h
 
 | Date       | Change                                                                |
 | ---------- | --------------------------------------------------------------------- |
+| 2026-07-12 | E2E critical path / `npm run test:e2e` documented (S7-03)             |
 | 2026-07-12 | Gate 4 cert / `npm run test:cert` documented (AS-09/AS-09b/TC-17)     |
 | 2026-07-12 | Gate 3 / `npm run test:quiz` documented (TC-06–08, TC-11)             |
 | 2026-07-07 | Initial runbook; local Postgres port 5433; seed tasks S0-41–43, S0-58 |

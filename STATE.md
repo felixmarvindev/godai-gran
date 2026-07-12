@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Sprint 7 — QA, UAT, Pilot
-- **Active sprint:** Sprint 7
+- **Phase:** Phase 2 kickoff — full admin (after Phase 1 E2E)
+- **Active sprint:** Sprint 7 (content/Meta parallel) + Phase 2 admin track
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S7-01/S7-02 Sprint 7 + Gate 4 scorecard
+- **Last agent:** Cursor — S7-03 E2E + prod deferral; next S0-28 admin
 
 ## Completed
 
@@ -131,10 +131,11 @@
 - [x] **S6-14** — Sprint 6 exit checklist signed (Gate 4 UAT → Sprint 7)
 - [x] **S7-01** — Sprint 7 tasks registered
 - [x] **S7-02** — Gate 4 UAT scorecard (`gate4-uat-scorecard.md`)
+- [x] **S7-03** — E2E critical path (`npm run test:e2e`, 3 passed)
 
 ## In Progress
 
-- **S7-03** — E2E critical-path automated suite
+- **S0-28 / B-10** — Full Next.js admin SPA (Phase 2)
 
 ## Blockers
 
@@ -143,41 +144,42 @@
 
 ## Next Actions (ordered)
 
-1. **S7-03** — E2E critical-path suite (`npm run test:e2e`)
-2. **S7-04/S7-05** — Content publish + quiz MCQ completeness (parallel)
-3. **S7-06** — Meta WA template submission tracking
-4. **S7-07/S7-08** — Prod channel cutover + deploy smoke
+1. **S0-28** — Scaffold `apps/admin-web` (Next.js + TS + Tailwind)
+2. Wire admin modules to existing `/v1/admin/*` + expand APIs as UI needs
+3. **S7-04/S7-05** — Content publish + quiz MCQ (parallel, human/content)
+4. **S7-06** — Meta WA template submission tracking (parallel)
 
 ## Decisions Log
 
-| Date       | Decision                                                                                    | Rationale                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 2026-07-04 | Use **SME Ops** as canonical ops module; Farm Ops = agri vertical                           | Platform serves kinyozi, salons, retail — not agri-only                                         |
-| 2026-07-04 | Monorepo in `gran/project/` (`apps/` + `packages/` + `wiki/`)                               | Single workspace — code under apps/packages, specs under wiki/                                  |
-| 2026-06-28 | Agro-Shop positioned as POS; embedded finance at supplier                                   | Stakeholder input (Izaq Kamau)                                                                  |
-| 2026-07-04 | Provider-agnostic channel adapters (USSD/WA/SMS)                                            | No vendor lock-in; AT/Meta = Phase 1 defaults                                                   |
-| 2026-07-04 | All lesson content from DB/CMS at runtime                                                   | `wiki/content/` is seed only; scalable content ops                                              |
-| 2026-07-04 | Modular monolith + async queue for delivery                                                 | Horizontal scale; 50k learners target                                                           |
-| 2026-07-04 | Red-team gap analysis completed                                                             | 73 findings in `verification/gap-analysis-2026-07-04.md`                                        |
-| 2026-07-04 | **Cert criteria (OQ-13):** 7/10 weeks @ 80%, ≥7 assignments, all quizzes, ≥40 confirmations | ADR-001; unified PRD/AS-09                                                                      |
-| 2026-07-04 | **Channel (OQ-18):** WhatsApp-primary opt-in; SMS fallback; USSD reg/quiz/pull              | Resolves north star vs persona conflict                                                         |
-| 2026-07-04 | **Assignments (OQ-16):** Honor DONE for pilot                                               | R-11 fraud risk accepted                                                                        |
-| 2026-07-04 | **Revenue (OQ-20):** Grant-funded pilot; commercial TBD post-pilot                          | revenue-model.md                                                                                |
-| 2026-07-04 | **Identity (OQ-14/15):** One MSISDN owner; agent vouch recovery                             | ADR-002                                                                                         |
-| 2026-07-04 | **USSD label (OQ-01):** Run Business                                                        | Multi-SME menu                                                                                  |
-| 2026-07-04 | **Cert verify API (OQ-17):** Phase 1 public endpoint                                        | api-spec.md                                                                                     |
-| 2026-07-04 | **Voice/IVR (OQ-19):** Phase 2 defer                                                        | Pilot scope                                                                                     |
-| 2026-07-04 | Engineering audit complete — 42 findings, Top 10 pre-Sprint-0 gates                         | `verification/engineering-audit-2026-07-04.md`                                                  |
-| 2026-07-07 | **ADR-003–007 accepted**                                                                    | Modular monolith, Node/Prisma stack, ChannelGateway, BullMQ→SQS, multi-vertical                 |
-| 2026-07-07 | Agent core at project root                                                                  | BRAIN, AGENTS, STATE outside `wiki/`; specs stay in `wiki/`                                     |
-| 2026-07-04 | **Queue (ADR-006):** BullMQ pilot → SQS at 50k+                                             | OQ-11 closed                                                                                    |
-| 2026-07-04 | **Boundaries (ADR-003):** modular monolith monorepo                                         | Extraction path documented                                                                      |
-| 2026-07-04 | **Channels (ADR-005):** unified ChannelGateway + outbox/DLQ                                 | Idempotency spec                                                                                |
-| 2026-07-04 | **Multi-vertical (ADR-007):** verticals + business_profiles tables                          | Config-driven extensibility                                                                     |
-| 2026-07-07 | **Local Postgres port 5433**                                                                | Avoid conflict with host Postgres on 5432                                                       |
-| 2026-07-07 | **USSD location UX**                                                                        | County: number (1–47) or name → confirm; browse shows `code name`; sub-county/ward: name search |
-| 2026-07-07 | **Staging on VPS** (S0-07 deferred)                                                         | AWS at prod go-live; `develop` → VPS Docker Compose via `deploy-vps.sh`                         |
-| 2026-07-08 | **SMS provider not required for Sprint 1**                                                  | OTP via dev log + `devOtp`; AT `SmsAdapter` at S0-15 / channel provider work                    |
+| Date       | Decision                                                                                      | Rationale                                                                                       |
+| ---------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 2026-07-12 | **Defer production** — S7-07/08/09/11/12/13; build full admin (S0-28) next, not thin ops APIs | Phase 1 eng complete via E2E; admin needed before pilot ops                                     |
+| 2026-07-04 | Use **SME Ops** as canonical ops module; Farm Ops = agri vertical                             | Platform serves kinyozi, salons, retail — not agri-only                                         |
+| 2026-07-04 | Monorepo in `gran/project/` (`apps/` + `packages/` + `wiki/`)                                 | Single workspace — code under apps/packages, specs under wiki/                                  |
+| 2026-06-28 | Agro-Shop positioned as POS; embedded finance at supplier                                     | Stakeholder input (Izaq Kamau)                                                                  |
+| 2026-07-04 | Provider-agnostic channel adapters (USSD/WA/SMS)                                              | No vendor lock-in; AT/Meta = Phase 1 defaults                                                   |
+| 2026-07-04 | All lesson content from DB/CMS at runtime                                                     | `wiki/content/` is seed only; scalable content ops                                              |
+| 2026-07-04 | Modular monolith + async queue for delivery                                                   | Horizontal scale; 50k learners target                                                           |
+| 2026-07-04 | Red-team gap analysis completed                                                               | 73 findings in `verification/gap-analysis-2026-07-04.md`                                        |
+| 2026-07-04 | **Cert criteria (OQ-13):** 7/10 weeks @ 80%, ≥7 assignments, all quizzes, ≥40 confirmations   | ADR-001; unified PRD/AS-09                                                                      |
+| 2026-07-04 | **Channel (OQ-18):** WhatsApp-primary opt-in; SMS fallback; USSD reg/quiz/pull                | Resolves north star vs persona conflict                                                         |
+| 2026-07-04 | **Assignments (OQ-16):** Honor DONE for pilot                                                 | R-11 fraud risk accepted                                                                        |
+| 2026-07-04 | **Revenue (OQ-20):** Grant-funded pilot; commercial TBD post-pilot                            | revenue-model.md                                                                                |
+| 2026-07-04 | **Identity (OQ-14/15):** One MSISDN owner; agent vouch recovery                               | ADR-002                                                                                         |
+| 2026-07-04 | **USSD label (OQ-01):** Run Business                                                          | Multi-SME menu                                                                                  |
+| 2026-07-04 | **Cert verify API (OQ-17):** Phase 1 public endpoint                                          | api-spec.md                                                                                     |
+| 2026-07-04 | **Voice/IVR (OQ-19):** Phase 2 defer                                                          | Pilot scope                                                                                     |
+| 2026-07-04 | Engineering audit complete — 42 findings, Top 10 pre-Sprint-0 gates                           | `verification/engineering-audit-2026-07-04.md`                                                  |
+| 2026-07-07 | **ADR-003–007 accepted**                                                                      | Modular monolith, Node/Prisma stack, ChannelGateway, BullMQ→SQS, multi-vertical                 |
+| 2026-07-07 | Agent core at project root                                                                    | BRAIN, AGENTS, STATE outside `wiki/`; specs stay in `wiki/`                                     |
+| 2026-07-04 | **Queue (ADR-006):** BullMQ pilot → SQS at 50k+                                               | OQ-11 closed                                                                                    |
+| 2026-07-04 | **Boundaries (ADR-003):** modular monolith monorepo                                           | Extraction path documented                                                                      |
+| 2026-07-04 | **Channels (ADR-005):** unified ChannelGateway + outbox/DLQ                                   | Idempotency spec                                                                                |
+| 2026-07-04 | **Multi-vertical (ADR-007):** verticals + business_profiles tables                            | Config-driven extensibility                                                                     |
+| 2026-07-07 | **Local Postgres port 5433**                                                                  | Avoid conflict with host Postgres on 5432                                                       |
+| 2026-07-07 | **USSD location UX**                                                                          | County: number (1–47) or name → confirm; browse shows `code name`; sub-county/ward: name search |
+| 2026-07-07 | **Staging on VPS** (S0-07 deferred)                                                           | AWS at prod go-live; `develop` → VPS Docker Compose via `deploy-vps.sh`                         |
+| 2026-07-08 | **SMS provider not required for Sprint 1**                                                    | OTP via dev log + `devOtp`; AT `SmsAdapter` at S0-15 / channel provider work                    |
 
 | 2026-07-08 | **Gate 1 passed** — 10 MSISDNs via `npm run test:gate1` | Sprint 1 exit criteria met |
 
@@ -210,6 +212,27 @@
 | 2026-07-12 | **Sprint 7 scoped** — Gate 4 UAT, E2E, content gate, prod deploy, 50-user soft launch | `wiki/sprints/sprint-7/tasks.md` |
 
 | 2026-07-12 | **Sprint 6 exit** — cert engine + admin P2; Gate 4 UAT deferred to Sprint 7 | `sprint-6-exit.md`; `npm run test:cert` |
+
+### Session 2026-07-12 (S7-03 + prod defer)
+
+**Agent:** Cursor
+
+**Worked on:** E2E critical path; defer production; Phase 2 admin track
+
+**Completed:**
+
+- [x] `npm run test:e2e` (3 passed) — reg→enrol→lesson→quiz→cert
+- [x] Runbook + S7-03 signed; S7-07/08/09/11/12/13 → deferred
+- [x] Backlog B-10 full admin SPA
+
+**In progress:**
+
+- [ ] S0-28 `apps/admin-web` scaffold
+
+**Next actions:**
+
+1. Scaffold Next.js admin-web (S0-28)
+2. Admin UI modules against `/v1/admin/*`
 
 ### Session 2026-07-12 (S7-01/S7-02)
 
