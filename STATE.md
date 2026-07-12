@@ -7,7 +7,7 @@
 - **Phase:** Sprint 5 — Quiz + Progress (Gate 3)
 - **Active sprint:** Sprint 5
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S5-06/S5-07 USSD quiz flow
+- **Last agent:** Cursor — S5-08 keyword QUIZ
 
 ## Completed
 
@@ -108,10 +108,11 @@
 - [x] **S5-05** — Quiz result templates pass/fail (`notifyQuizResult`)
 - [x] **S5-06** — USSD quiz flow (5 MCQ)
 - [x] **S5-07** — Main menu → Take Quiz
+- [x] **S5-08** — WA / keyword QUIZ entry (USSD dial hint)
 
 ## In Progress
 
-- **S5-08** — WA / keyword QUIZ entry
+- **S5-10** — My Progress service + USSD screen
 
 ## Blockers
 
@@ -120,11 +121,11 @@
 
 ## Next Actions (ordered)
 
-1. **S5-08** — WA / keyword QUIZ entry
-2. **S5-09** — 3-day quiz reminder job (P2)
-3. **S5-10** — My Progress service + USSD
-4. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
-5. Expand lessons / quiz MCQ copy (S0-45 / GA-031) before pilot
+1. **S5-10** — My Progress service + USSD (AS-10 / TC-11)
+2. **S5-11** — Main menu → My Progress
+3. **S5-09** — 3-day quiz reminder job (P2)
+4. **S5-12** — Assignment DONE → assignments.submitted
+5. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
 
 ## Decisions Log
 
@@ -180,6 +181,27 @@
 | 2026-07-12 | **Gate 2 passed** — dispatch → deliver <60s via `npm run test:lessons` (37); unit 222 | `sprint-4-exit.md`; TC-03/04/05/19 |
 
 | 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
+
+### Session 2026-07-12 (S5-08)
+
+**Agent:** Cursor
+
+**Worked on:** S5-08 WA/keyword QUIZ entry
+
+**Completed:**
+
+- [x] `QUIZ` → unlock/locked/blocked status + dial `*384#`
+- [x] `createPrismaQuizKeywordPort` wired in app
+- [x] Confirm `1` / STOP / HELP unchanged
+
+**In progress:**
+
+- [ ] S5-10 My Progress
+
+**Next actions:**
+
+1. S5-10 / S5-11 My Progress
+2. S5-12 Assignment DONE
 
 ### Session 2026-07-12 (S5-06/S5-07)
 

@@ -30,7 +30,9 @@ import {
   createPrismaEnrolmentPausePort,
   createPrismaKeywordUserLookup,
   createPrismaLessonLogPort,
+  createPrismaQuizKeywordPort,
 } from "./whatsapp/keyword-ports.js";
+
 import { createAdminLessonsRouter } from "./routes/admin-lessons.js";
 import { createSmsNotificationHooks } from "./notifications/sms-hooks.js";
 import { parseSmsAllowlist } from "./notifications/sms-allowlist.js";
@@ -150,7 +152,8 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
     },
     async (event) => {
       await cancelPendingLessonReminder(event);
-    }
+    },
+    createPrismaQuizKeywordPort(prisma)
   );
 
   const v1 = express.Router();

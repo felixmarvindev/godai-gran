@@ -14,6 +14,33 @@ export const DONE_STUB_REPLY =
 export const DEFERRED_REPLY =
   "Thanks — that feature is coming soon. Reply 1 after reading a lesson, or HELP for support.";
 
+export type QuizKeywordStatus =
+  | { status: "ready"; weekNumber: number; attemptsRemaining: number }
+  | { status: "locked"; weekNumber: number; deliveredCount: number; needed: number }
+  | { status: "already_passed"; weekNumber: number }
+  | { status: "blocked"; weekNumber: number }
+  | { status: "unavailable" };
+
+export interface QuizKeywordPort {
+  getStatus(userId: string): Promise<QuizKeywordStatus>;
+}
+
+/** WA/SMS reply for QUIZ keyword — USSD-first (S5-08). */
+export function formatQuizKeywordReply(status: QuizKeywordStatus): string {
+  switch (status.status) {
+    case "ready":
+      return `Week ${status.weekNumber} quiz unlocked (${status.attemptsRemaining} attempts left). Dial *384# → 2 Take Quiz.`;
+    case "locked":
+      return `Week ${status.weekNumber} quiz locked. Lessons ${status.deliveredCount}/${status.needed}. Finish weekday lessons, then dial *384#.`;
+    case "already_passed":
+      return `Week ${status.weekNumber} quiz already passed. Dial *384# for more.`;
+    case "blocked":
+      return `Week ${status.weekNumber} quiz blocked after 2 fails. Ask your field agent or dial *384#.`;
+    case "unavailable":
+      return `Quiz unavailable. Dial *384# or reply HELP.`;
+  }
+}
+
 export interface KeywordHandlerUserLookup {
   findByMsisdn(msisdn: string): Promise<{ id: string } | null>;
 }
@@ -42,14 +69,16 @@ export type OnReadConfirmed = (event: {
 }) => Promise<void> | void;
 
 /**
- * Apply inbound keyword actions (S3-12). QUIZ/PROGRESS/CERT deferred.
+ * Apply inbound keyword actions (S3-12 / S5-08).
+ * QUIZ → unlock status + USSD dial hint. PROGRESS/CERT still deferred.
  */
 export class InboundKeywordHandler {
   constructor(
     private readonly users: KeywordHandlerUserLookup,
     private readonly lessonLogs: LessonLogPort,
     private readonly enrolments: EnrolmentPausePort,
-    private readonly onReadConfirmed?: OnReadConfirmed
+    private readonly onReadConfirmed?: OnReadConfirmed,
+    private readonly quizStatus?: QuizKeywordPort
   ) {}
 
   async handle(input: { msisdn: string; text: string }): Promise<KeywordHandleResult> {
@@ -96,7 +125,22 @@ export class InboundKeywordHandler {
         }
         return { action: action.type, reply: RESUME_REPLY, handled: true };
       }
-      case "quiz":
+      case "quiz": {
+        const user = await this.users.findByMsisdn(msisdn);
+        if (!user || !this.quizStatus) {
+          return {
+            action: action.type,
+            reply: formatQuizKeywordReply({ status: "unavailable" }),
+            handled: true,
+          };
+        }
+        const status = await this.quizStatus.getStatus(user.id);
+        return {
+          action: action.type,
+          reply: formatQuizKeywordReply(status),
+          handled: true,
+        };
+      }
       case "progress":
       case "cert":
         return { action: action.type, reply: DEFERRED_REPLY, handled: true };

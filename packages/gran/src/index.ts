@@ -118,10 +118,13 @@ export {
   InboundKeywordHandler,
   RESUME_REPLY,
   STOP_REPLY,
+  formatQuizKeywordReply,
   type EnrolmentPausePort,
   type KeywordHandleResult,
   type KeywordHandlerUserLookup,
   type LessonLogPort,
   type OnReadConfirmed,
+  type QuizKeywordPort,
+  type QuizKeywordStatus,
 } from "./inbound-keyword-handler.js";
 export { cancelPendingLessonReminder, type ReadConfirmedEvent } from "./lesson-reminder-hooks.js";

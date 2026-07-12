@@ -150,7 +150,7 @@ S5-01 INDEX + exit stub
 ### S5-08 — WA / keyword QUIZ entry
 
 - **Epic:** E-17
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -158,6 +158,7 @@ S5-01 INDEX + exit stub
 - **Depends on:** S5-03, S3-12
 - **Spec refs:** Keyword `QUIZ`; WA-09
 - **Done when:** Inbound `QUIZ` starts quiz path (interactive WA if feasible, else reply with USSD dial hint + unlock status); does not break confirm `1` / STOP / HELP
+- **Signed:** 2026-07-12 — `QUIZ` → unlock status + dial `*384#` (USSD-first)
 
 ### S5-09 — 3-day quiz reminder job
 
