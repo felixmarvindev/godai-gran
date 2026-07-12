@@ -124,7 +124,7 @@ S6-01 INDEX + exit stub
 ### S6-06 — Public verify `GET /certificates/verify/:code`
 
 - **Epic:** E-19
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** S
 - **Priority:** P1
@@ -132,11 +132,12 @@ S6-01 INDEX + exit stub
 - **Depends on:** S6-02
 - **Spec refs:** api-spec.md; OQ-17
 - **Done when:** Public endpoint returns name, course title, issuedAt (no extra PII); 404 unknown code; documented in OpenAPI stub
+- **Signed:** 2026-07-12 — `GET /v1/certificates/verify/:code` + OpenAPI + tests
 
 ### S6-07 — Authenticated cert list + generate
 
 - **Epic:** E-19
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -144,6 +145,7 @@ S6-01 INDEX + exit stub
 - **Depends on:** S6-05
 - **Spec refs:** api-spec.md `/certificates/*`
 - **Done when:** `GET /v1/certificates` (JWT) lists user certs; `POST /v1/certificates/generate` runs eligibility + issue; admin/manual trigger supported
+- **Signed:** 2026-07-12 — list + generate routes; 422 not_eligible; OpenAPI
 
 ### S6-08 — USSD My Certificates + menu option 5
 

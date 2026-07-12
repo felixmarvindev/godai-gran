@@ -7,7 +7,7 @@
 - **Phase:** Sprint 6 — Certification + Admin
 - **Active sprint:** Sprint 6
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S6-04/S6-05 cert PDF + issue
+- **Last agent:** Cursor — S6-06/S6-07 certificates API
 
 ## Completed
 
@@ -120,10 +120,12 @@
 - [x] **S6-03** — CertificationEligibilityService (ADR-001)
 - [x] **S6-04** — PDF generator + local/S3 storage port
 - [x] **S6-05** — Issue certificate + delivery/remedial notify
+- [x] **S6-06** — Public verify `GET /certificates/verify/:code`
+- [x] **S6-07** — Authenticated list + `POST /certificates/generate`
 
 ## In Progress
 
-- **S6-06** — Public verify endpoint
+- **S6-08** — USSD My Certificates + menu option 5
 
 ## Blockers
 
@@ -132,9 +134,9 @@
 
 ## Next Actions (ordered)
 
-1. **S6-06** — `GET /certificates/verify/:code`
-2. **S6-07** — Authenticated list + generate
-3. **S6-08/S6-09** — USSD My Certificates + CERT keyword
+1. **S6-08** — USSD My Certificates + menu option 5
+2. **S6-09** — Keyword CERT
+3. **S6-10–S6-12** — Admin P2 (assignments, blocked-week, lesson/quiz patch)
 4. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
 
 ## Decisions Log
@@ -195,6 +197,32 @@
 | 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
 
 | 2026-07-12 | **Sprint 6 scoped** — cert PDF, eligibility, verify, USSD My Certificates, minimal admin | `wiki/sprints/sprint-6/tasks.md` |
+
+### Session 2026-07-12 (S6-06/S6-07)
+
+**Agent:** Cursor
+
+**Worked on:** S6-06 public verify + S6-07 list/generate API
+
+**Completed:**
+
+- [x] `GET /v1/certificates/verify/:code` (public; holder/course/issuedAt + disclaimer)
+- [x] `GET /v1/certificates` + `GET /:userId` (JWT; own only)
+- [x] `POST /v1/certificates/generate` (eligibility + issue + notify; 422 AS-09b)
+- [x] OpenAPI paths + `certificates.test.ts` (5 passing)
+
+**In progress:**
+
+- [ ] S6-08 USSD My Certificates
+
+**Blockers:**
+
+- None new
+
+**Next actions:**
+
+1. S6-08 USSD My Certificates + menu option 5
+2. S6-09 CERT keyword
 
 ### Session 2026-07-12 (S6-04/S6-05)
 
