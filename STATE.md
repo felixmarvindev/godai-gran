@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Sprint 3 complete — ready for Sprint 4 planning
-- **Active sprint:** Sprint 3 (exited 2026-07-12)
+- **Phase:** Sprint 4 — Lesson Delivery (Gate 2)
+- **Active sprint:** Sprint 4
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S3-15 exit sign-off
+- **Last agent:** Cursor — Sprint 4 task breakdown + S4-01
 
 ## Completed
 
@@ -86,20 +86,25 @@
 - [x] **S3-13** — SMS outbox + VasPro adapter; OTP / reg welcome / enrolment / STOP / RESUME
 - [x] **USSD welcome-back** — personalized entry; paused enrolment resume path
 - [x] **S3-15** — Sprint 3 exit checklist signed (`sprint-3-exit.md`)
+- [x] **SMS_ALLOWLIST** — live VasPro gated in development/test
+- [x] **S4-01** — Sprint 4 tasks registered (`wiki/sprints/sprint-4/tasks.md`)
 
 ## In Progress
 
-- **Sprint 4 planning** — lesson push Mon–Fri 8 AM (Gate 2)
+- **S4-02** — Lesson + LessonLog repositories (`packages/gran`)
 
 ## Blockers
 
 - **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; pilot gate (OQ-07, OQ-08). Dev uses `--allow-short`.
+- **S0-22** Meta WA templates not approved — Sprint 4 uses outbox + dev log until APPROVED; Gate 2 can use SMS + manual dispatch.
 
 ## Next Actions (ordered)
 
-1. Draft Sprint 4 tasks (lesson scheduler, USSD lesson pull, WA lesson delivery)
-2. Expand lessons to 160–300 words (S0-45) before pilot
-3. **TC-12** — Re-dial session resume (P2 backlog)
+1. **S4-02** — Lesson + LessonLog repos, then S4-03 LessonDeliveryService
+2. S4-04–S4-08 — channel outbox, BullMQ cron, Meta/SMS send, manual dispatch
+3. S4-11–S4-12 — USSD lesson pull + main menu option 1
+4. Expand lessons to 160–300 words (S0-45) before pilot
+5. **TC-12** — Re-dial session resume (P2 backlog)
 
 ## Decisions Log
 
@@ -149,6 +154,33 @@
 | 2026-07-11 | **Phase 1 SMS = VasPro** — milestone SMS via outbox; WA prefer deferred to S4/S0-22 | Provider-agnostic `SmsAdapter` |
 
 | 2026-07-12 | **Sprint 3 exit** — TC-02 sandbox + VasPro SMS + automated suite green | `sprint-3-exit.md` |
+
+| 2026-07-12 | **Sprint 4 scoped** — scheduler, WA/SMS lesson push, USSD pull; Gate 2 <60s | `wiki/sprints/sprint-4/tasks.md` |
+
+### Session 2026-07-12 (Sprint 4 planning)
+
+**Agent:** Cursor
+
+**Worked on:** Sprint 4 task breakdown (S4-01)
+
+**Completed:**
+
+- [x] `wiki/sprints/sprint-4/tasks.md` (S4-01–S4-14)
+- [x] `wiki/verification/sprint-exit-checklists/sprint-4-exit.md` stub
+- [x] INDEX + STATE updated; S4-01 done
+
+**In progress:**
+
+- [ ] S4-02 Lesson + LessonLog repositories
+
+**Blockers:**
+
+- GA-003 content; S0-22 Meta templates
+
+**Next actions:**
+
+1. Implement S4-02
+2. Continue S4-03 delivery service
 
 ### Session 2026-07-12 (S3-15)
 

@@ -22,6 +22,8 @@ Task breakdown: [`sprint-3/tasks.md`](../sprint-3/tasks.md)
 
 **Lesson Delivery** — Scheduler 8AM Mon–Fri, WA push, SMS fallback, read confirm, USSD lesson pull.
 
+Task breakdown: [`sprint-4/tasks.md`](../sprint-4/tasks.md)
+
 ## Sprint 5 (Weeks 11–12)
 
 **Quiz + Progress** — USSD + WA quiz, scoring, mastery gate, My Progress, weekly summary.
