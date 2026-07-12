@@ -9,6 +9,7 @@ import {
   LessonUssdHandler,
   MainMenuUssdHandler,
   PausedUssdHandler,
+  QuizUssdHandler,
   RegistrationUssdHandler,
   UssdEngine,
 } from "@godai/channels";
@@ -20,6 +21,8 @@ import {
   createUssdEnrolmentServicePort,
 } from "./enrolment-ports.js";
 import { createUssdLessonPort } from "./lesson-ports.js";
+import { createUssdQuizPort } from "./quiz-ports.js";
+import { parseSmsAllowlist } from "../notifications/sms-allowlist.js";
 
 export interface CreateUssdEngineOptions {
   prisma: PrismaClient;
@@ -33,6 +36,13 @@ export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
   const locations = new LocationSearchService(new PrismaLocationDataSource(options.prisma));
   const enrolmentLookup = createUssdEnrolmentLookup(options.prisma);
   const lessonPort = createUssdLessonPort(options.prisma);
+  const quizPort = createUssdQuizPort(options.prisma, {
+    smsAdapter: null,
+    allowlistPolicy: {
+      nodeEnv: process.env.NODE_ENV ?? "development",
+      allowlist: parseSmsAllowlist(process.env.SMS_ALLOWLIST),
+    },
+  });
   const entryResolver = createUssdEntryResolver(
     createIdentityUssdUserLookup(options.identity),
     enrolmentLookup
@@ -48,8 +58,9 @@ export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
         createUssdEnrolmentCatalogPort(options.prisma),
         createUssdEnrolmentServicePort(options.prisma, options.onEnrolmentCreated)
       ),
-      new MainMenuUssdHandler(lessonPort),
+      new MainMenuUssdHandler(lessonPort, quizPort),
       new LessonUssdHandler(lessonPort),
+      new QuizUssdHandler(quizPort),
       new PausedUssdHandler(enrolmentLookup),
     ],
   });

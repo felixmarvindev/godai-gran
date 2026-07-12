@@ -89,6 +89,22 @@ export {
 } from "./ussd/lesson/lesson-session.js";
 export { LessonUssdHandler } from "./ussd/lesson/lesson-handler.js";
 export type { UssdLessonPort, UssdTodaysLesson } from "./ussd/lesson/lesson-ports.js";
+export { QuizUssdHandler } from "./ussd/quiz/quiz-handler.js";
+export {
+  choiceToLabel,
+  createQuizSession,
+  formatQuizIntro,
+  formatQuizLocked,
+  formatQuizQuestion,
+  formatQuizResult,
+} from "./ussd/quiz/quiz-session.js";
+export type {
+  UssdQuizLookupResult,
+  UssdQuizPort,
+  UssdQuizQuestionView,
+  UssdQuizReady,
+  UssdQuizSubmitResult,
+} from "./ussd/quiz/quiz-ports.js";
 export {
   createPausedSession,
   formatPausedPrompt,

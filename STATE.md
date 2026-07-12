@@ -7,7 +7,7 @@
 - **Phase:** Sprint 5 — Quiz + Progress (Gate 3)
 - **Active sprint:** Sprint 5
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S5-04/S5-05 quiz notify templates
+- **Last agent:** Cursor — S5-06/S5-07 USSD quiz flow
 
 ## Completed
 
@@ -106,10 +106,12 @@
 - [x] **S5-03** — QuizService (unlock, score, mastery gate)
 - [x] **S5-04** — Quiz unlock notification after 5th lesson (`gran_quiz_unlock_v1`)
 - [x] **S5-05** — Quiz result templates pass/fail (`notifyQuizResult`)
+- [x] **S5-06** — USSD quiz flow (5 MCQ)
+- [x] **S5-07** — Main menu → Take Quiz
 
 ## In Progress
 
-- **S5-06** — USSD quiz flow (5 MCQ)
+- **S5-08** — WA / keyword QUIZ entry
 
 ## Blockers
 
@@ -118,11 +120,11 @@
 
 ## Next Actions (ordered)
 
-1. **S5-06** — USSD quiz flow (5 MCQ)
-2. **S5-07** — Main menu → Take Quiz
-3. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
-4. Expand lessons / quiz MCQ copy (S0-45 / GA-031) before pilot
-5. **TC-12** — Re-dial session resume (P2 backlog)
+1. **S5-08** — WA / keyword QUIZ entry
+2. **S5-09** — 3-day quiz reminder job (P2)
+3. **S5-10** — My Progress service + USSD
+4. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
+5. Expand lessons / quiz MCQ copy (S0-45 / GA-031) before pilot
 
 ## Decisions Log
 
@@ -178,6 +180,28 @@
 | 2026-07-12 | **Gate 2 passed** — dispatch → deliver <60s via `npm run test:lessons` (37); unit 222 | `sprint-4-exit.md`; TC-03/04/05/19 |
 
 | 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
+
+### Session 2026-07-12 (S5-06/S5-07)
+
+**Agent:** Cursor
+
+**Worked on:** S5-06 USSD quiz + S5-07 main menu Take Quiz
+
+**Completed:**
+
+- [x] `QuizUssdHandler` intro → 5 MCQ → pass/fail END
+- [x] Main menu option 2 → quiz (locked message when <5 lessons)
+- [x] `createUssdQuizPort` submits via QuizService + `notifyQuizResult`
+- [x] Menu version `2026-07-12-quiz-v1`
+
+**In progress:**
+
+- [ ] S5-08 keyword QUIZ
+
+**Next actions:**
+
+1. S5-08 WA/keyword QUIZ
+2. S5-10 My Progress
 
 ### Session 2026-07-12 (S5-04/S5-05)
 

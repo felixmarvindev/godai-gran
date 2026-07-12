@@ -8,6 +8,8 @@ import {
   formatLessonPage,
   lessonWeekDayLabel,
 } from "../lesson/lesson-session.js";
+import type { UssdQuizPort } from "../quiz/quiz-ports.js";
+import { createQuizSession, formatQuizIntro, formatQuizLocked } from "../quiz/quiz-session.js";
 
 const COMING_SOON = "Available soon. Dial *384# later.";
 const NO_LESSON = "No lesson available yet. Check back after 8:00 AM.";
@@ -45,7 +47,10 @@ export function formatMainMenuPrompt(
 export class MainMenuUssdHandler implements UssdFlowHandler {
   readonly flow = "main_menu" as const;
 
-  constructor(private readonly lessons?: UssdLessonPort) {}
+  constructor(
+    private readonly lessons?: UssdLessonPort,
+    private readonly quizzes?: UssdQuizPort
+  ) {}
 
   async handle(ctx: UssdHandlerContext): Promise<UssdHandlerResult> {
     const firstName =
@@ -102,7 +107,11 @@ export class MainMenuUssdHandler implements UssdFlowHandler {
       return con(page, lessonSession);
     }
 
-    if (["2", "3", "4", "5"].includes(ctx.input)) {
+    if (ctx.input === "2") {
+      return this.openQuiz(ctx, prompt);
+    }
+
+    if (["3", "4", "5"].includes(ctx.input)) {
       return con(truncateUssdPrompt(`${COMING_SOON}\n\n${prompt}`), {
         ...ctx.session,
         context: { ...ctx.session.context, mainMenuPrompt: prompt },
@@ -114,6 +123,58 @@ export class MainMenuUssdHandler implements UssdFlowHandler {
       outbound: { message: withInvalidPrefix(prompt), continueSession: true },
       session: ctx.session,
     };
+  }
+
+  private async openQuiz(ctx: UssdHandlerContext, prompt: string): Promise<UssdHandlerResult> {
+    if (!this.quizzes || !ctx.session.userId) {
+      return con(truncateUssdPrompt(`${COMING_SOON}\n\n${prompt}`), {
+        ...ctx.session,
+        context: { ...ctx.session.context, mainMenuPrompt: prompt },
+      });
+    }
+
+    const lookup = await this.quizzes.getQuizForUser(ctx.session.userId);
+    if (lookup.status === "ready") {
+      const quizSession = createQuizSession(ctx.session.userId, lookup.quiz, {
+        ...ctx.session.context,
+        mainMenuPrompt: prompt,
+      });
+      return con(
+        formatQuizIntro(lookup.quiz.weekNumber, lookup.quiz.attemptsRemaining),
+        quizSession
+      );
+    }
+
+    if (lookup.status === "locked") {
+      return con(
+        truncateUssdPrompt(
+          `${formatQuizLocked(lookup.weekNumber, lookup.deliveredCount, lookup.needed)}\n\n${prompt}`
+        ),
+        {
+          ...ctx.session,
+          context: { ...ctx.session.context, mainMenuPrompt: prompt },
+        }
+      );
+    }
+
+    if (lookup.status === "already_passed") {
+      return con(
+        truncateUssdPrompt(`Week ${lookup.weekNumber} quiz already passed.\n\n${prompt}`),
+        { ...ctx.session, context: { ...ctx.session.context, mainMenuPrompt: prompt } }
+      );
+    }
+
+    if (lookup.status === "blocked" || lookup.status === "max_attempts") {
+      return con(truncateUssdPrompt(`Week ${lookup.weekNumber} quiz blocked.\n\n${prompt}`), {
+        ...ctx.session,
+        context: { ...ctx.session.context, mainMenuPrompt: prompt },
+      });
+    }
+
+    return con(truncateUssdPrompt(`Quiz unavailable.\n\n${prompt}`), {
+      ...ctx.session,
+      context: { ...ctx.session.context, mainMenuPrompt: prompt },
+    });
   }
 }
 

@@ -124,7 +124,7 @@ S5-01 INDEX + exit stub
 ### S5-06 — USSD quiz flow (5 MCQ)
 
 - **Epic:** E-17
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** L
 - **Priority:** P1
@@ -132,11 +132,12 @@ S5-01 INDEX + exit stub
 - **Depends on:** S5-03, S3-08
 - **Spec refs:** `wiki/ux/ussd-flows.md`; TC-07/08; ≤182 chars
 - **Done when:** Intro → Q1–Q5 (numbered options) → per-question or end feedback → Pass/Fail END; respects attempts remaining; session state in Redis; unit tests
+- **Signed:** 2026-07-12 — `QuizUssdHandler` + `createUssdQuizPort` (calls `notifyQuizResult`)
 
 ### S5-07 — Main menu → Take Quiz
 
 - **Epic:** E-17
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** S
 - **Priority:** P1
@@ -144,6 +145,7 @@ S5-01 INDEX + exit stub
 - **Depends on:** S5-06
 - **Spec refs:** Main menu shell (S3-08)
 - **Done when:** Menu option routes to quiz when unlocked; locked state shows clear “Available after 5 lessons” (or equivalent ≤182 chars)
+- **Signed:** 2026-07-12 — main menu option 2 → quiz intro / locked message
 
 ### S5-08 — WA / keyword QUIZ entry
 
