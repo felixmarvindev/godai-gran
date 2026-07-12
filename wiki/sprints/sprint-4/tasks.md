@@ -170,7 +170,7 @@ S4-01 INDEX
 ### S4-10 — 3-day lesson reminder job
 
 - **Epic:** E-15
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1

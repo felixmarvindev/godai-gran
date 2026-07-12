@@ -3,11 +3,14 @@ import {
   buildEnrolmentConfirmationSms,
   buildLessonDeliverySms,
   buildLessonDeliveryTemplatePayload,
+  buildLessonReminderSms,
+  buildLessonReminderTemplatePayload,
   buildOtpSms,
   buildRegistrationWelcomeSms,
   firstNameFromFullName,
   WHATSAPP_LESSON_BODY_MAX,
 } from "./sms-copy.js";
+import { lessonReminderCutoff, LESSON_REMINDER_DAYS } from "./lesson-channel-router.js";
 
 describe("sms-copy", () => {
   it("extracts first name", () => {
@@ -59,5 +62,30 @@ describe("sms-copy", () => {
     expect(payload.preview.length).toBeLessThanOrEqual(WHATSAPP_LESSON_BODY_MAX);
     expect(payload.bodyParameters).toHaveLength(4);
     expect(payload.templateName).toBe("gran_lesson_delivery_v1");
+  });
+
+  it("builds lesson reminder SMS and WA template (3 vars)", () => {
+    const sms = buildLessonReminderSms({
+      fullName: "Jane Muranga",
+      weekNumber: 1,
+      dayOfWeek: 1,
+      title: "Intro",
+    });
+    expect(sms).toContain("Jane");
+    expect(sms).toContain("W1D1");
+    const wa = buildLessonReminderTemplatePayload({
+      fullName: "Jane Muranga",
+      weekNumber: 1,
+      dayOfWeek: 1,
+      title: "Intro",
+    });
+    expect(wa.templateName).toBe("gran_lesson_reminder_v1");
+    expect(wa.bodyParameters).toEqual(["Jane", "Intro", "Week 1 Day 1"]);
+  });
+
+  it("computes reminder cutoff 3 days before now", () => {
+    const now = new Date("2026-07-13T05:00:00.000Z");
+    expect(LESSON_REMINDER_DAYS).toBe(3);
+    expect(lessonReminderCutoff(now).toISOString()).toBe("2026-07-10T05:00:00.000Z");
   });
 });

@@ -50,6 +50,8 @@ export {
   buildLessonDeliverySms,
   buildLessonDeliveryWhatsAppBody,
   buildLessonDeliveryTemplatePayload,
+  buildLessonReminderSms,
+  buildLessonReminderTemplatePayload,
   serializeWhatsAppOutboxBody,
   parseWhatsAppOutboxBody,
   WHATSAPP_LESSON_BODY_MAX,
@@ -59,10 +61,15 @@ export {
   buildRegistrationWelcomeSms,
   firstNameFromFullName,
   type LessonDeliveryTemplatePayload,
+  type LessonReminderTemplatePayload,
 } from "./sms-copy.js";
 export {
   LESSON_DELIVERY_TEMPLATE_ID,
+  LESSON_REMINDER_TEMPLATE_ID,
+  LESSON_REMINDER_DAYS,
   lessonDeliveryIdempotencyKey,
+  lessonReminderIdempotencyKey,
+  lessonReminderCutoff,
   resolveLessonPushChannel,
 } from "./lesson-channel-router.js";
 export {

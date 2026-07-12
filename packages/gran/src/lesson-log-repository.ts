@@ -99,6 +99,26 @@ export class LessonLogRepository implements LessonLogPort {
     });
     return { lessonLogId: log.id };
   }
+
+  /**
+   * Delivered ≥ cutoff, not confirmed, user has an active enrolment (skips paused).
+   * Used by S4-10 reminder scan.
+   */
+  async listUnconfirmedDeliveriesOlderThan(cutoff: Date): Promise<LessonLogDto[]> {
+    const logs = await this.prisma.lessonLog.findMany({
+      where: {
+        deliveredAt: { not: null, lte: cutoff },
+        readConfirmedAt: null,
+        user: {
+          enrolments: {
+            some: { status: "active" },
+          },
+        },
+      },
+      orderBy: { deliveredAt: "asc" },
+    });
+    return logs.map(toLessonLogDto);
+  }
 }
 
 function isUniqueConstraintError(error: unknown): boolean {

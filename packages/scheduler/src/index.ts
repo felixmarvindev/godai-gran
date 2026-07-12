@@ -10,6 +10,8 @@ export {
   JOB_TYPE_NOOP,
   JOB_TYPE_DISPATCH_LESSONS,
   JOB_TYPE_PUSH_LESSON_USER,
+  JOB_TYPE_SCAN_LESSON_REMINDERS,
+  JOB_TYPE_REMIND_LESSON_USER,
   type SchedulerQueueName,
 } from "./queue-names.js";
 
@@ -25,15 +27,24 @@ export {
   type PushLessonUserPayload,
 } from "./lesson-dispatch.js";
 export {
+  enqueueLessonReminderScan,
+  enqueueLessonReminderJobs,
+  type ScanLessonRemindersPayload,
+  type RemindLessonUserPayload,
+} from "./lesson-reminders.js";
+export {
   DEFAULT_LESSON_CRON,
   parseLessonCronConfig,
   startLessonCron,
   type LessonCronConfig,
   type LessonCronHandle,
+  type LessonCronTickResult,
 } from "./lesson-cron.js";
 export {
   startLessonDispatchWorker,
   startLessonPushWorker,
   type ListActiveEnrolmentUserIds,
+  type ListUnconfirmedLessonLogIds,
   type PushLessonForUser,
+  type RemindLessonForLog,
 } from "./lesson-workers.js";

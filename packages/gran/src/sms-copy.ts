@@ -107,25 +107,83 @@ export function buildLessonDeliveryTemplatePayload(input: {
   };
 }
 
-export function serializeWhatsAppOutboxBody(payload: LessonDeliveryTemplatePayload): string {
+export type LessonReminderTemplatePayload = {
+  templateName: "gran_lesson_reminder_v1";
+  languageCode: "en";
+  bodyParameters: [string, string, string];
+  preview: string;
+};
+
+export function serializeWhatsAppOutboxBody(
+  payload: LessonDeliveryTemplatePayload | LessonReminderTemplatePayload
+): string {
   return JSON.stringify(payload);
 }
 
-export function parseWhatsAppOutboxBody(body: string): LessonDeliveryTemplatePayload | null {
+export function parseWhatsAppOutboxBody(
+  body: string
+): LessonDeliveryTemplatePayload | LessonReminderTemplatePayload | null {
   try {
     const parsed = JSON.parse(body) as unknown;
     if (typeof parsed !== "object" || parsed === null) return null;
     const obj = parsed as Record<string, unknown>;
-    if (obj.templateName !== "gran_lesson_delivery_v1") return null;
-    if (!Array.isArray(obj.bodyParameters) || obj.bodyParameters.length !== 4) return null;
-    if (!obj.bodyParameters.every((p) => typeof p === "string")) return null;
-    return {
-      templateName: "gran_lesson_delivery_v1",
-      languageCode: "en",
-      bodyParameters: obj.bodyParameters as [string, string, string, string],
-      preview: typeof obj.preview === "string" ? obj.preview : body,
-    };
+    if (
+      !Array.isArray(obj.bodyParameters) ||
+      !obj.bodyParameters.every((p) => typeof p === "string")
+    ) {
+      return null;
+    }
+    if (obj.templateName === "gran_lesson_delivery_v1" && obj.bodyParameters.length === 4) {
+      return {
+        templateName: "gran_lesson_delivery_v1",
+        languageCode: "en",
+        bodyParameters: obj.bodyParameters as [string, string, string, string],
+        preview: typeof obj.preview === "string" ? obj.preview : body,
+      };
+    }
+    if (obj.templateName === "gran_lesson_reminder_v1" && obj.bodyParameters.length === 3) {
+      return {
+        templateName: "gran_lesson_reminder_v1",
+        languageCode: "en",
+        bodyParameters: obj.bodyParameters as [string, string, string],
+        preview: typeof obj.preview === "string" ? obj.preview : body,
+      };
+    }
+    return null;
   } catch {
     return null;
   }
+}
+
+/** SMS for 3-day unconfirmed lesson reminder (WA-05 / FR-03). */
+export function buildLessonReminderSms(input: {
+  fullName: string;
+  weekNumber: number;
+  dayOfWeek: number;
+  title: string;
+}): string {
+  const name = firstNameFromFullName(input.fullName);
+  const weekLesson = `W${input.weekNumber}D${input.dayOfWeek}`;
+  return `Hi ${name}, please confirm reading ${weekLesson}: ${input.title}. Reply 1 or dial *384# to re-read.`;
+}
+
+/**
+ * Build gran_lesson_reminder_v1 variables: {{1}} name, {{2}} title, {{3}} week/lesson.
+ */
+export function buildLessonReminderTemplatePayload(input: {
+  fullName: string;
+  weekNumber: number;
+  dayOfWeek: number;
+  title: string;
+}): LessonReminderTemplatePayload {
+  const name = firstNameFromFullName(input.fullName);
+  const weekLesson = `Week ${input.weekNumber} Day ${input.dayOfWeek}`;
+  const title = input.title;
+  const preview = `Hi ${name}, please confirm reading ${weekLesson}: ${title}. Dial *384# to re-read.`;
+  return {
+    templateName: "gran_lesson_reminder_v1",
+    languageCode: "en",
+    bodyParameters: [name, title, weekLesson],
+    preview,
+  };
 }

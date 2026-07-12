@@ -6,6 +6,7 @@ import {
   LessonDeliveryService,
   LessonLogRepository,
   LessonRepository,
+  lessonReminderCutoff,
 } from "@godai/gran";
 import type { JobQueue, JobWorkerHandle } from "@godai/platform-kernel";
 import {
@@ -18,6 +19,7 @@ import {
 } from "@godai/scheduler";
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
 import { pushLessonToUser } from "../notifications/lesson-push.js";
+import { remindLessonToUser } from "../notifications/lesson-reminder.js";
 import type { Env } from "../env.js";
 
 export type LessonSchedulerHandles = {
@@ -29,7 +31,7 @@ export type LessonSchedulerHandles = {
 
 /**
  * Boot lesson cron + queue workers when LESSON_CRON_ENABLED.
- * Cron only enqueues jobs; workers fan-out and call pushLessonToUser.
+ * Cron enqueues daily dispatch + reminder scan; workers fan-out and push/remind.
  */
 export function startLessonScheduler(options: {
   env: Env;
@@ -65,28 +67,48 @@ export function startLessonScheduler(options: {
   });
 
   const enrolmentRepo = new EnrolmentRepository(options.prisma);
+  const lessonLogRepo = new LessonLogRepository(options.prisma);
   const deliveryService = new LessonDeliveryService(
     new CourseRepository(options.prisma),
     enrolmentRepo,
     new LessonRepository(options.prisma),
-    new LessonLogRepository(options.prisma)
+    lessonLogRepo
   );
 
   const workers: JobWorkerHandle[] = [
-    startLessonDispatchWorker(queue, () => enrolmentRepo.listActiveEnrolmentUserIds()),
-    startLessonPushWorker(queue, async (userId) => {
-      await pushLessonToUser(
-        options.prisma,
-        deliveryService,
-        options.smsAdapter,
-        options.allowlistPolicy,
-        userId,
-        {
-          respectWeekdaySchedule: true,
-          whatsappSender: options.whatsappSender ?? null,
-        }
-      );
+    startLessonDispatchWorker(queue, () => enrolmentRepo.listActiveEnrolmentUserIds(), {
+      listUnconfirmedLessonLogIds: async (cutoff) => {
+        const logs = await lessonLogRepo.listUnconfirmedDeliveriesOlderThan(cutoff);
+        return logs.map((l) => l.id);
+      },
     }),
+    startLessonPushWorker(
+      queue,
+      async (userId) => {
+        await pushLessonToUser(
+          options.prisma,
+          deliveryService,
+          options.smsAdapter,
+          options.allowlistPolicy,
+          userId,
+          {
+            respectWeekdaySchedule: true,
+            whatsappSender: options.whatsappSender ?? null,
+          }
+        );
+      },
+      {
+        remindLesson: async (lessonLogId) => {
+          await remindLessonToUser(
+            options.prisma,
+            options.smsAdapter,
+            options.allowlistPolicy,
+            lessonLogId,
+            { whatsappSender: options.whatsappSender ?? null }
+          );
+        },
+      }
+    ),
   ];
 
   const cron = startLessonCron(queue, cronConfig, {
@@ -94,11 +116,13 @@ export function startLessonScheduler(options: {
       console.info(
         JSON.stringify({
           level: "info",
-          message: result.skippedWeekend
-            ? "Lesson cron skipped (weekend)"
-            : "Lesson cron enqueued daily dispatch",
-          dateKey: result.dateKey,
-          jobId: result.jobId || null,
+          message: result.dispatch.skippedWeekend
+            ? "Lesson cron: weekend (dispatch skipped); reminder scan enqueued"
+            : "Lesson cron enqueued daily dispatch + reminder scan",
+          dateKey: result.dispatch.dateKey,
+          dispatchJobId: result.dispatch.jobId || null,
+          reminderJobId: result.reminders.jobId,
+          reminderCutoff: result.reminders.cutoff.toISOString(),
           timeZone: cronConfig.timeZone,
         })
       );
@@ -121,6 +145,8 @@ export function startLessonScheduler(options: {
       expression: cronConfig.expression,
       timeZone: cronConfig.timeZone,
       queueBackend: backend,
+      reminderDays: 3,
+      reminderCutoffExample: lessonReminderCutoff(new Date()).toISOString(),
     })
   );
 

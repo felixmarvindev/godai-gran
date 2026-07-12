@@ -2,6 +2,7 @@ import cron from "node-cron";
 import type { JobQueue } from "@godai/platform-kernel";
 import { LESSON_SCHEDULE_TZ } from "@godai/gran";
 import { enqueueDailyLessonDispatch } from "./lesson-dispatch.js";
+import { enqueueLessonReminderScan } from "./lesson-reminders.js";
 
 export const DEFAULT_LESSON_CRON = "0 8 * * 1-5" as const;
 
@@ -10,6 +11,11 @@ export type LessonCronConfig = {
   expression: string;
   timeZone: string;
   enabled: boolean;
+};
+
+export type LessonCronTickResult = {
+  dispatch: Awaited<ReturnType<typeof enqueueDailyLessonDispatch>>;
+  reminders: Awaited<ReturnType<typeof enqueueLessonReminderScan>>;
 };
 
 export type LessonCronHandle = {
@@ -34,13 +40,15 @@ export function parseLessonCronConfig(env: {
 }
 
 /**
- * Start node-cron that enqueues daily dispatch (does not push lessons inline).
+ * Start node-cron: daily lesson dispatch (weekdays) + reminder scan (every tick).
+ * Note: default expression is Mon–Fri; set LESSON_CRON to include weekends if
+ * Sunday reminders after Thursday delivery are required in production.
  */
 export function startLessonCron(
   queue: JobQueue,
   config: LessonCronConfig,
   options?: {
-    onTick?: (result: Awaited<ReturnType<typeof enqueueDailyLessonDispatch>>) => void;
+    onTick?: (result: LessonCronTickResult) => void;
     onError?: (error: unknown) => void;
   }
 ): LessonCronHandle | null {
@@ -57,10 +65,13 @@ export function startLessonCron(
     () => {
       void (async () => {
         try {
-          const result = await enqueueDailyLessonDispatch(queue, {
+          const dispatch = await enqueueDailyLessonDispatch(queue, {
             timeZone: config.timeZone,
           });
-          options?.onTick?.(result);
+          const reminders = await enqueueLessonReminderScan(queue, {
+            timeZone: config.timeZone,
+          });
+          options?.onTick?.({ dispatch, reminders });
         } catch (error) {
           options?.onError?.(error);
         }

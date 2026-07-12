@@ -12,9 +12,13 @@ export type ReadConfirmedEvent = {
  * Placeholder for cancelling a scheduled reminder when the learner confirms read.
  * S4-10 wires a real JobQueue cancel / marker; until then this is a documented no-op.
  */
+/**
+ * Placeholder for cancelling a scheduled reminder when the learner confirms read.
+ * S4-10 uses scan-and-skip (`read_confirmed_at` set → not eligible); this remains
+ * a hook for a future JobQueue cancel if delayed-at-delivery reminders are added.
+ */
 export async function cancelPendingLessonReminder(
   event: ReadConfirmedEvent
 ): Promise<{ cancelled: false; lessonLogId: string }> {
-  // S4-10 will cancel a scheduled reminder job keyed by lessonLogId.
   return { cancelled: false, lessonLogId: event.lessonLogId };
 }

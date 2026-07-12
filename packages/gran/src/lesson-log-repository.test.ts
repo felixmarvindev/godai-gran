@@ -148,4 +148,30 @@ describe("LessonLogRepository", () => {
 
     expect(await repo.confirmLatestDeliveredRead("user-1")).toBeNull();
   });
+
+  it("listUnconfirmedDeliveriesOlderThan filters by cutoff and active enrolment", async () => {
+    const cutoff = new Date("2026-07-09T08:00:00.000Z");
+    const prisma = {
+      lessonLog: {
+        findMany: vi.fn().mockResolvedValue([logRow]),
+      },
+    };
+    const repo = new LessonLogRepository(prisma as unknown as PrismaClient);
+
+    const result = await repo.listUnconfirmedDeliveriesOlderThan(cutoff);
+
+    expect(prisma.lessonLog.findMany).toHaveBeenCalledWith({
+      where: {
+        deliveredAt: { not: null, lte: cutoff },
+        readConfirmedAt: null,
+        user: {
+          enrolments: {
+            some: { status: "active" },
+          },
+        },
+      },
+      orderBy: { deliveredAt: "asc" },
+    });
+    expect(result).toHaveLength(1);
+  });
 });

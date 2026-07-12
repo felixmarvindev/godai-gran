@@ -9,6 +9,10 @@ export function resolveLessonPushChannel(whatsappOptedIn: boolean): MessageChann
 }
 
 export const LESSON_DELIVERY_TEMPLATE_ID = "gran_lesson_delivery_v1" as const;
+export const LESSON_REMINDER_TEMPLATE_ID = "gran_lesson_reminder_v1" as const;
+
+/** Days after delivery before an unconfirmed lesson gets a reminder (FR-03 / WA-05). */
+export const LESSON_REMINDER_DAYS = 3 as const;
 
 export function lessonDeliveryIdempotencyKey(
   userId: string,
@@ -16,4 +20,17 @@ export function lessonDeliveryIdempotencyKey(
   channel: MessageChannel | "sms-fallback"
 ): string {
   return `lesson:${userId}:${lessonId}:${channel}`;
+}
+
+export function lessonReminderIdempotencyKey(
+  userId: string,
+  lessonId: string,
+  channel: MessageChannel | "sms-fallback"
+): string {
+  return `reminder:${userId}:${lessonId}:${channel}`;
+}
+
+/** Cutoff: deliveries at or before this time are eligible for reminder. */
+export function lessonReminderCutoff(now: Date, days: number = LESSON_REMINDER_DAYS): Date {
+  return new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 }
