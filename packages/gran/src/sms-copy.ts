@@ -33,3 +33,32 @@ export function buildLessonsResumedSms(fullName: string): string {
   const name = firstNameFromFullName(fullName);
   return `Welcome back, ${name}! GRAN lessons will continue on the next scheduled day. Dial *384# anytime.`;
 }
+
+/** Daily lesson SMS (prefer ≤320 chars; truncates long bodies). */
+export function buildLessonDeliverySms(input: {
+  fullName: string;
+  weekNumber: number;
+  dayOfWeek: number;
+  title: string;
+  bodyText: string;
+}): string {
+  const name = firstNameFromFullName(input.fullName);
+  const header = `${name}, GRAN W${input.weekNumber}D${input.dayOfWeek}: ${input.title}`;
+  const cta = "Reply 1 when read. Dial *384#";
+  const budget = 320 - header.length - cta.length - 2;
+  const body =
+    input.bodyText.length <= budget
+      ? input.bodyText
+      : `${input.bodyText.slice(0, Math.max(0, budget - 1)).trimEnd()}…`;
+  return `${header}\n${body}\n${cta}`;
+}
+
+/** WhatsApp outbox body until Meta template send (S4-08) substitutes vars. */
+export function buildLessonDeliveryWhatsAppBody(input: {
+  weekNumber: number;
+  dayOfWeek: number;
+  title: string;
+  bodyText: string;
+}): string {
+  return `Week ${input.weekNumber} Day ${input.dayOfWeek}: ${input.title}\n\n${input.bodyText}\n\nReply 1 when you have read this lesson.`;
+}

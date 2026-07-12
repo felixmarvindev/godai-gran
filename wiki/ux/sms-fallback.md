@@ -1,11 +1,13 @@
 # SMS Fallback & Milestone Confirmations
 
-## Phase 1 policy (Sprint 3)
+## Phase 1 policy
 
-Transactional milestones send **SMS via VasPro** (even if WhatsApp opted-in). Prefer-WhatsApp routing for lesson push remains for Sprint 4+ after Meta template approval (S0-22).
+**Transactional milestones** (OTP, registration, enrolment, STOP/RESUME) send **SMS via VasPro** even if WhatsApp opted-in.
+
+**Lesson push (Sprint 4):** prefer WhatsApp when `whatsapp_opted_in`; otherwise SMS. WhatsApp send failure → SMS fallback. Live SMS still gated by `SMS_ALLOWLIST` in development/test.
 
 **Provider:** VasPro — `packages/channels/src/sms/vaspro-adapter.ts`  
-**Outbox:** `notification_outbox` (`channel=sms`) then inline send  
+**Outbox:** `notification_outbox` then inline flush  
 **Sender ID:** `GRAN` (env `VASPRO_SENDER_ID`)
 
 ### SMS allowlist (anti-spam)
@@ -29,23 +31,21 @@ Put your sandbox/test handsets on `SMS_ALLOWLIST` so OTP and enrolment SMS still
 
 **No SMS** for: HELP, DONE stub, confirm-read (`1`), mid-USSD screen navigation.
 
-## Lesson / future triggers (deferred S4+)
-
-- `whatsapp_opted_in = false` → SMS lesson body
-- WhatsApp delivery failure → SMS
-- User requests "Resend via SMS" on lesson reminder
+## Lesson push routing (S4-04)
 
 ```
 IF user.whatsapp_opted_in:
-  TRY WhatsApp template gran_lesson_delivery_v1
-  ON failure → SMS
+  TRY WhatsApp template gran_lesson_delivery_v1 (outbox → Meta send in S4-08)
+  ON failure → SMS (idempotency …:sms-fallback)
 ELSE:
-  SMS
+  SMS gran_lesson_delivery_v1 body
 ```
+
+Orchestrator: `apps/api/src/notifications/lesson-push.ts` (`pushLessonToUser`).
 
 ## Content rules
 
-- Keep bodies short (prefer ≤320 chars)
+- Keep SMS bodies short (prefer ≤320 chars)
 - Include USSD hint where useful: `Dial *384#`
 - OTP: never log code in production
 

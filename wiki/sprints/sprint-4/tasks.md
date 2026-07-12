@@ -98,7 +98,7 @@ S4-01 INDEX
 ### S4-04 — Lesson channel router + outbox
 
 - **Epic:** E-15
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1

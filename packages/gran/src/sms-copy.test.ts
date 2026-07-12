@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildEnrolmentConfirmationSms,
+  buildLessonDeliverySms,
   buildOtpSms,
   buildRegistrationWelcomeSms,
   firstNameFromFullName,
@@ -29,5 +30,18 @@ describe("sms-copy", () => {
     });
     expect(body).toContain("Enrolled");
     expect(body).toContain("Jane");
+  });
+
+  it("builds lesson delivery SMS under 320 chars with CTA", () => {
+    const body = buildLessonDeliverySms({
+      fullName: "Jane Muranga",
+      weekNumber: 1,
+      dayOfWeek: 1,
+      title: "Intro",
+      bodyText: "Plant healthy seedlings in well-drained soils for better yields.",
+    });
+    expect(body.length).toBeLessThanOrEqual(320);
+    expect(body).toContain("Reply 1");
+    expect(body).toContain("W1D1");
   });
 });

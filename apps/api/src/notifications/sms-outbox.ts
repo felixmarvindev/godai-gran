@@ -1,46 +1,21 @@
 import type { PrismaClient } from "@prisma/client";
 import type { SmsAdapter } from "@godai/channels";
 import { isSmsRecipientAllowed, type SmsAllowlistPolicy } from "./sms-allowlist.js";
+import {
+  enqueueNotification,
+  type EnqueueNotificationInput,
+  type EnqueueNotificationResult,
+} from "./notification-outbox.js";
 
-export type EnqueueSmsInput = {
-  msisdn: string;
-  body: string;
-  templateId: string;
-  idempotencyKey: string;
-  correlationId?: string;
-};
+export type EnqueueSmsInput = Omit<EnqueueNotificationInput, "channel">;
 
-export type EnqueueSmsResult =
-  { outboxId: string; isNew: true } | { outboxId: string; isNew: false };
+export type EnqueueSmsResult = EnqueueNotificationResult;
 
 export async function enqueueSmsNotification(
   prisma: PrismaClient,
   input: EnqueueSmsInput
 ): Promise<EnqueueSmsResult> {
-  try {
-    const row = await prisma.notificationOutbox.create({
-      data: {
-        msisdn: input.msisdn,
-        channel: "sms",
-        body: input.body,
-        templateId: input.templateId,
-        idempotencyKey: input.idempotencyKey,
-        status: "pending",
-        correlationId: input.correlationId,
-      },
-    });
-    return { outboxId: row.id, isNew: true };
-  } catch (error) {
-    if (isPrismaUniqueViolation(error)) {
-      const existing = await prisma.notificationOutbox.findUnique({
-        where: { idempotencyKey: input.idempotencyKey },
-      });
-      if (existing) {
-        return { outboxId: existing.id, isNew: false };
-      }
-    }
-    throw error;
-  }
+  return enqueueNotification(prisma, { ...input, channel: "sms" });
 }
 
 export type SendPendingSmsOptions = {
@@ -161,13 +136,4 @@ export async function enqueueAndSendSms(
     await sendPendingSms(prisma, result.outboxId, adapter, options);
   }
   return result;
-}
-
-function isPrismaUniqueViolation(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code: string }).code === "P2002"
-  );
 }

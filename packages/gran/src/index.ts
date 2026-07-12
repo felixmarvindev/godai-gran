@@ -47,12 +47,19 @@ export {
 } from "./lesson-publish-validation.js";
 export {
   buildEnrolmentConfirmationSms,
+  buildLessonDeliverySms,
+  buildLessonDeliveryWhatsAppBody,
   buildLessonsPausedSms,
   buildLessonsResumedSms,
   buildOtpSms,
   buildRegistrationWelcomeSms,
   firstNameFromFullName,
 } from "./sms-copy.js";
+export {
+  LESSON_DELIVERY_TEMPLATE_ID,
+  lessonDeliveryIdempotencyKey,
+  resolveLessonPushChannel,
+} from "./lesson-channel-router.js";
 export {
   normalizeKeywordText,
   parseKeyword,
