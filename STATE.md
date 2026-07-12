@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Sprint 6 — Certification + Admin
-- **Active sprint:** Sprint 6
+- **Phase:** Sprint 6 complete — ready for Sprint 7 (UAT / Gate 4)
+- **Active sprint:** Sprint 6 (exit signed)
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S6-10/S6-11/S6-12 admin P2
+- **Last agent:** Cursor — S6-13/S6-14 test:cert + exit
 
 ## Completed
 
@@ -127,10 +127,12 @@
 - [x] **S6-10** — Admin assignment submissions list
 - [x] **S6-11** — Blocked-week list + stub notify
 - [x] **S6-12** — Admin lesson/quiz content patch + publish
+- [x] **S6-13** — `npm run test:cert` (41 passed) + runbook
+- [x] **S6-14** — Sprint 6 exit checklist signed (Gate 4 UAT → Sprint 7)
 
 ## In Progress
 
-- **S6-13** — `npm run test:cert` + runbook
+- **Sprint 7** — E2E / UAT / Gate 4 pilot (not started)
 
 ## Blockers
 
@@ -139,9 +141,9 @@
 
 ## Next Actions (ordered)
 
-1. **S6-13** — `npm run test:cert` + runbook
-2. **S6-14** — Sprint 6 exit checklist
-3. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
+1. **Sprint 7** — plan UAT / Gate 4 (≥95% scenarios) + production deploy path
+2. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
+3. Content workstream — expand lessons past stubs (GA-003)
 
 ## Decisions Log
 
@@ -201,6 +203,30 @@
 | 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
 
 | 2026-07-12 | **Sprint 6 scoped** — cert PDF, eligibility, verify, USSD My Certificates, minimal admin | `wiki/sprints/sprint-6/tasks.md` |
+
+| 2026-07-12 | **Sprint 6 exit** — cert engine + admin P2; Gate 4 UAT deferred to Sprint 7 | `sprint-6-exit.md`; `npm run test:cert` |
+
+### Session 2026-07-12 (S6-13/S6-14)
+
+**Agent:** Cursor
+
+**Worked on:** Gate 4 cert suite + Sprint 6 exit
+
+**Completed:**
+
+- [x] `npm run test:cert` / `test:gate4` (41 passed)
+- [x] `gate4.integration.test.ts` AS-09 / AS-09b / TC-17
+- [x] environment-runbook certification section
+- [x] Sprint 6 exit checklist signed
+
+**In progress:**
+
+- [ ] Sprint 7 planning
+
+**Next actions:**
+
+1. Sprint 7 UAT / Gate 4
+2. Meta WA template submission
 
 ### Session 2026-07-12 (S6-10/S6-11/S6-12)
 

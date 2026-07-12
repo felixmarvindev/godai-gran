@@ -97,6 +97,23 @@ Covers: unlock after 5 delivered lessons + unlock notify, pass 4/5 advances week
 
 **Quiz reminder (S5-09):** daily cron also scans unlocked-but-not-passed quizzes older than 3 days (`gran_quiz_reminder_v1`); skips paused / passed / max attempts.
 
+### Certification (Sprint 6 / Gate 4 engine)
+
+**Automated AS-09 / AS-09b / TC-17** (Postgres seeded for integration slice):
+
+```bash
+npm run test:cert   # alias: npm run test:gate4
+```
+
+Covers:
+
+- Eligibility math (ADR-001 thresholds) — unit
+- Issue PDF + row + delivery notify (AS-09) / remedial no row (AS-09b) — unit + Gate 4 integration
+- Public `GET /v1/certificates/verify/:code` (TC-17 / OQ-17)
+- USSD My Certificates + `CERT` keyword — unit
+
+> Full UAT Gate 4 (≥95% scenario pass) remains **Sprint 7**.
+
 ---
 
 ## Local dev → public subdomain (no VPS deploy)
@@ -225,5 +242,6 @@ Counties, sub-counties, and wards are vendored from [kmacharia/kenyanCounties](h
 
 | Date       | Change                                                                |
 | ---------- | --------------------------------------------------------------------- |
+| 2026-07-12 | Gate 4 cert / `npm run test:cert` documented (AS-09/AS-09b/TC-17)     |
 | 2026-07-12 | Gate 3 / `npm run test:quiz` documented (TC-06–08, TC-11)             |
 | 2026-07-07 | Initial runbook; local Postgres port 5433; seed tasks S0-41–43, S0-58 |

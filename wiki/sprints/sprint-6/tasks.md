@@ -215,7 +215,7 @@ S6-01 INDEX + exit stub
 ### S6-13 — Tests AS-09 / AS-09b / TC-17 + `test:cert`
 
 - **Epic:** E-19
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration / QA
 - **Size:** M
 - **Priority:** P1
@@ -223,11 +223,12 @@ S6-01 INDEX + exit stub
 - **Depends on:** S6-05, S6-06, S6-08
 - **Spec refs:** acceptance-criteria AS-09; ussd-test-scenarios TC-17
 - **Done when:** `npm run test:cert` covers eligibility math, issue/remedial, verify endpoint; documented in runbook
+- **Signed:** 2026-07-12 — `npm run test:cert` 41 passed; runbook section
 
 ### S6-14 — Sprint 6 exit checklist
 
 - **Epic:** E-19
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration / QA
 - **Size:** S
 - **Priority:** P1
@@ -235,6 +236,7 @@ S6-01 INDEX + exit stub
 - **Depends on:** S6-13
 - **Spec refs:** `wiki/verification/sprint-exit-checklists/sprint-6-exit.md`
 - **Done when:** Checklist signed; STATE.md handoff; note Gate 4 UAT deferred to Sprint 7
+- **Signed:** 2026-07-12 — exit checklist; Gate 4 UAT → Sprint 7
 
 ---
 

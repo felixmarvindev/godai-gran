@@ -19,6 +19,8 @@
     "test:gate2": "npm run test:lessons",
     "test:quiz": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/gate3.integration.test.ts packages/gran/src/quiz-service.test.ts packages/gran/src/progress-service.test.ts packages/gran/src/assignment-service.test.ts apps/api/src/notifications/quiz-unlock.test.ts apps/api/src/notifications/quiz-result.test.ts packages/channels/src/ussd/quiz/quiz-handler.test.ts packages/channels/src/ussd/progress/progress-handler.test.ts",
     "test:gate3": "npm run test:quiz",
+    "test:cert": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/gate4.integration.test.ts packages/gran/src/certification-eligibility-service.test.ts packages/gran/src/certificate-issue-service.test.ts packages/gran/src/certificate-repository.test.ts apps/api/src/notifications/certificate-delivery.test.ts apps/api/src/routes/certificates.test.ts packages/channels/src/ussd/certificates/certificate-handler.test.ts packages/gran/src/inbound-keyword-handler.test.ts",
+    "test:gate4": "npm run test:cert",
     "test:gate1": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/gate1.integration.test.ts",
     "test:ussd": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/ussd.integration.test.ts packages/channels/src/ussd/main-menu/main-menu-handler.test.ts packages/channels/src/ussd/lesson/lesson-handler.test.ts",
     "test:enrolment": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/enrolment.integration.test.ts",
