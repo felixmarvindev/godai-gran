@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { PrismaClient } from "@prisma/client";
-import type { SmsAdapter } from "@godai/channels";
+import type { MetaWhatsAppSender, SmsAdapter } from "@godai/channels";
 import {
   CourseRepository,
   EnrolmentRepository,
@@ -30,6 +30,7 @@ export type LessonDispatchDeps = {
   nodeEnv: string;
   /** Required in production; optional elsewhere for Gate 2. */
   dispatchKey?: string;
+  whatsappSender?: MetaWhatsAppSender | null;
 };
 
 function summarizePush(result: LessonPushResult) {
@@ -96,7 +97,10 @@ export function createAdminLessonsRouter(deps: LessonDispatchDeps): Router {
           deps.smsAdapter,
           deps.allowlistPolicy,
           userId,
-          { respectWeekdaySchedule: body.respectWeekdaySchedule }
+          {
+            respectWeekdaySchedule: body.respectWeekdaySchedule,
+            whatsappSender: deps.whatsappSender ?? null,
+          }
         );
         results.push(summarizePush(push));
       }

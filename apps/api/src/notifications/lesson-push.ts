@@ -1,11 +1,12 @@
 import type { PrismaClient } from "@prisma/client";
-import type { SmsAdapter } from "@godai/channels";
+import type { MetaWhatsAppSender, SmsAdapter } from "@godai/channels";
 import {
   buildLessonDeliverySms,
-  buildLessonDeliveryWhatsAppBody,
+  buildLessonDeliveryTemplatePayload,
   LESSON_DELIVERY_TEMPLATE_ID,
   lessonDeliveryIdempotencyKey,
   resolveLessonPushChannel,
+  serializeWhatsAppOutboxBody,
   type LessonDeliveryResult,
   type LessonDeliveryService,
 } from "@godai/gran";
@@ -20,6 +21,8 @@ export type LessonPushOptions = {
   correlationId?: string;
   /** Test hook: force WA outbox flush to fail so SMS fallback runs. */
   forceWhatsAppFail?: boolean;
+  /** Meta Cloud API sender (S4-08); null → dev log. */
+  whatsappSender?: MetaWhatsAppSender | null;
 };
 
 export type LessonPushResult = {
@@ -30,7 +33,7 @@ export type LessonPushResult = {
 };
 
 /**
- * Deliver next lesson (S4-03) then enqueue WA or SMS (S4-04).
+ * Deliver next lesson (S4-03) then enqueue WA or SMS (S4-04/S4-08).
  * WhatsApp opt-in → WA template outbox; else SMS. WA failure → SMS fallback.
  */
 export async function pushLessonToUser(
@@ -83,7 +86,8 @@ export async function pushLessonToUser(
     return { delivery, channel, outboxId: outbox.outboxId };
   }
 
-  const waBody = buildLessonDeliveryWhatsAppBody({
+  const templatePayload = buildLessonDeliveryTemplatePayload({
+    fullName: user.fullName,
     weekNumber: lesson.weekNumber,
     dayOfWeek: lesson.dayOfWeek,
     title: lesson.title,
@@ -92,7 +96,7 @@ export async function pushLessonToUser(
   const waOutbox = await enqueueNotification(prisma, {
     msisdn: user.msisdn,
     channel: "whatsapp",
-    body: waBody,
+    body: serializeWhatsAppOutboxBody(templatePayload),
     templateId,
     idempotencyKey: lessonDeliveryIdempotencyKey(userId, lesson.id, "whatsapp"),
     correlationId: options?.correlationId,
@@ -102,6 +106,7 @@ export async function pushLessonToUser(
   if (waOutbox.isNew) {
     const waStatus = await sendPendingWhatsApp(prisma, waOutbox.outboxId, {
       forceFail: options?.forceWhatsAppFail,
+      sender: options?.whatsappSender ?? null,
     });
     if (waStatus === "failed") {
       const smsBody = buildLessonDeliverySms({

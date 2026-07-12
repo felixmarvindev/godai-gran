@@ -49,11 +49,16 @@ export {
   buildEnrolmentConfirmationSms,
   buildLessonDeliverySms,
   buildLessonDeliveryWhatsAppBody,
+  buildLessonDeliveryTemplatePayload,
+  serializeWhatsAppOutboxBody,
+  parseWhatsAppOutboxBody,
+  WHATSAPP_LESSON_BODY_MAX,
   buildLessonsPausedSms,
   buildLessonsResumedSms,
   buildOtpSms,
   buildRegistrationWelcomeSms,
   firstNameFromFullName,
+  type LessonDeliveryTemplatePayload,
 } from "./sms-copy.js";
 export {
   LESSON_DELIVERY_TEMPLATE_ID,

@@ -6,20 +6,22 @@
 
 ## Template index
 
-| #   | Name                           | Trigger              | File                                               |
-| --- | ------------------------------ | -------------------- | -------------------------------------------------- |
-| 01  | gran_registration_welcome_v1   | Post-registration    | templates/whatsapp/gran_registration_welcome_v1.md |
-| 02  | gran_enrolment_confirmation_v1 | Course enrolment     | gran_enrolment_confirmation_v1.md                  |
-| 03  | gran_lesson_delivery_v1        | Daily Mon–Fri 8AM    | gran_lesson_delivery_v1.md                         |
-| 04  | gran_lesson_reminder_v1        | 3-day no confirm     | gran_lesson_reminder_v1.md                         |
-| 05  | gran_assignment_delivery_v1    | Friday assignment    | gran_assignment_delivery_v1.md                     |
-| 06  | gran_quiz_unlock_v1            | After 5th lesson     | gran_quiz_unlock_v1.md                             |
-| 07  | gran_quiz_reminder_v1          | 3-day no quiz        | gran_quiz_reminder_v1.md                           |
-| 08  | gran_quiz_result_pass_v1       | Quiz ≥80%            | gran_quiz_result_pass_v1.md                        |
-| 09  | gran_quiz_result_fail_v1       | Quiz <80%            | gran_quiz_result_fail_v1.md                        |
-| 10  | gran_weekly_progress_v1        | Friday 6PM           | gran_weekly_progress_v1.md                         |
-| 11  | gran_certificate_delivery_v1   | Certification earned | gran_certificate_delivery_v1.md                    |
-| 12  | gran_reengagement_v1           | 14-day inactive      | gran_reengagement_v1.md                            |
+| #   | Name                           | Trigger              | File                                           |
+| --- | ------------------------------ | -------------------- | ---------------------------------------------- |
+| 01  | gran_registration_welcome_v1   | Post-registration    | [templates/whatsapp/…](../templates/whatsapp/) |
+| 02  | gran_enrolment_confirmation_v1 | Course enrolment     | gran_enrolment_confirmation_v1.md              |
+| 03  | gran_lesson_delivery_v1        | Daily Mon–Fri 8AM    | gran_lesson_delivery_v1.md                     |
+| 04  | gran_lesson_reminder_v1        | 3-day no confirm     | gran_lesson_reminder_v1.md                     |
+| 05  | gran_assignment_delivery_v1    | Friday assignment    | gran_assignment_delivery_v1.md                 |
+| 06  | gran_quiz_unlock_v1            | After 5th lesson     | gran_quiz_unlock_v1.md                         |
+| 07  | gran_quiz_reminder_v1          | 3-day no quiz        | gran_quiz_reminder_v1.md                       |
+| 08  | gran_quiz_result_pass_v1       | Quiz ≥80%            | gran_quiz_result_pass_v1.md                    |
+| 09  | gran_quiz_result_fail_v1       | Quiz <80%            | gran_quiz_result_fail_v1.md                    |
+| 10  | gran_weekly_progress_v1        | Friday 6PM           | gran_weekly_progress_v1.md                     |
+| 11  | gran_certificate_delivery_v1   | Certification earned | gran_certificate_delivery_v1.md                |
+| 12  | gran_reengagement_v1           | 14-day inactive      | gran_reengagement_v1.md                        |
+
+**Share / submit to Meta:** use the pack README → [`wiki/templates/whatsapp/README.md`](../templates/whatsapp/README.md) (copy body + sample values into WhatsApp Manager).
 
 ## Submission checklist (per template)
 

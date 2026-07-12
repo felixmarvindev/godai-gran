@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   buildEnrolmentConfirmationSms,
   buildLessonDeliverySms,
+  buildLessonDeliveryTemplatePayload,
   buildOtpSms,
   buildRegistrationWelcomeSms,
   firstNameFromFullName,
+  WHATSAPP_LESSON_BODY_MAX,
 } from "./sms-copy.js";
 
 describe("sms-copy", () => {
@@ -43,5 +45,19 @@ describe("sms-copy", () => {
     expect(body.length).toBeLessThanOrEqual(320);
     expect(body).toContain("Reply 1");
     expect(body).toContain("W1D1");
+  });
+
+  it("builds WA template payload within 1024 chars", () => {
+    const long = "x".repeat(5000);
+    const payload = buildLessonDeliveryTemplatePayload({
+      fullName: "Jane Muranga",
+      weekNumber: 1,
+      dayOfWeek: 1,
+      title: "Intro",
+      bodyText: long,
+    });
+    expect(payload.preview.length).toBeLessThanOrEqual(WHATSAPP_LESSON_BODY_MAX);
+    expect(payload.bodyParameters).toHaveLength(4);
+    expect(payload.templateName).toBe("gran_lesson_delivery_v1");
   });
 });

@@ -7,7 +7,7 @@
 - **Phase:** Sprint 4 — Lesson Delivery (Gate 2)
 - **Active sprint:** Sprint 4
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S4-07 manual lesson dispatch
+- **Last agent:** Cursor — S4-08 Meta WhatsApp lesson template send
 
 ## Completed
 
@@ -94,23 +94,25 @@
 - [x] **S4-05** — Scheduler BullMQ + JobQueue scaffold (`@godai/scheduler`)
 - [x] **S4-06** — Daily lesson cron Mon–Fri 8:00 AM EAT (opt-in via `LESSON_CRON_ENABLED`)
 - [x] **S4-07** — Manual lesson dispatch `POST /v1/admin/lessons/dispatch` (Gate 2)
+- [x] **S4-08** — Meta WA `gran_lesson_delivery_v1` send (dev log without credentials)
 
 ## In Progress
 
-- **S4-08** — Meta WhatsApp lesson template send
+- **S4-09** — Confirm-read E2E with delivered lesson_logs
 
 ## Blockers
 
 - **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; pilot gate (OQ-07, OQ-08). Dev uses `--allow-short`.
-- **S0-22** Meta WA templates not approved — Sprint 4 uses outbox + dev log until APPROVED; Gate 2 can use SMS + manual dispatch.
+- **S0-22** Meta WA templates not approved — submit pack in `wiki/templates/whatsapp/`; runtime uses Graph API when token set, else outbox/dev log.
 
 ## Next Actions (ordered)
 
-1. **S4-08** — Meta WA `gran_lesson_delivery_v1` send (or keep dev-log until S0-22)
-2. S4-09–S4-10 — confirm-read E2E + 3-day reminder
+1. **S4-09** — Confirm-read path with delivered lessons
+2. S4-10 — 3-day reminder job
 3. S4-11–S4-12 — USSD lesson pull + main menu option 1
-4. Expand lessons to 160–300 words (S0-45) before pilot
-5. **TC-12** — Re-dial session resume (P2 backlog)
+4. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
+5. Expand lessons to 160–300 words (S0-45) before pilot
+6. **TC-12** — Re-dial session resume (P2 backlog)
 
 ## Decisions Log
 
@@ -162,6 +164,26 @@
 | 2026-07-12 | **Sprint 3 exit** — TC-02 sandbox + VasPro SMS + automated suite green | `sprint-3-exit.md` |
 
 | 2026-07-12 | **Sprint 4 scoped** — scheduler, WA/SMS lesson push, USSD pull; Gate 2 <60s | `wiki/sprints/sprint-4/tasks.md` |
+
+### Session 2026-07-12 (S4-08)
+
+**Agent:** Cursor
+
+**Worked on:** S4-08 Meta WhatsApp lesson template send + template pack docs
+
+**Completed:**
+
+- [x] `MetaWhatsAppSender` + outbox flush for `gran_lesson_delivery_v1`
+- [x] Template pack README for Meta submission (`wiki/templates/whatsapp/`)
+
+**In progress:**
+
+- [ ] S4-09 confirm-read E2E
+
+**Next actions:**
+
+1. Implement S4-09
+2. Submit templates via WhatsApp Manager
 
 ### Session 2026-07-12 (S4-07)
 

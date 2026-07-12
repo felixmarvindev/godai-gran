@@ -10,7 +10,9 @@ import {
 import {
   createAfricasTalkingUssdAdapter,
   createMetaWhatsAppAdapter,
+  createMetaWhatsAppSender,
   createVasproSmsAdapter,
+  type MetaWhatsAppSender,
   type SmsAdapter,
 } from "@godai/channels";
 import { loadEnv, type Env } from "./env.js";
@@ -52,11 +54,23 @@ function createSmsAdapterFromEnv(env: Env): SmsAdapter | null {
   });
 }
 
+function createWhatsAppSenderFromEnv(env: Env): MetaWhatsAppSender | null {
+  if (!env.META_WHATSAPP_TOKEN || !env.META_PHONE_NUMBER_ID) {
+    return null;
+  }
+  return createMetaWhatsAppSender({
+    accessToken: env.META_WHATSAPP_TOKEN,
+    phoneNumberId: env.META_PHONE_NUMBER_ID,
+    graphApiVersion: env.META_GRAPH_API_VERSION,
+  });
+}
+
 export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions) {
   const baseEnv = loadEnv();
   const env = { ...baseEnv, ...envOverride };
   const smsAdapter =
     options?.smsAdapter !== undefined ? options.smsAdapter : createSmsAdapterFromEnv(env);
+  const whatsappSender = createWhatsAppSenderFromEnv(env);
   const allowlistPolicy = {
     nodeEnv: env.NODE_ENV,
     allowlist: parseSmsAllowlist(env.SMS_ALLOWLIST),
@@ -148,6 +162,7 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
       allowlistPolicy,
       nodeEnv: env.NODE_ENV,
       dispatchKey: env.LESSON_DISPATCH_KEY,
+      whatsappSender,
     })
   );
   v1.use("/webhooks/ussd", createUssdWebhooksRouter(ussdEngine, createAfricasTalkingUssdAdapter()));
@@ -162,6 +177,7 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
       prisma,
       smsAdapter,
       allowlistPolicy,
+      whatsappSender,
     });
   }
 

@@ -62,3 +62,70 @@ export function buildLessonDeliveryWhatsAppBody(input: {
 }): string {
   return `Week ${input.weekNumber} Day ${input.dayOfWeek}: ${input.title}\n\n${input.bodyText}\n\nReply 1 when you have read this lesson.`;
 }
+
+/** Meta template body must stay ≤1024 chars after variable substitution (WA-03). */
+export const WHATSAPP_LESSON_BODY_MAX = 1024 as const;
+
+const LESSON_TEMPLATE_PREFIX = (name: string, weekLesson: string, title: string) =>
+  `Good morning ${name}! ${weekLesson}: ${title} — `;
+const LESSON_TEMPLATE_SUFFIX =
+  "\n\nReply 1 when you have read this lesson. Dial *384# for USSD. Reply STOP to pause.";
+
+export type LessonDeliveryTemplatePayload = {
+  templateName: "gran_lesson_delivery_v1";
+  languageCode: "en";
+  bodyParameters: [string, string, string, string];
+  preview: string;
+};
+
+/**
+ * Build gran_lesson_delivery_v1 variables; truncates {{4}} so rendered body ≤1024.
+ */
+export function buildLessonDeliveryTemplatePayload(input: {
+  fullName: string;
+  weekNumber: number;
+  dayOfWeek: number;
+  title: string;
+  bodyText: string;
+}): LessonDeliveryTemplatePayload {
+  const name = firstNameFromFullName(input.fullName);
+  const weekLesson = `Week ${input.weekNumber} Day ${input.dayOfWeek}`;
+  const title = input.title;
+  const prefix = LESSON_TEMPLATE_PREFIX(name, weekLesson, title);
+  const budget = WHATSAPP_LESSON_BODY_MAX - prefix.length - LESSON_TEMPLATE_SUFFIX.length;
+  const body =
+    input.bodyText.length <= budget
+      ? input.bodyText
+      : `${input.bodyText.slice(0, Math.max(0, budget - 1)).trimEnd()}…`;
+
+  const preview = `${prefix}${body}${LESSON_TEMPLATE_SUFFIX}`;
+  return {
+    templateName: "gran_lesson_delivery_v1",
+    languageCode: "en",
+    bodyParameters: [name, weekLesson, title, body],
+    preview,
+  };
+}
+
+export function serializeWhatsAppOutboxBody(payload: LessonDeliveryTemplatePayload): string {
+  return JSON.stringify(payload);
+}
+
+export function parseWhatsAppOutboxBody(body: string): LessonDeliveryTemplatePayload | null {
+  try {
+    const parsed = JSON.parse(body) as unknown;
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const obj = parsed as Record<string, unknown>;
+    if (obj.templateName !== "gran_lesson_delivery_v1") return null;
+    if (!Array.isArray(obj.bodyParameters) || obj.bodyParameters.length !== 4) return null;
+    if (!obj.bodyParameters.every((p) => typeof p === "string")) return null;
+    return {
+      templateName: "gran_lesson_delivery_v1",
+      languageCode: "en",
+      bodyParameters: obj.bodyParameters as [string, string, string, string],
+      preview: typeof obj.preview === "string" ? obj.preview : body,
+    };
+  } catch {
+    return null;
+  }
+}

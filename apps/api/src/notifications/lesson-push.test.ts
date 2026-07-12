@@ -170,6 +170,7 @@ describe("pushLessonToUser", () => {
 
     expect(result.channel).toBe("whatsapp");
     expect(created[0]?.channel).toBe("whatsapp");
+    expect(String(created[0]?.body)).toContain("gran_lesson_delivery_v1");
     expect(created).toHaveLength(1);
     expect(result.smsFallbackOutboxId).toBeUndefined();
   });

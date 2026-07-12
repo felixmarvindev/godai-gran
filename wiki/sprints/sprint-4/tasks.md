@@ -146,7 +146,7 @@ S4-01 INDEX
 ### S4-08 — Meta WhatsApp lesson template send
 
 - **Epic:** E-15
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration Eng
 - **Size:** M
 - **Priority:** P1

@@ -10,6 +10,11 @@ const envSchema = z.object({
   META_VERIFY_TOKEN: z.string().default("dev-meta-verify-token"),
   /** Optional; when set, POST verifies X-Hub-Signature-256. */
   META_APP_SECRET: z.string().optional(),
+  /** Meta Cloud API permanent token — when unset, WA outbox uses dev log (S4-08). */
+  META_WHATSAPP_TOKEN: z.string().optional(),
+  /** WhatsApp Business phone number ID for Graph API sends. */
+  META_PHONE_NUMBER_ID: z.string().optional(),
+  META_GRAPH_API_VERSION: z.string().default("v21.0"),
   /** VasPro transactional SMS API key — when unset, SMS is logged/skipped. */
   VASPRO_API_KEY: z.string().optional(),
   VASPRO_API_URL: z.string().default("https://api.vaspro.co.ke"),

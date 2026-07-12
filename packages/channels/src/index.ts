@@ -117,6 +117,16 @@ export {
   createMetaWhatsAppAdapter,
   sampleMetaTextWebhook,
 } from "./whatsapp/meta-adapter.js";
+export type {
+  MetaTemplateSendInput,
+  MetaTemplateSendResult,
+  MetaWhatsAppSenderOptions,
+} from "./whatsapp/meta-send.js";
+export {
+  MetaWhatsAppSender,
+  createMetaWhatsAppSender,
+  normalizeWhatsAppTo,
+} from "./whatsapp/meta-send.js";
 
 export interface OutboundMessage {
   idempotencyKey: string;
