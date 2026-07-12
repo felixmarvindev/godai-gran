@@ -257,6 +257,47 @@ paths:
         "200":
           description: Courses
 
+  /admin/lessons/dispatch:
+    post:
+      tags: [Admin]
+      summary: Manually dispatch today's lesson (Gate 2)
+      description: |
+        Triggers lesson delivery for one userId or all active enrolments.
+        Non-production: access JWT only.
+        Production: access JWT + header `x-lesson-dispatch-key` (LESSON_DISPATCH_KEY).
+      operationId: adminDispatchLessons
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-lesson-dispatch-key
+          in: header
+          required: false
+          schema:
+            type: string
+          description: Required when NODE_ENV=production
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                  format: uuid
+                  description: Optional — omit to dispatch all active enrolments
+                respectWeekdaySchedule:
+                  type: boolean
+                  default: false
+                  description: When true, skip on weekends (cron behaviour)
+      responses:
+        "200":
+          description: Dispatch results including elapsedMs (Gate 2 target &lt;60s)
+        "401":
+          description: Unauthorized
+        "400":
+          description: No active enrolments / validation error
+
 components:
   securitySchemes:
     bearerAuth:

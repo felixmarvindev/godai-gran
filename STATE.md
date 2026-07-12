@@ -7,7 +7,7 @@
 - **Phase:** Sprint 4 — Lesson Delivery (Gate 2)
 - **Active sprint:** Sprint 4
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S4-06 daily lesson cron
+- **Last agent:** Cursor — S4-07 manual lesson dispatch
 
 ## Completed
 
@@ -93,10 +93,11 @@
 - [x] **S4-04** — Lesson channel router + outbox (WA / SMS)
 - [x] **S4-05** — Scheduler BullMQ + JobQueue scaffold (`@godai/scheduler`)
 - [x] **S4-06** — Daily lesson cron Mon–Fri 8:00 AM EAT (opt-in via `LESSON_CRON_ENABLED`)
+- [x] **S4-07** — Manual lesson dispatch `POST /v1/admin/lessons/dispatch` (Gate 2)
 
 ## In Progress
 
-- **S4-07** — Manual / admin lesson dispatch endpoint
+- **S4-08** — Meta WhatsApp lesson template send
 
 ## Blockers
 
@@ -105,8 +106,8 @@
 
 ## Next Actions (ordered)
 
-1. **S4-07** — Manual lesson dispatch for Gate 2 testing
-2. S4-08 — Meta WA lesson template send
+1. **S4-08** — Meta WA `gran_lesson_delivery_v1` send (or keep dev-log until S0-22)
+2. S4-09–S4-10 — confirm-read E2E + 3-day reminder
 3. S4-11–S4-12 — USSD lesson pull + main menu option 1
 4. Expand lessons to 160–300 words (S0-45) before pilot
 5. **TC-12** — Re-dial session resume (P2 backlog)
@@ -161,6 +162,26 @@
 | 2026-07-12 | **Sprint 3 exit** — TC-02 sandbox + VasPro SMS + automated suite green | `sprint-3-exit.md` |
 
 | 2026-07-12 | **Sprint 4 scoped** — scheduler, WA/SMS lesson push, USSD pull; Gate 2 <60s | `wiki/sprints/sprint-4/tasks.md` |
+
+### Session 2026-07-12 (S4-07)
+
+**Agent:** Cursor
+
+**Worked on:** S4-07 manual lesson dispatch
+
+**Completed:**
+
+- [x] `POST /v1/admin/lessons/dispatch` + Gate 2 integration test (`test:lessons`)
+- [x] OpenAPI / api-spec / runbook updated
+
+**In progress:**
+
+- [ ] S4-08 Meta WA lesson template send
+
+**Next actions:**
+
+1. Implement S4-08
+2. Continue S4-09 confirm-read E2E
 
 ### Session 2026-07-12 (S4-06)
 

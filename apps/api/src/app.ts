@@ -28,6 +28,7 @@ import {
   createPrismaKeywordUserLookup,
   createPrismaLessonLogPort,
 } from "./whatsapp/keyword-ports.js";
+import { createAdminLessonsRouter } from "./routes/admin-lessons.js";
 import { createSmsNotificationHooks } from "./notifications/sms-hooks.js";
 import { parseSmsAllowlist } from "./notifications/sms-allowlist.js";
 import { startLessonScheduler } from "./scheduler/start-lesson-scheduler.js";
@@ -138,6 +139,17 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
   v1.use("/auth", createAuthRouter(identity));
   v1.use("/users", createUsersRouter(identity, jwtService));
   v1.use("/enrolments", createEnrolmentsRouter(enrolmentService, jwtService));
+  v1.use(
+    "/admin/lessons",
+    createAdminLessonsRouter({
+      prisma,
+      jwtService,
+      smsAdapter,
+      allowlistPolicy,
+      nodeEnv: env.NODE_ENV,
+      dispatchKey: env.LESSON_DISPATCH_KEY,
+    })
+  );
   v1.use("/webhooks/ussd", createUssdWebhooksRouter(ussdEngine, createAfricasTalkingUssdAdapter()));
   v1.use("/webhooks/whatsapp", createWhatsAppWebhooksRouter(metaWhatsApp, prisma, keywordHandler));
   app.use("/v1", v1);

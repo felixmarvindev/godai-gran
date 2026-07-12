@@ -66,18 +66,19 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 
 ## Admin (JWT required)
 
-| Method | Endpoint                         | Description                      |
-| ------ | -------------------------------- | -------------------------------- |
-| CRUD   | `/admin/courses`                 | Course management                |
-| CRUD   | `/admin/lessons`                 | Lesson content & schedule        |
-| POST   | `/admin/lessons/:id/publish`     | Publish draft → runtime delivery |
-| POST   | `/admin/lessons/:id/preview`     | Preview USSD/WA render           |
-| CRUD   | `/admin/channel-providers`       | Provider config & failover       |
-| CRUD   | `/admin/message-templates`       | Logical → provider template map  |
-| CRUD   | `/admin/quizzes`                 | Quiz questions                   |
-| GET    | `/admin/users`                   | Search/filter users              |
-| GET    | `/admin/reports/progress`        | Exportable progress report       |
-| POST   | `/admin/notifications/broadcast` | Bulk WhatsApp/SMS                |
+| Method | Endpoint                         | Description                                                        |
+| ------ | -------------------------------- | ------------------------------------------------------------------ |
+| CRUD   | `/admin/courses`                 | Course management                                                  |
+| CRUD   | `/admin/lessons`                 | Lesson content & schedule                                          |
+| POST   | `/admin/lessons/:id/publish`     | Publish draft → runtime delivery                                   |
+| POST   | `/admin/lessons/:id/preview`     | Preview USSD/WA render                                             |
+| CRUD   | `/admin/channel-providers`       | Provider config & failover                                         |
+| CRUD   | `/admin/message-templates`       | Logical → provider template map                                    |
+| CRUD   | `/admin/quizzes`                 | Quiz questions                                                     |
+| GET    | `/admin/users`                   | Search/filter users                                                |
+| GET    | `/admin/reports/progress`        | Exportable progress report                                         |
+| POST   | `/admin/notifications/broadcast` | Bulk WhatsApp/SMS                                                  |
+| POST   | `/admin/lessons/dispatch`        | Manual lesson push (Gate 2; prod requires `x-lesson-dispatch-key`) |
 
 ## Health
 

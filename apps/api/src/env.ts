@@ -30,6 +30,8 @@ const envSchema = z.object({
   LESSON_TZ: z.string().optional(),
   /** memory | redis — default redis when REDIS_URL set. */
   QUEUE_BACKEND: z.enum(["memory", "redis"]).optional(),
+  /** Required for POST /v1/admin/lessons/dispatch when NODE_ENV=production. */
+  LESSON_DISPATCH_KEY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

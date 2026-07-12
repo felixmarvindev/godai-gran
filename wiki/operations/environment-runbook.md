@@ -63,10 +63,19 @@ Daily lesson fan-out is **opt-in** so local API boots do not enqueue pushes by a
 | `LESSON_CRON`         | `0 8 * * 1-5`                       | node-cron: minute hour; Mon–Fri 08:00              |
 | `LESSON_TZ`           | `Africa/Nairobi`                    | IANA timezone for the schedule                     |
 | `QUEUE_BACKEND`       | `redis` if `REDIS_URL`, else memory | BullMQ vs in-memory (tests)                        |
+| `LESSON_DISPATCH_KEY` | unset                               | Required for manual dispatch in **production**     |
 
 Flow: cron → enqueue `dispatch_lessons` on `scheduler:lessons` → worker fans out `push_lesson_user` on `notifications:bulk` (one job per active enrolment). Weekends are a no-op even if cron is misconfigured for Sat/Sun.
 
-For Gate 2 without waiting for 08:00, use the manual dispatch endpoint (S4-07).
+**Manual Gate 2** (no wait for 08:00):
+
+```bash
+curl -X POST http://localhost:3000/v1/admin/lessons/dispatch \
+  -H "Authorization: Bearer $ACCESS_JWT" \
+  -H "Content-Type: application/json" \
+  -d '{"userId":"<uuid>"}'
+# Production also: -H "x-lesson-dispatch-key: $LESSON_DISPATCH_KEY"
+```
 
 ---
 
