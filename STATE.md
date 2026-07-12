@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Sprint 4 complete — Gate 2 passed; ready for Sprint 5 (Quiz / Mastery / My Progress)
-- **Active sprint:** Sprint 4 (exited) → Sprint 5 planning next
+- **Phase:** Sprint 5 — Quiz + Progress (Gate 3)
+- **Active sprint:** Sprint 5
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S4-14 Gate 2 sign-off
+- **Last agent:** Cursor — S5-01 Sprint 5 planning
 
 ## Completed
 
@@ -101,10 +101,11 @@
 - [x] **S4-12** — Main menu option 1 → lesson pull
 - [x] **S4-13** — Gate 2 suite TC-03/04/05/19 (`npm run test:lessons`)
 - [x] **S4-14** — Sprint 4 exit checklist + **Gate 2** signed (`sprint-4-exit.md`)
+- [x] **S5-01** — Sprint 5 tasks registered (`wiki/sprints/sprint-5/tasks.md`)
 
 ## In Progress
 
-- _(none — Sprint 4 complete)_
+- **S5-02** — Quiz + QuizAttempt repositories
 
 ## Blockers
 
@@ -113,10 +114,11 @@
 
 ## Next Actions (ordered)
 
-1. **Sprint 5 planning** — register quiz / mastery / My Progress tasks (`wiki/sprints/sprint-5/`)
-2. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
-3. Expand lessons to 160–300 words (S0-45) before pilot
-4. **TC-12** — Re-dial session resume (P2 backlog)
+1. **S5-02** — Quiz + QuizAttempt repositories (`packages/gran`)
+2. **S5-03** — QuizService (unlock, score, mastery gate)
+3. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
+4. Expand lessons / quiz MCQ copy (S0-45 / GA-031) before pilot
+5. **TC-12** — Re-dial session resume (P2 backlog)
 
 ## Decisions Log
 
@@ -170,6 +172,29 @@
 | 2026-07-12 | **Sprint 4 scoped** — scheduler, WA/SMS lesson push, USSD pull; Gate 2 <60s | `wiki/sprints/sprint-4/tasks.md` |
 
 | 2026-07-12 | **Gate 2 passed** — dispatch → deliver <60s via `npm run test:lessons` (37); unit 222 | `sprint-4-exit.md`; TC-03/04/05/19 |
+
+| 2026-07-12 | **Sprint 5 scoped** — quiz unlock, USSD/WA quiz, mastery gate, My Progress, DONE; Gate 3 | `wiki/sprints/sprint-5/tasks.md` |
+
+### Session 2026-07-12 (S5-01)
+
+**Agent:** Cursor
+
+**Worked on:** S5-01 Sprint 5 planning + S4-14 closeout
+
+**Completed:**
+
+- [x] S4-14 Gate 2 sign-off committed
+- [x] `wiki/sprints/sprint-5/tasks.md` (S5-01–S5-14)
+- [x] `sprint-5-exit.md` stub; INDEX rows; README link
+
+**In progress:**
+
+- [ ] S5-02 Quiz repositories
+
+**Next actions:**
+
+1. S5-02 / S5-03 QuizService
+2. Meta template submit (parallel)
 
 ### Session 2026-07-12 (S4-14)
 

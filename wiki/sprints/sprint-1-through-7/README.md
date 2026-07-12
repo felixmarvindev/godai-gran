@@ -26,7 +26,9 @@ Task breakdown: [`sprint-4/tasks.md`](../sprint-4/tasks.md)
 
 ## Sprint 5 (Weeks 11–12)
 
-**Quiz + Progress** — USSD + WA quiz, scoring, mastery gate, My Progress, weekly summary.
+**Quiz + Progress** — USSD + WA quiz, scoring, mastery gate, My Progress, assignment DONE.
+
+Task breakdown: [`sprint-5/tasks.md`](../sprint-5/tasks.md)
 
 ## Sprint 6 (Weeks 13–14)
 
