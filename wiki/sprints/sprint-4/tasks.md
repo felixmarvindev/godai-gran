@@ -219,7 +219,7 @@ S4-01 INDEX
 ### S4-14 — Sprint 4 exit checklist + Gate 2 sign-off
 
 - **Epic:** E-15
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration / QA
 - **Size:** S
 - **Priority:** P1
@@ -227,6 +227,7 @@ S4-01 INDEX
 - **Depends on:** S4-13
 - **Spec refs:** `wiki/verification/sprint-exit-checklists/sprint-4-exit.md`
 - **Done when:** Checklist signed; Gate 2 noted in STATE; sandbox or staging dispatch verified; STATE.md handoff updated
+- **Signed:** 2026-07-12 — Gate 2 via `npm run test:lessons` (see sprint-4-exit.md)
 
 ---
 

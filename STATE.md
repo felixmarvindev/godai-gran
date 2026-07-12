@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Sprint 4 — Lesson Delivery (Gate 2)
-- **Active sprint:** Sprint 4
+- **Phase:** Sprint 4 complete — Gate 2 passed; ready for Sprint 5 (Quiz / Mastery / My Progress)
+- **Active sprint:** Sprint 4 (exited) → Sprint 5 planning next
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S4-13 Gate 2 automated suite
+- **Last agent:** Cursor — S4-14 Gate 2 sign-off
 
 ## Completed
 
@@ -100,10 +100,11 @@
 - [x] **S4-11** — USSD Read Today's Lesson (≤5 screens, Continue/Restart/Menu)
 - [x] **S4-12** — Main menu option 1 → lesson pull
 - [x] **S4-13** — Gate 2 suite TC-03/04/05/19 (`npm run test:lessons`)
+- [x] **S4-14** — Sprint 4 exit checklist + **Gate 2** signed (`sprint-4-exit.md`)
 
 ## In Progress
 
-- **S4-14** — Sprint 4 exit checklist + Gate 2 sign-off
+- _(none — Sprint 4 complete)_
 
 ## Blockers
 
@@ -112,7 +113,7 @@
 
 ## Next Actions (ordered)
 
-1. **S4-14** — Sprint 4 exit / Gate 2 sign-off
+1. **Sprint 5 planning** — register quiz / mastery / My Progress tasks (`wiki/sprints/sprint-5/`)
 2. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
 3. Expand lessons to 160–300 words (S0-45) before pilot
 4. **TC-12** — Re-dial session resume (P2 backlog)
@@ -167,6 +168,29 @@
 | 2026-07-12 | **Sprint 3 exit** — TC-02 sandbox + VasPro SMS + automated suite green | `sprint-3-exit.md` |
 
 | 2026-07-12 | **Sprint 4 scoped** — scheduler, WA/SMS lesson push, USSD pull; Gate 2 <60s | `wiki/sprints/sprint-4/tasks.md` |
+
+| 2026-07-12 | **Gate 2 passed** — dispatch → deliver <60s via `npm run test:lessons` (37); unit 222 | `sprint-4-exit.md`; TC-03/04/05/19 |
+
+### Session 2026-07-12 (S4-14)
+
+**Agent:** Cursor
+
+**Worked on:** S4-14 Sprint 4 exit + Gate 2 sign-off
+
+**Completed:**
+
+- [x] `sprint-4-exit.md` signed (automated Gate 2 + unit proofs)
+- [x] S4-14 → done in tasks.md + INDEX
+- [x] Gate 2 decision logged
+
+**In progress:**
+
+- _(none)_
+
+**Next actions:**
+
+1. Sprint 5 planning (quiz / mastery / My Progress)
+2. Meta WA template submit + lesson content expansion (parallel)
 
 ### Session 2026-07-12 (S4-13)
 
