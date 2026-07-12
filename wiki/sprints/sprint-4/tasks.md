@@ -158,7 +158,7 @@ S4-01 INDEX
 ### S4-09 — Confirm-read path with delivered lessons
 
 - **Epic:** E-15
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** S
 - **Priority:** P1

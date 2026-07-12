@@ -82,4 +82,6 @@ export {
   type KeywordHandleResult,
   type KeywordHandlerUserLookup,
   type LessonLogPort,
+  type OnReadConfirmed,
 } from "./inbound-keyword-handler.js";
+export { cancelPendingLessonReminder, type ReadConfirmedEvent } from "./lesson-reminder-hooks.js";

@@ -7,7 +7,7 @@
 - **Phase:** Sprint 4 — Lesson Delivery (Gate 2)
 - **Active sprint:** Sprint 4
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S4-08 Meta WhatsApp lesson template send
+- **Last agent:** Cursor — S4-09 confirm-read E2E
 
 ## Completed
 
@@ -95,10 +95,11 @@
 - [x] **S4-06** — Daily lesson cron Mon–Fri 8:00 AM EAT (opt-in via `LESSON_CRON_ENABLED`)
 - [x] **S4-07** — Manual lesson dispatch `POST /v1/admin/lessons/dispatch` (Gate 2)
 - [x] **S4-08** — Meta WA `gran_lesson_delivery_v1` send (dev log without credentials)
+- [x] **S4-09** — Confirm-read E2E with delivered lesson_logs (`onReadConfirmed` hook)
 
 ## In Progress
 
-- **S4-09** — Confirm-read E2E with delivered lesson_logs
+- **S4-10** — 3-day unconfirmed lesson reminder job
 
 ## Blockers
 
@@ -107,12 +108,11 @@
 
 ## Next Actions (ordered)
 
-1. **S4-09** — Confirm-read path with delivered lessons
-2. S4-10 — 3-day reminder job
-3. S4-11–S4-12 — USSD lesson pull + main menu option 1
-4. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
-5. Expand lessons to 160–300 words (S0-45) before pilot
-6. **TC-12** — Re-dial session resume (P2 backlog)
+1. **S4-10** — 3-day reminder job
+2. S4-11–S4-12 — USSD lesson pull + main menu option 1
+3. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
+4. Expand lessons to 160–300 words (S0-45) before pilot
+5. **TC-12** — Re-dial session resume (P2 backlog)
 
 ## Decisions Log
 
@@ -164,6 +164,26 @@
 | 2026-07-12 | **Sprint 3 exit** — TC-02 sandbox + VasPro SMS + automated suite green | `sprint-3-exit.md` |
 
 | 2026-07-12 | **Sprint 4 scoped** — scheduler, WA/SMS lesson push, USSD pull; Gate 2 <60s | `wiki/sprints/sprint-4/tasks.md` |
+
+### Session 2026-07-12 (S4-09)
+
+**Agent:** Cursor
+
+**Worked on:** S4-09 confirm-read with delivered lesson_logs
+
+**Completed:**
+
+- [x] Delivered→confirm keyword test (TC-04) + `onReadConfirmed` / reminder cancel hook stub
+- [x] Extended `test:keywords` coverage
+
+**In progress:**
+
+- [ ] S4-10 3-day reminder job
+
+**Next actions:**
+
+1. Implement S4-10
+2. Submit WA templates via WhatsApp Manager (`wiki/templates/whatsapp/README.md`)
 
 ### Session 2026-07-12 (S4-08)
 

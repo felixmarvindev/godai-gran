@@ -6,6 +6,7 @@ import {
   EnrolmentRepository,
   EnrolmentService,
   InboundKeywordHandler,
+  cancelPendingLessonReminder,
 } from "@godai/gran";
 import {
   createAfricasTalkingUssdAdapter,
@@ -146,6 +147,9 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
         }
         return ok;
       },
+    },
+    async (event) => {
+      await cancelPendingLessonReminder(event);
     }
   );
 

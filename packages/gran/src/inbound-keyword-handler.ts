@@ -35,6 +35,12 @@ export interface KeywordHandleResult {
   handled: boolean;
 }
 
+/** Fired after a successful confirm-read (S4-09) — use to cancel S4-10 reminders. */
+export type OnReadConfirmed = (event: {
+  userId: string;
+  lessonLogId: string;
+}) => Promise<void> | void;
+
 /**
  * Apply inbound keyword actions (S3-12). QUIZ/PROGRESS/CERT deferred.
  */
@@ -42,7 +48,8 @@ export class InboundKeywordHandler {
   constructor(
     private readonly users: KeywordHandlerUserLookup,
     private readonly lessonLogs: LessonLogPort,
-    private readonly enrolments: EnrolmentPausePort
+    private readonly enrolments: EnrolmentPausePort,
+    private readonly onReadConfirmed?: OnReadConfirmed
   ) {}
 
   async handle(input: { msisdn: string; text: string }): Promise<KeywordHandleResult> {
@@ -58,6 +65,12 @@ export class InboundKeywordHandler {
           return { action: action.type, reply: null, handled: false };
         }
         const confirmed = await this.lessonLogs.confirmLatestDeliveredRead(user.id);
+        if (confirmed && this.onReadConfirmed) {
+          await this.onReadConfirmed({
+            userId: user.id,
+            lessonLogId: confirmed.lessonLogId,
+          });
+        }
         return {
           action: action.type,
           reply: null,
