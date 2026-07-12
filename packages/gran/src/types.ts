@@ -4,6 +4,7 @@ import type {
   LessonStatus,
   MessageChannel,
   LessonContentType,
+  QuizChannel,
 } from "@prisma/client";
 
 export type CourseDto = {
@@ -79,4 +80,49 @@ export type CreateDeliveryLogInput = {
   channel: MessageChannel;
   providerId?: string | null;
   deliveredAt?: Date | null;
+};
+
+export type QuizOption = {
+  label: string;
+  text: string;
+  isCorrect: boolean;
+};
+
+export type QuizDto = {
+  id: string;
+  courseId: string;
+  weekNumber: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type QuizQuestionDto = {
+  id: string;
+  quizId: string;
+  position: number;
+  prompt: string;
+  options: QuizOption[];
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type QuizAttemptDto = {
+  id: string;
+  userId: string;
+  quizId: string;
+  score: number;
+  passed: boolean;
+  attemptNumber: number;
+  channel: QuizChannel;
+  attemptedAt: Date;
+};
+
+export type CreateQuizAttemptInput = {
+  userId: string;
+  quizId: string;
+  score: number;
+  passed: boolean;
+  attemptNumber: number;
+  channel: QuizChannel;
+  attemptedAt?: Date;
 };

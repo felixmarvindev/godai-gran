@@ -119,6 +119,21 @@ export class LessonLogRepository implements LessonLogPort {
     });
     return logs.map(toLessonLogDto);
   }
+
+  /** Count delivered lesson_logs for a course week (mastery unlock). */
+  async countDeliveredForWeek(
+    userId: string,
+    courseId: string,
+    weekNumber: number
+  ): Promise<number> {
+    return this.prisma.lessonLog.count({
+      where: {
+        userId,
+        deliveredAt: { not: null },
+        lesson: { courseId, weekNumber },
+      },
+    });
+  }
 }
 
 function isUniqueConstraintError(error: unknown): boolean {

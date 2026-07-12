@@ -22,6 +22,19 @@ export {
 } from "./course-catalog-service.js";
 export { LessonRepository } from "./lesson-repository.js";
 export { LessonLogRepository } from "./lesson-log-repository.js";
+export { QuizRepository } from "./quiz-repository.js";
+export { QuizAttemptRepository } from "./quiz-attempt-repository.js";
+export {
+  QuizService,
+  QUIZ_PASS_SCORE,
+  QUIZ_MAX_ATTEMPTS,
+  QUIZ_LESSONS_PER_WEEK,
+  scoreQuizAnswers,
+  type OnWeekBlocked,
+  type QuizUnlockStatus,
+  type SubmitQuizResult,
+  type WeekBlockedEvent,
+} from "./quiz-service.js";
 export {
   LessonDeliveryService,
   computeNextProgress,
@@ -34,9 +47,14 @@ export type {
   CourseDto,
   CreateDeliveryLogInput,
   CreateEnrolmentInput,
+  CreateQuizAttemptInput,
   EnrolmentDto,
   LessonDto,
   LessonLogDto,
+  QuizAttemptDto,
+  QuizDto,
+  QuizOption,
+  QuizQuestionDto,
 } from "./types.js";
 export { chunkLessonForUssd, countWords } from "./lesson-chunk.js";
 export {

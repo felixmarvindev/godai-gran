@@ -174,4 +174,21 @@ describe("LessonLogRepository", () => {
     });
     expect(result).toHaveLength(1);
   });
+
+  it("countDeliveredForWeek scopes by course week", async () => {
+    const prisma = {
+      lessonLog: {
+        count: vi.fn().mockResolvedValue(5),
+      },
+    };
+    const repo = new LessonLogRepository(prisma as unknown as PrismaClient);
+    expect(await repo.countDeliveredForWeek("user-1", "course-1", 1)).toBe(5);
+    expect(prisma.lessonLog.count).toHaveBeenCalledWith({
+      where: {
+        userId: "user-1",
+        deliveredAt: { not: null },
+        lesson: { courseId: "course-1", weekNumber: 1 },
+      },
+    });
+  });
 });

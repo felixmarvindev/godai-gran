@@ -72,7 +72,7 @@ S5-01 INDEX + exit stub
 ### S5-02 — Quiz + QuizAttempt repositories (`packages/gran`)
 
 - **Epic:** E-17
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -80,11 +80,12 @@ S5-01 INDEX + exit stub
 - **Depends on:** S4-02, S0-43
 - **Spec refs:** `wiki/architecture/database-schema.md` (`quizzes`, `quiz_questions`, `quiz_attempts`)
 - **Done when:** Prisma-backed: `findQuizByCourseWeek`; `listQuestions`; `countAttempts`; `createAttempt`; unit tests
+- **Signed:** 2026-07-12 — `QuizRepository` + `QuizAttemptRepository`
 
 ### S5-03 — QuizService (unlock, score, mastery gate)
 
 - **Epic:** E-17
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** L
 - **Priority:** P1
@@ -92,6 +93,7 @@ S5-01 INDEX + exit stub
 - **Depends on:** S5-02
 - **Spec refs:** `wiki/ux/progression-engine.md`; AS-06; AS-07
 - **Done when:** Unlock when ≥5 lessons delivered for week N; score answers → pass ≥4/5; max 2 attempts; on pass advance `current_week` / unlock next lessons; on double fail leave week blocked + admin notify hook (TC-09 stub OK); unit tests
+- **Signed:** 2026-07-12 — `QuizService` + `countDeliveredForWeek`
 
 ### S5-04 — Quiz unlock notification after 5th lesson
 
