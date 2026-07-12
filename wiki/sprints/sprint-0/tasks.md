@@ -305,13 +305,14 @@ Each engineering task (E-04+) includes **Done when** bullets. Human-only tasks (
 ### S0-28 — Initialise Next.js admin web project (TypeScript + TailwindCSS)
 
 - **Epic:** E-04
-- **Status:** in_progress
+- **Status:** done
 - **Owner:** Frontend Eng
 - **Size:** L
 - **Priority:** P1
 - **Due:** Phase 2 (reactivated 2026-07-12)
 - **Spec refs:** wiki/architecture/integrations.md; engineering-standards.md
 - **Done when:** `apps/admin-web` boots with Next.js + TS + Tailwind; can call local API with admin auth; README for `npm run dev -w @godai/admin-web`
+- **Signed:** 2026-07-12 — `@godai/admin-web` on :3001; OTP/JWT login; assignments live; Next 15.5.9
 
 ### S0-29 — Configure ESLint, Prettier, Husky pre-commit hooks
 

@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Phase 2 kickoff — full admin (after Phase 1 E2E)
-- **Active sprint:** Sprint 7 (content/Meta parallel) + Phase 2 admin track
+- **Phase:** Phase 2 — full admin (S0-28 scaffold done)
+- **Active sprint:** Sprint 7 (content/Meta parallel) + Phase 2 admin modules
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S7-03 E2E + prod deferral; next S0-28 admin
+- **Last agent:** Cursor — S7-03 E2E; S0-28 admin-web scaffold
 
 ## Completed
 
@@ -132,10 +132,11 @@
 - [x] **S7-01** — Sprint 7 tasks registered
 - [x] **S7-02** — Gate 4 UAT scorecard (`gate4-uat-scorecard.md`)
 - [x] **S7-03** — E2E critical path (`npm run test:e2e`, 3 passed)
+- [x] **S0-28** — `apps/admin-web` Next.js + Tailwind scaffold (`npm run dev:admin`)
 
 ## In Progress
 
-- **S0-28 / B-10** — Full Next.js admin SPA (Phase 2)
+- **B-10** — Admin UI modules (lessons, quizzes, learners, certs, outbox APIs)
 
 ## Blockers
 
@@ -144,8 +145,8 @@
 
 ## Next Actions (ordered)
 
-1. **S0-28** — Scaffold `apps/admin-web` (Next.js + TS + Tailwind)
-2. Wire admin modules to existing `/v1/admin/*` + expand APIs as UI needs
+1. Wire admin **Lessons** + **Quizzes** pages to existing `/v1/admin/*` APIs
+2. Add `GET /v1/admin/users` + Learners UI; outbox list API + UI
 3. **S7-04/S7-05** — Content publish + quiz MCQ (parallel, human/content)
 4. **S7-06** — Meta WA template submission tracking (parallel)
 
@@ -212,6 +213,23 @@
 | 2026-07-12 | **Sprint 7 scoped** — Gate 4 UAT, E2E, content gate, prod deploy, 50-user soft launch | `wiki/sprints/sprint-7/tasks.md` |
 
 | 2026-07-12 | **Sprint 6 exit** — cert engine + admin P2; Gate 4 UAT deferred to Sprint 7 | `sprint-6-exit.md`; `npm run test:cert` |
+
+### Session 2026-07-12 (S0-28 admin scaffold)
+
+**Agent:** Cursor
+
+**Worked on:** Phase 2 admin-web scaffold
+
+**Completed:**
+
+- [x] `@godai/admin-web` Next 15.5.9 + Tailwind; port 3001; `/backend` rewrite
+- [x] Login (OTP / paste JWT); Assignments live; module stubs
+- [x] S0-28 signed; B-10 in progress
+
+**Next actions:**
+
+1. Lessons + Quizzes admin UI
+2. Users/outbox APIs + UI
 
 ### Session 2026-07-12 (S7-03 + prod defer)
 
