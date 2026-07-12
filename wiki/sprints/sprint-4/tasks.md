@@ -182,7 +182,7 @@ S4-01 INDEX
 ### S4-11 — USSD Read Today's Lesson handler
 
 - **Epic:** E-16
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** L
 - **Priority:** P1
@@ -194,7 +194,7 @@ S4-01 INDEX
 ### S4-12 — Main menu option 1 → lesson pull
 
 - **Epic:** E-16
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** S
 - **Priority:** P1

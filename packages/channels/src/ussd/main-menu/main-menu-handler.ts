@@ -2,8 +2,11 @@ import type { UssdFlowHandler, UssdHandlerContext, UssdHandlerResult } from "../
 import { USSD_MENU_VERSION, type UssdSessionState } from "../ussd-session-store.js";
 import { truncateUssdPrompt, withInvalidPrefix } from "../registration/prompts.js";
 import type { UssdActiveEnrolmentSummary } from "../enrolment/enrolment-ports.js";
+import type { UssdLessonPort } from "../lesson/lesson-ports.js";
+import { createLessonSession, formatLessonPage } from "../lesson/lesson-session.js";
 
 const COMING_SOON = "Available soon. Dial *384# later.";
+const NO_LESSON = "No lesson available yet. Check back after 8:00 AM.";
 
 function con(message: string, session: UssdSessionState): UssdHandlerResult {
   return { valid: true, outbound: { message, continueSession: true }, session };
@@ -38,7 +41,9 @@ export function formatMainMenuPrompt(
 export class MainMenuUssdHandler implements UssdFlowHandler {
   readonly flow = "main_menu" as const;
 
-  handle(ctx: UssdHandlerContext): UssdHandlerResult {
+  constructor(private readonly lessons?: UssdLessonPort) {}
+
+  async handle(ctx: UssdHandlerContext): Promise<UssdHandlerResult> {
     const firstName =
       typeof ctx.session.context.firstName === "string" ? ctx.session.context.firstName : undefined;
     const prompt =
@@ -66,7 +71,34 @@ export class MainMenuUssdHandler implements UssdFlowHandler {
       return end("Goodbye. Dial *384# anytime.", ctx.session);
     }
 
-    if (["1", "2", "3", "4", "5"].includes(ctx.input)) {
+    if (ctx.input === "1") {
+      if (!this.lessons || !ctx.session.userId) {
+        return con(truncateUssdPrompt(`${COMING_SOON}\n\n${prompt}`), {
+          ...ctx.session,
+          context: { ...ctx.session.context, mainMenuPrompt: prompt },
+        });
+      }
+      const lesson = await this.lessons.getTodaysLesson(ctx.session.userId);
+      if (!lesson || lesson.screens.length === 0) {
+        return con(truncateUssdPrompt(`${NO_LESSON}\n\n${prompt}`), {
+          ...ctx.session,
+          context: { ...ctx.session.context, mainMenuPrompt: prompt },
+        });
+      }
+      const lessonSession = createLessonSession(ctx.session.userId, lesson, {
+        ...ctx.session.context,
+        mainMenuPrompt: prompt,
+      });
+      const page = formatLessonPage({
+        screens: lesson.screens,
+        pageIndex: 0,
+        title: `W${lesson.weekNumber}D${lesson.dayOfWeek}: ${lesson.title}`,
+        alreadyConfirmed: lesson.alreadyConfirmed,
+      });
+      return con(page, lessonSession);
+    }
+
+    if (["2", "3", "4", "5"].includes(ctx.input)) {
       return con(truncateUssdPrompt(`${COMING_SOON}\n\n${prompt}`), {
         ...ctx.session,
         context: { ...ctx.session.context, mainMenuPrompt: prompt },

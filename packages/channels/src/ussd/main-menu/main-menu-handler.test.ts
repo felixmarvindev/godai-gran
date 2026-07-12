@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { UssdInbound } from "../../index.js";
 import { UssdEngine } from "../ussd-engine.js";
 import { MemoryUssdSessionStore } from "../ussd-session-store.js";
@@ -7,6 +7,8 @@ import {
   formatMainMenuPrompt,
   MainMenuUssdHandler,
 } from "./main-menu-handler.js";
+import { LessonUssdHandler } from "../lesson/lesson-handler.js";
+import type { UssdLessonPort } from "../lesson/lesson-ports.js";
 
 function inbound(overrides: Partial<UssdInbound> = {}): UssdInbound {
   return {
@@ -26,7 +28,42 @@ const summary = {
 };
 
 describe("MainMenuUssdHandler", () => {
-  it("shows progress header and stub options", async () => {
+  it("shows progress header; option 1 opens lesson when port provided", async () => {
+    const lessons: UssdLessonPort = {
+      getTodaysLesson: vi.fn(async () => ({
+        lessonId: "l1",
+        title: "Intro",
+        weekNumber: 3,
+        dayOfWeek: 1,
+        screens: ["Body of today's lesson for USSD pull."],
+        alreadyConfirmed: false,
+      })),
+      confirmRead: vi.fn(async () => true),
+    };
+    const sessions = new MemoryUssdSessionStore();
+    const engine = new UssdEngine({
+      sessions,
+      entryResolver: {
+        resolve: async () => createMainMenuSession("user-1", summary),
+      },
+      handlers: [new MainMenuUssdHandler(lessons), new LessonUssdHandler(lessons)],
+    });
+
+    const menu = await engine.handle(inbound());
+    expect(menu.message).toContain("GRAN — Avocado Farming");
+    expect(menu.message).toContain("Week 3 | Lesson 13 of 50");
+    expect(menu.continueSession).toBe(true);
+
+    const lesson = await engine.handle(inbound({ text: "1" }));
+    expect(lesson.message).toContain("today's lesson");
+    expect(lesson.message).toContain("Confirm read");
+    expect(lesson.continueSession).toBe(true);
+
+    const exit = await engine.handle(inbound({ text: "1*0" }));
+    expect(exit.message).toContain("GRAN —");
+  });
+
+  it("stubs options 2–5 and exits on 0", async () => {
     const sessions = new MemoryUssdSessionStore();
     const engine = new UssdEngine({
       sessions,
@@ -36,16 +73,11 @@ describe("MainMenuUssdHandler", () => {
       handlers: [new MainMenuUssdHandler()],
     });
 
-    const menu = await engine.handle(inbound());
-    expect(menu.message).toContain("GRAN — Avocado Farming");
-    expect(menu.message).toContain("Week 3 | Lesson 13 of 50");
-    expect(menu.continueSession).toBe(true);
-
-    const soon = await engine.handle(inbound({ text: "1" }));
+    await engine.handle(inbound());
+    const soon = await engine.handle(inbound({ text: "3" }));
     expect(soon.message).toContain("Available soon");
-    expect(soon.continueSession).toBe(true);
 
-    const exit = await engine.handle(inbound({ text: "1*0" }));
+    const exit = await engine.handle(inbound({ text: "3*0" }));
     expect(exit.continueSession).toBe(false);
     expect(exit.message).toContain("Goodbye");
   });

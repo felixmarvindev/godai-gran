@@ -7,7 +7,7 @@
 - **Phase:** Sprint 4 — Lesson Delivery (Gate 2)
 - **Active sprint:** Sprint 4
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S4-10 3-day lesson reminder
+- **Last agent:** Cursor — S4-11/S4-12 USSD lesson pull
 
 ## Completed
 
@@ -97,10 +97,12 @@
 - [x] **S4-08** — Meta WA `gran_lesson_delivery_v1` send (dev log without credentials)
 - [x] **S4-09** — Confirm-read E2E with delivered lesson_logs (`onReadConfirmed` hook)
 - [x] **S4-10** — 3-day unconfirmed lesson reminder (`gran_lesson_reminder_v1`)
+- [x] **S4-11** — USSD Read Today's Lesson (≤5 screens, Continue/Restart/Menu)
+- [x] **S4-12** — Main menu option 1 → lesson pull
 
 ## In Progress
 
-- **S4-11** — USSD Read Today's Lesson handler
+- **S4-13** — Tests TC-03/04/05/19 + Gate 2 timing
 
 ## Blockers
 
@@ -109,8 +111,8 @@
 
 ## Next Actions (ordered)
 
-1. **S4-11** — USSD Read Today's Lesson (≤5 screens)
-2. S4-12 — Main menu option 1 → lesson pull
+1. **S4-13** — Automated TC-03/04/05/19 + Gate 2
+2. S4-14 — Sprint 4 exit / Gate 2 sign-off
 3. Submit WA templates to Meta (`wiki/templates/whatsapp/README.md`)
 4. Expand lessons to 160–300 words (S0-45) before pilot
 5. **TC-12** — Re-dial session resume (P2 backlog)
@@ -165,6 +167,26 @@
 | 2026-07-12 | **Sprint 3 exit** — TC-02 sandbox + VasPro SMS + automated suite green | `sprint-3-exit.md` |
 
 | 2026-07-12 | **Sprint 4 scoped** — scheduler, WA/SMS lesson push, USSD pull; Gate 2 <60s | `wiki/sprints/sprint-4/tasks.md` |
+
+### Session 2026-07-12 (S4-11/S4-12)
+
+**Agent:** Cursor
+
+**Worked on:** S4-11 USSD Read Today's Lesson + S4-12 main menu option 1
+
+**Completed:**
+
+- [x] `LessonUssdHandler` — ≤5 screens, Continue / Restart / Menu, confirm-read on last
+- [x] Main menu `1` opens lesson pull; `2`–`5` stub; `0` Exit
+
+**In progress:**
+
+- [ ] S4-13 TC suite + Gate 2
+
+**Next actions:**
+
+1. Implement S4-13 automated scenarios
+2. S4-14 exit checklist
 
 ### Session 2026-07-12 (S4-10)
 

@@ -6,6 +6,7 @@ import {
   createUssdEntryResolver,
   createUssdSessionStore,
   EnrolmentUssdHandler,
+  LessonUssdHandler,
   MainMenuUssdHandler,
   PausedUssdHandler,
   RegistrationUssdHandler,
@@ -18,6 +19,7 @@ import {
   createUssdEnrolmentLookup,
   createUssdEnrolmentServicePort,
 } from "./enrolment-ports.js";
+import { createUssdLessonPort } from "./lesson-ports.js";
 
 export interface CreateUssdEngineOptions {
   prisma: PrismaClient;
@@ -30,6 +32,7 @@ export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
   const sessions = createUssdSessionStore(options.redisUrl);
   const locations = new LocationSearchService(new PrismaLocationDataSource(options.prisma));
   const enrolmentLookup = createUssdEnrolmentLookup(options.prisma);
+  const lessonPort = createUssdLessonPort(options.prisma);
   const entryResolver = createUssdEntryResolver(
     createIdentityUssdUserLookup(options.identity),
     enrolmentLookup
@@ -45,7 +48,8 @@ export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
         createUssdEnrolmentCatalogPort(options.prisma),
         createUssdEnrolmentServicePort(options.prisma, options.onEnrolmentCreated)
       ),
-      new MainMenuUssdHandler(),
+      new MainMenuUssdHandler(lessonPort),
+      new LessonUssdHandler(lessonPort),
       new PausedUssdHandler(enrolmentLookup),
     ],
   });

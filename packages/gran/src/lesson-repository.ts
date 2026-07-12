@@ -43,6 +43,11 @@ export class LessonRepository {
     return lesson ? toLessonDto(lesson) : null;
   }
 
+  async findById(lessonId: string): Promise<LessonDto | null> {
+    const lesson = await this.prisma.lesson.findUnique({ where: { id: lessonId } });
+    return lesson ? toLessonDto(lesson) : null;
+  }
+
   async findPublishedByLessonNumber(
     courseId: string,
     lessonNumber: number

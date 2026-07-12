@@ -17,7 +17,7 @@
     "test:integration": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/auth.integration.test.ts apps/api/src/gate1.integration.test.ts apps/api/src/ussd.integration.test.ts apps/api/src/enrolment.integration.test.ts apps/api/src/admin-lessons.integration.test.ts",
     "test:lessons": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/admin-lessons.integration.test.ts apps/api/src/notifications/lesson-push.test.ts apps/api/src/notifications/lesson-reminder.test.ts packages/scheduler/src/lesson-cron.test.ts packages/scheduler/src/lesson-reminders.test.ts",
     "test:gate1": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/gate1.integration.test.ts",
-    "test:ussd": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/ussd.integration.test.ts",
+    "test:ussd": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/ussd.integration.test.ts packages/channels/src/ussd/main-menu/main-menu-handler.test.ts packages/channels/src/ussd/lesson/lesson-handler.test.ts",
     "test:enrolment": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/enrolment.integration.test.ts",
     "test:whatsapp": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/whatsapp-webhook.test.ts packages/channels/src/whatsapp/meta-adapter.test.ts",
     "test:keywords": "vitest run packages/gran/src/keyword-parser.test.ts packages/gran/src/inbound-keyword-handler.test.ts packages/gran/src/lesson-log-repository.test.ts packages/gran/src/confirm-read-delivered.test.ts",
