@@ -1,2 +1,19 @@
-/** Lesson delivery workers — BullMQ jobs */
+/** Lesson delivery workers — BullMQ jobs (ADR-006) */
 export const SCHEDULER_MODULE = "scheduler" as const;
+
+export {
+  QUEUE_NOTIFICATIONS_BULK,
+  QUEUE_NOTIFICATIONS_HIGH,
+  QUEUE_SCHEDULER_LESSONS,
+  QUEUE_WEBHOOKS_INGRESS,
+  SCHEDULER_QUEUES,
+  JOB_TYPE_NOOP,
+  JOB_TYPE_DISPATCH_LESSONS,
+  JOB_TYPE_PUSH_LESSON_USER,
+  type SchedulerQueueName,
+} from "./queue-names.js";
+
+export { MemoryJobQueue } from "./memory-job-queue.js";
+export { BullmqJobQueue, redisConnectionFromUrl } from "./bullmq-job-queue.js";
+export { createJobQueue, type CreateJobQueueOptions } from "./create-job-queue.js";
+export { startNoopLessonWorker, enqueueNoopJob } from "./noop-worker.js";

@@ -7,7 +7,7 @@
 - **Phase:** Sprint 4 — Lesson Delivery (Gate 2)
 - **Active sprint:** Sprint 4
 - **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S4-04 lesson channel outbox
+- **Last agent:** Cursor — S4-05 BullMQ JobQueue scaffold
 
 ## Completed
 
@@ -91,10 +91,11 @@
 - [x] **S4-02** — Lesson + LessonLog repositories (`packages/gran`)
 - [x] **S4-03** — LessonDeliveryService (select, log, advance)
 - [x] **S4-04** — Lesson channel router + outbox (WA / SMS)
+- [x] **S4-05** — Scheduler BullMQ + JobQueue scaffold (`@godai/scheduler`)
 
 ## In Progress
 
-- **S4-05** — Scheduler BullMQ + JobQueue scaffold
+- **S4-06** — Daily lesson cron Mon–Fri 8:00 AM EAT
 
 ## Blockers
 
@@ -103,8 +104,8 @@
 
 ## Next Actions (ordered)
 
-1. **S4-05** — BullMQ / JobQueue scaffold in `packages/scheduler`
-2. S4-06–S4-08 — cron, manual dispatch, Meta send
+1. **S4-06** — Daily Mon–Fri 8:00 AM EAT cron → fan-out
+2. S4-07–S4-08 — manual dispatch, Meta send
 3. S4-11–S4-12 — USSD lesson pull + main menu option 1
 4. Expand lessons to 160–300 words (S0-45) before pilot
 5. **TC-12** — Re-dial session resume (P2 backlog)
@@ -159,6 +160,26 @@
 | 2026-07-12 | **Sprint 3 exit** — TC-02 sandbox + VasPro SMS + automated suite green | `sprint-3-exit.md` |
 
 | 2026-07-12 | **Sprint 4 scoped** — scheduler, WA/SMS lesson push, USSD pull; Gate 2 <60s | `wiki/sprints/sprint-4/tasks.md` |
+
+### Session 2026-07-12 (S4-05)
+
+**Agent:** Cursor
+
+**Worked on:** S4-05 BullMQ + JobQueue scaffold
+
+**Completed:**
+
+- [x] `JobQueue` interface in platform-kernel; BullMQ + Memory implementations
+- [x] Queue names (`scheduler:lessons`, `notifications:bulk`, …); noop worker unit tests
+
+**In progress:**
+
+- [ ] S4-06 daily lesson cron
+
+**Next actions:**
+
+1. Implement S4-06 Mon–Fri 8:00 AM EAT fan-out
+2. S4-07 manual dispatch endpoint
 
 ### Session 2026-07-12 (S4-04)
 

@@ -110,7 +110,7 @@ S4-01 INDEX
 ### S4-05 — Scheduler package: BullMQ + JobQueue scaffold
 
 - **Epic:** E-15
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1

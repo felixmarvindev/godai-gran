@@ -50,3 +50,11 @@ export {
   type LocationSearchResult,
 } from "./locations/location-search-service.js";
 export { PrismaLocationDataSource } from "./locations/prisma-location-data-source.js";
+export type {
+  EnqueueOptions,
+  JobEnvelope,
+  JobProcessor,
+  JobQueue,
+  JobWorkerHandle,
+  ProcessOptions,
+} from "./queue/job-queue.js";
