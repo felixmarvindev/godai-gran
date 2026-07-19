@@ -79,3 +79,4 @@ export {
   type DomainEventType,
   type PublishDomainEventInput,
 } from "./events/publish-domain-event.js";
+export type { LlmClient, LlmCompletionInput, LlmCompletionResult } from "./llm/llm-client.js";

@@ -107,6 +107,33 @@ export default function LessonsPage() {
     }
   }
 
+  async function expandWithAi() {
+    if (!selectedId) return;
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const res = await apiFetch<{
+        lesson: { bodyText: string; wordCount: number; status: string };
+        expansion: { provider: string; model: string; wordCount: number };
+      }>(`/v1/admin/lessons/${selectedId}/expand`, {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      setBodyText(res.lesson.bodyText);
+      setMessage(
+        `Draft expanded (${res.expansion.wordCount} words via ${res.expansion.provider}/${res.expansion.model}). Review, then Save if needed and Publish.`
+      );
+      await load();
+    } catch (e) {
+      setError(
+        e instanceof ApiError ? e.message : e instanceof Error ? e.message : "Expand failed"
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const liveWordCount = bodyText.trim().split(/\s+/).filter(Boolean).length;
 
   return (
@@ -114,7 +141,8 @@ export default function LessonsPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Lessons</h1>
         <p className="mt-1 text-sm text-stone-600">
-          Edit draft/published content and publish (160–300 words required).
+          Expand stubs with AI (or offline studio draft), edit, then publish (160–300 words
+          required).
         </p>
       </div>
 
@@ -218,7 +246,15 @@ export default function LessonsPage() {
                   onChange={(e) => setBodyText(e.target.value)}
                 />
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="rounded border border-amber-700 bg-amber-50 px-3 py-1.5 text-sm text-amber-950 disabled:opacity-50"
+                  disabled={busy}
+                  onClick={() => void expandWithAi()}
+                >
+                  Expand with AI
+                </button>
                 <button
                   type="button"
                   className="rounded border border-stone-300 px-3 py-1.5 text-sm disabled:opacity-50"

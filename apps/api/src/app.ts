@@ -49,6 +49,8 @@ import {
 } from "./whatsapp/keyword-ports.js";
 
 import { createAdminLessonsRouter } from "./routes/admin-lessons.js";
+import { createOpenAiCompatibleLlmClient } from "./content/openai-compatible-llm.js";
+import { DEFAULT_COURSE_OVERVIEW } from "./content/course-context.js";
 import { createAdminAssignmentsRouter } from "./routes/admin-assignments.js";
 import { createAdminQuizzesRouter } from "./routes/admin-quizzes.js";
 import { createAdminUsersRouter } from "./routes/admin-users.js";
@@ -250,6 +252,15 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
       nodeEnv: env.NODE_ENV,
       dispatchKey: env.LESSON_DISPATCH_KEY,
       whatsappSender,
+      llmClient: env.LLM_API_KEY
+        ? createOpenAiCompatibleLlmClient({
+            apiKey: env.LLM_API_KEY,
+            baseUrl: env.LLM_BASE_URL,
+            model: env.LLM_MODEL,
+            providerName: env.LLM_PROVIDER,
+          })
+        : null,
+      courseOverview: DEFAULT_COURSE_OVERVIEW,
     })
   );
   v1.use(

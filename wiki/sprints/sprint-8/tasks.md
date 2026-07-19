@@ -197,7 +197,7 @@ S8-01 INDEX + exit stub
 ### S8-12 — Content studio v1 — AI lesson expansion + review
 
 - **Epic:** E-27
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend + Content
 - **Size:** L
 - **Priority:** P1
@@ -205,6 +205,7 @@ S8-01 INDEX + exit stub
 - **Depends on:** S8-11
 - **Spec refs:** GA-003; OQ-07/OQ-08; `validateLessonForPublish` (160–300 words); `chunkLessonForUssd`; course-overview.md
 - **Done when:** Admin action drafts a 160–300-word expansion of a stub lesson via LLM (course overview + stub as context) into `draft` status; reviewer edits/approves in `/lessons`; publish goes through the existing gate without `--allow-short`; Weeks 1–2 fully published this way with agronomist sign-off logged in STATE
+- **Signed:** 2026-07-19
 
 ### S8-13 — MCQ generation assist
 

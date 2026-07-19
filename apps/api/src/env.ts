@@ -53,6 +53,14 @@ const envSchema = z.object({
   QUEUE_BACKEND: z.enum(["memory", "redis"]).optional(),
   /** Required for POST /v1/admin/lessons/dispatch when NODE_ENV=production. */
   LESSON_DISPATCH_KEY: z.string().optional(),
+  /**
+   * Content studio LLM (S8-12). When unset, expand uses deterministic 160–300 word drafts.
+   * OpenAI-compatible (OpenRouter default).
+   */
+  LLM_API_KEY: z.string().optional(),
+  LLM_BASE_URL: z.string().optional(),
+  LLM_MODEL: z.string().optional(),
+  LLM_PROVIDER: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

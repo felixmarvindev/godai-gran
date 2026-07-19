@@ -11,12 +11,14 @@ import {
   LessonRepository,
   validateLessonForPublish,
 } from "@godai/gran";
-import type { JwtService } from "@godai/platform-kernel";
+import type { JwtService, LlmClient } from "@godai/platform-kernel";
 import { NotFoundError, ValidationError } from "@godai/platform-kernel";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
 import { requireAdminDispatchKey, requireAdminRole } from "../middleware/admin-access.js";
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
 import { pushLessonToUser, type LessonPushResult } from "../notifications/lesson-push.js";
+import { AVOCADO_WEEK_TOPICS, DEFAULT_COURSE_OVERVIEW } from "../content/course-context.js";
+import { expandLessonDraft } from "../content/expand-lesson.js";
 
 const listLessonsSchema = z.object({
   courseId: z.string().uuid().optional(),
@@ -50,6 +52,9 @@ export type LessonDispatchDeps = {
   /** Required in production; optional elsewhere for Gate 2. */
   dispatchKey?: string;
   whatsappSender?: WhatsAppSender | null;
+  /** When null, expand uses deterministic studio draft (S8-12). */
+  llmClient?: LlmClient | null;
+  courseOverview?: string;
 };
 
 function summarizePush(result: LessonPushResult) {
@@ -225,6 +230,55 @@ export function createAdminLessonsRouter(deps: LessonDispatchDeps): Router {
           version: result.lesson.version,
           wordCount: result.wordCount,
           ussdScreenCount: result.lesson.ussdScreens?.length ?? 0,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  /** S8-12: Expand stub → 160–300 word draft (LLM or deterministic fallback). */
+  router.post("/:lessonId/expand", ...admin, async (req, res, next) => {
+    try {
+      const lessonId = String(req.params.lessonId);
+      const existing = await lessonRepo.findById(lessonId);
+      if (!existing) {
+        throw new NotFoundError("Lesson not found");
+      }
+
+      const weekTopic = AVOCADO_WEEK_TOPICS[existing.weekNumber] ?? `Week ${existing.weekNumber}`;
+      const expansion = await expandLessonDraft(
+        {
+          title: existing.title,
+          stubBody: existing.bodyText,
+          weekNumber: existing.weekNumber,
+          weekTopic,
+          courseOverview: deps.courseOverview ?? DEFAULT_COURSE_OVERVIEW,
+        },
+        deps.llmClient ?? null
+      );
+
+      const updated = await lessonRepo.updateContent(lessonId, {
+        bodyText: expansion.bodyText,
+      });
+      if (!updated) {
+        throw new NotFoundError("Lesson not found");
+      }
+
+      res.json({
+        lesson: {
+          id: updated.id,
+          title: updated.title,
+          bodyText: updated.bodyText,
+          status: updated.status,
+          version: updated.version,
+          wordCount: expansion.wordCount,
+          updatedAt: updated.updatedAt.toISOString(),
+        },
+        expansion: {
+          provider: expansion.provider,
+          model: expansion.model,
+          wordCount: expansion.wordCount,
         },
       });
     } catch (error) {

@@ -179,4 +179,55 @@ describe("admin lesson patch + publish (S6-12)", () => {
     expect(res.body.lessons[0].wordCount).toBe(180);
     expect(res.body.lessons[0].title).toBe("Intro");
   });
+
+  it("expands stub into draft within word band (S8-12)", async () => {
+    const row = lessonRow();
+    const prisma = {
+      lesson: {
+        findUnique: vi.fn().mockResolvedValue(row),
+        update: vi.fn().mockImplementation(async ({ data }) => ({
+          ...row,
+          ...data,
+          status: "draft",
+          updatedAt: now,
+        })),
+      },
+    } as unknown as PrismaClient;
+
+    const jwtService = {
+      verifyToken: vi.fn().mockResolvedValue({
+        sub: "admin-1",
+        purpose: "access",
+        msisdn: "+254700000099",
+        role: "admin",
+      }),
+    } as unknown as JwtService;
+
+    const app = express();
+    app.use(express.json());
+    app.use(
+      "/v1/admin/lessons",
+      createAdminLessonsRouter({
+        prisma,
+        jwtService,
+        smsAdapter: null,
+        allowlistPolicy: { nodeEnv: "test", allowlist: [] },
+        nodeEnv: "test",
+        llmClient: null,
+      })
+    );
+    app.use(errorHandler);
+
+    const res = await request(app)
+      .post("/v1/admin/lessons/lesson-1/expand")
+      .set("Authorization", "Bearer tok")
+      .send({})
+      .expect(200);
+
+    expect(res.body.expansion.provider).toBe("deterministic");
+    expect(res.body.lesson.wordCount).toBeGreaterThanOrEqual(160);
+    expect(res.body.lesson.wordCount).toBeLessThanOrEqual(300);
+    expect(res.body.lesson.bodyText.length).toBeGreaterThan(100);
+    expect(prisma.lesson.update).toHaveBeenCalled();
+  });
 });

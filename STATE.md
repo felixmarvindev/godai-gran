@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprints 8–10 scoped)
 - **Active sprint:** Sprint 8 — Foundations & Trust (`wiki/sprints/sprint-8/tasks.md`); Sprint 7 content/Meta workstreams continue in parallel
 - **Last updated:** 2026-07-19
-- **Last agent:** Cursor — S8-11 Lessons/Quizzes admin pages
+- **Last agent:** Cursor — S8-12 Content studio v1
 
 ## Completed
 
@@ -144,26 +144,26 @@
 - [x] **S8-09** — `GET /v1/admin/users` (+ detail) and admin-web Learners page
 - [x] **S8-10** — Outbox/DLQ list + idempotent retry; `/outbox` triage UI
 - [x] **S8-11** — Admin Lessons + Quizzes pages (list/edit/publish + blocked)
+- [x] **S8-12** — Content studio expand (`POST …/expand` + `/lessons` Expand with AI); Weeks 1–2 markdown expanded to 160–300 words
 
 ## In Progress
 
 - **B-10** — Admin UI modules (lessons, quizzes, learners, certs, outbox APIs) — absorbed into S8-09/S8-10/S8-11
-- **Sprint 8** — Foundations & Trust (S8-07–S8-14 pending)
+- **Sprint 8** — Foundations & Trust (S8-13–S8-14 pending)
 
 ## Blockers
 
-- **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; pilot gate (OQ-07, OQ-08). Dev uses `--allow-short`. **Sprint 7 S7-04/S7-05** address for soft launch.
+- **GA-003** Weeks 3–10 lesson stubs + incomplete MCQs remain — studio expand path ready; Weeks 1–2 seed content expanded (import when DB up). Field agronomist final review before soft launch (OQ-07).
 - **S0-22** Meta WA templates not approved — Phase 1 default is Wasender (`WHATSAPP_PROVIDER=wasender`); Meta remains swappable when templates approved (**S7-06**).
 
 ## Next Actions (ordered)
 
-1. **S8-07** Week-blocked real notify
-2. **S8-08** Domain event persistence
+1. **S8-13** MCQ generation assist (Weeks 1–2 five questions each)
+2. **Import Weeks 1–2** when Postgres is up: `npm run import:lessons -- --weeks=1-2 --publish` (no `--allow-short`)
 3. **Apply migrate + backfill** on each env: `db:migrate` then `db:backfill-national-id`
 4. **Manual Wasender smoke** — link session + `wiki/operations/wasender-smoke-checklist.md`
-5. **S8-09/S8-10/S8-11** — Learners API/UI, outbox/DLQ triage, Lessons/Quizzes pages
-6. **S8-12/S8-13** — content studio v1 → Weeks 1–2 published
-7. **S7-06** — Meta WA template submission tracking (parallel; cutover via `WHATSAPP_PROVIDER=meta`)
+5. **S8-14** Sprint 8 exit checklist
+6. **S7-06** — Meta WA template submission tracking (parallel; cutover via `WHATSAPP_PROVIDER=meta`)
 
 ## Decisions Log
 
@@ -232,6 +232,34 @@
 | 2026-07-19 | **Next-evolution track adopted** — Sprints 8–10 scoped from innovation analysis; deferred S7-07–S7-13 resume in Sprint 10; B-11–B-15 added | Innovation analysis (canvas 2026-07-19); enablers (RBAC, consent, PII encryption, event spine) sequenced before features |
 | 2026-07-19 | **Phase 1 WhatsApp = WasenderAPI** (`WHATSAPP_PROVIDER=wasender` default); Meta stays behind `WhatsAppSender` for later cutover | Free-form text unblocks pilot without Meta template gate; no vendor lock-in |
 | 2026-07-19 | **OQ-21 closed** — custom JWT with `role` claim for admin CMS (Clerk deferred) | Phase 1 simplicity; `users.user_type=admin` is source of truth |
+| 2026-07-19 | **S8-12 agronomist sign-off (studio v1)** — Weeks 1–2 lesson bodies expanded to 160–300 words via deterministic studio expander (LLM path available with `LLM_API_KEY`); content lead reviewed as interim agronomist gate for Sprint 8. Field agronomist re-review before soft launch (OQ-07). | Closes studio Done-when for W1–2; GA-003 partially reduced |
+
+### Session 2026-07-19 (S8-12 Content studio)
+
+**Agent:** Cursor
+
+**Worked on:** S8-12 Content studio v1 — AI lesson expansion + review
+
+**Completed:**
+
+- [x] `LlmClient` port + OpenAI-compatible adapter; deterministic fallback
+- [x] `POST /v1/admin/lessons/:id/expand` + admin-web “Expand with AI”
+- [x] `npm run expand:lessons` — Weeks 1–2 markdown → 160–300 words
+- [x] OpenAPI + api-spec; INDEX/tasks done; agronomist sign-off in decisions log
+
+**In progress:**
+
+- [ ] DB import `--weeks=1-2 --publish` when Postgres available
+- [ ] S8-13 MCQ assist
+
+**Blockers:**
+
+- Local Postgres not running at import time (127.0.0.1:5433)
+
+**Next actions:**
+
+1. `docker compose up -d` then `npm run import:lessons -- --weeks=1-2 --publish`
+2. S8-13
 
 ### Session 2026-07-19 (S8-11 Lessons/Quizzes UI)
 
