@@ -12,11 +12,13 @@ import {
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
 import { notifyQuizResult } from "../notifications/quiz-result.js";
 import { createOnWeekBlockedHandler } from "../notifications/week-blocked.js";
+import type { DomainEventPublisher } from "../events/domain-event-publisher.js";
 
 export type CreateUssdQuizPortOptions = {
   smsAdapter?: SmsAdapter | null;
   allowlistPolicy?: SmsAllowlistPolicy;
   whatsappSender?: WhatsAppSender | null;
+  domainEvents?: DomainEventPublisher;
 };
 
 /**
@@ -70,6 +72,7 @@ export function createUssdQuizPort(
     allowlist: [],
   };
   const whatsappSender = options?.whatsappSender ?? null;
+  const domainEvents = options?.domainEvents;
 
   const service = new QuizService(
     quizzes,
@@ -144,6 +147,16 @@ export function createUssdQuizPort(
 
       if (!result.ok) {
         return { status: "error", reason: result.reason };
+      }
+
+      if (result.passed && domainEvents) {
+        await domainEvents.quizPassed({
+          userId,
+          quizId: result.attempt.quizId,
+          weekNumber,
+          score: result.score,
+          maxScore: 5,
+        });
       }
 
       await notifyQuizResult(prisma, smsAdapter, allowlistPolicy, {

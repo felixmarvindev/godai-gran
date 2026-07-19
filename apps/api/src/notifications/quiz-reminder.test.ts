@@ -90,6 +90,8 @@ function mockPrisma(overrides: {
       update,
       findUnique: findUniqueOutbox,
     },
+    notificationDlq: { create: vi.fn() },
+    auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-1" }) },
   } as unknown as PrismaClient;
 
   return { prisma, create };

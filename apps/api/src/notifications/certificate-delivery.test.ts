@@ -57,6 +57,8 @@ describe("issueCertificateAndNotify (S6-05)", () => {
         findUnique: vi.fn().mockResolvedValue(outboxRow),
         update: vi.fn().mockResolvedValue({ ...outboxRow, status: "sent" }),
       },
+      notificationDlq: { create: vi.fn() },
+      auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-1" }) },
     } as unknown as PrismaClient;
 
     const smsAdapter = {
@@ -128,6 +130,8 @@ describe("issueCertificateAndNotify (S6-05)", () => {
         findUnique: vi.fn().mockResolvedValue(outboxRow),
         update: vi.fn().mockResolvedValue({ ...outboxRow, status: "sent" }),
       },
+      notificationDlq: { create: vi.fn() },
+      auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-1" }) },
     } as unknown as PrismaClient;
 
     const smsAdapter = {

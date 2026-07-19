@@ -99,6 +99,8 @@ describe("remindLessonToUser (S4-10)", () => {
         update,
         findUnique,
       },
+      notificationDlq: { create: vi.fn() },
+      auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-1" }) },
     };
 
     const result = await remindLessonToUser(

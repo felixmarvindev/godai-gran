@@ -6,6 +6,7 @@ import {
   type EnqueueNotificationInput,
   type EnqueueNotificationResult,
 } from "./notification-outbox.js";
+import { createDomainEventPublisher } from "../events/domain-event-publisher.js";
 
 export type EnqueueSmsInput = Omit<EnqueueNotificationInput, "channel">;
 
@@ -60,6 +61,15 @@ export async function sendPendingSms(
       where: { id: outboxId },
       data: { status: "sent" },
     });
+    await createDomainEventPublisher(prisma).messageDelivered(
+      {
+        outboxId,
+        msisdn: row.msisdn,
+        channel: "sms",
+        providerMessageId: "suppressed-allowlist",
+      },
+      { correlationId: row.correlationId ?? undefined }
+    );
     return;
   }
 
@@ -78,6 +88,15 @@ export async function sendPendingSms(
         where: { id: outboxId },
         data: { status: "sent" },
       });
+      await createDomainEventPublisher(prisma).messageDelivered(
+        {
+          outboxId,
+          msisdn: row.msisdn,
+          channel: "sms",
+          providerMessageId: "dev-skip",
+        },
+        { correlationId: row.correlationId ?? undefined }
+      );
       return;
     }
     throw new Error("SMS adapter not configured");
@@ -93,6 +112,15 @@ export async function sendPendingSms(
       where: { id: outboxId },
       data: { status: "sent" },
     });
+    await createDomainEventPublisher(prisma).messageDelivered(
+      {
+        outboxId,
+        msisdn: row.msisdn,
+        channel: "sms",
+        providerMessageId: result.providerMessageId,
+      },
+      { correlationId: row.correlationId ?? undefined }
+    );
     console.info(
       JSON.stringify({
         level: "info",

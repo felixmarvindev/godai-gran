@@ -38,6 +38,7 @@ describe("sendPendingWhatsApp", () => {
         update: vi.fn().mockResolvedValue({ ...row, status: "sent" }),
       },
       notificationDlq: { create: vi.fn() },
+      auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-1" }) },
     } as unknown as PrismaClient;
 
     const result = await sendPendingWhatsApp(prisma, "ob-1", { sender });
@@ -57,6 +58,7 @@ describe("sendPendingWhatsApp", () => {
         data: { status: "sent" },
       })
     );
+    expect(prisma.auditEvent.create).toHaveBeenCalled();
   });
 
   it("marks sent via dev log when no sender configured", async () => {
@@ -67,12 +69,14 @@ describe("sendPendingWhatsApp", () => {
         update: vi.fn().mockResolvedValue({ ...row, status: "sent" }),
       },
       notificationDlq: { create: vi.fn() },
+      auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-1" }) },
     } as unknown as PrismaClient;
 
     const result = await sendPendingWhatsApp(prisma, "ob-1", { sender: null });
 
     expect(result).toBe("sent");
     expect(prisma.notificationDlq.create).not.toHaveBeenCalled();
+    expect(prisma.auditEvent.create).toHaveBeenCalled();
   });
 
   it("writes DLQ when sender throws", async () => {
@@ -86,6 +90,7 @@ describe("sendPendingWhatsApp", () => {
         update: vi.fn().mockResolvedValue({}),
       },
       notificationDlq: { create: vi.fn() },
+      auditEvent: { create: vi.fn() },
     } as unknown as PrismaClient;
 
     const result = await sendPendingWhatsApp(prisma, "ob-1", { sender });

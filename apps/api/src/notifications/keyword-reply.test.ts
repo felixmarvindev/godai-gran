@@ -37,6 +37,7 @@ describe("keyword-reply (S8-06)", () => {
         update: vi.fn().mockResolvedValue({ ...outboxRow, status: "sent" }),
       },
       notificationDlq: { create: vi.fn() },
+      auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-1" }) },
     } as unknown as PrismaClient;
 
     const result = await enqueueAndSendKeywordReply({
@@ -77,6 +78,7 @@ describe("keyword-reply (S8-06)", () => {
         update: vi.fn(),
       },
       notificationDlq: { create: vi.fn() },
+      auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-1" }) },
     } as unknown as PrismaClient;
 
     const result = await enqueueAndSendKeywordReply({
@@ -111,6 +113,7 @@ describe("keyword-reply (S8-06)", () => {
         update: vi.fn().mockResolvedValue({ ...outboxRow, status: "sent" }),
       },
       notificationDlq: { create: vi.fn() },
+      auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-1" }) },
     } as unknown as PrismaClient;
 
     const result = await enqueueAndSendKeywordReply({

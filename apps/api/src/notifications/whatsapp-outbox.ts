@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import type { WhatsAppSender } from "@godai/channels";
 import { parseWhatsAppOutboxBody } from "@godai/gran";
+import { createDomainEventPublisher } from "../events/domain-event-publisher.js";
 
 export type SendPendingWhatsAppOptions = {
   /** When true, mark failed (tests WA→SMS fallback). */
@@ -62,6 +63,15 @@ export async function sendPendingWhatsApp(
       where: { id: outboxId },
       data: { status: "sent" },
     });
+    await createDomainEventPublisher(prisma).messageDelivered(
+      {
+        outboxId,
+        msisdn: row.msisdn,
+        channel: "whatsapp",
+        providerMessageId: "dev-skip",
+      },
+      { correlationId: row.correlationId ?? undefined }
+    );
     return "sent";
   }
 
@@ -78,6 +88,15 @@ export async function sendPendingWhatsApp(
       where: { id: outboxId },
       data: { status: "sent" },
     });
+    await createDomainEventPublisher(prisma).messageDelivered(
+      {
+        outboxId,
+        msisdn: row.msisdn,
+        channel: "whatsapp",
+        providerMessageId: result.providerMessageId,
+      },
+      { correlationId: row.correlationId ?? undefined }
+    );
     console.info(
       JSON.stringify({
         level: "info",

@@ -71,3 +71,11 @@ export type {
   JobWorkerHandle,
   ProcessOptions,
 } from "./queue/job-queue.js";
+export {
+  DOMAIN_EVENT_TYPES,
+  publishDomainEvent,
+  type DomainEventEnvelope,
+  type DomainEventProducer,
+  type DomainEventType,
+  type PublishDomainEventInput,
+} from "./events/publish-domain-event.js";

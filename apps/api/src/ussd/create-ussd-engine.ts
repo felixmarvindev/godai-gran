@@ -28,6 +28,7 @@ import { createUssdQuizPort } from "./quiz-ports.js";
 import { createUssdProgressPort } from "./progress-ports.js";
 import { createUssdCertificatePort } from "./certificate-ports.js";
 import { parseSmsAllowlist, type SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
+import type { DomainEventPublisher } from "../events/domain-event-publisher.js";
 
 export interface CreateUssdEngineOptions {
   prisma: PrismaClient;
@@ -37,13 +38,16 @@ export interface CreateUssdEngineOptions {
   smsAdapter?: SmsAdapter | null;
   allowlistPolicy?: SmsAllowlistPolicy;
   whatsappSender?: WhatsAppSender | null;
+  domainEvents?: DomainEventPublisher;
 }
 
 export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
   const sessions = createUssdSessionStore(options.redisUrl);
   const locations = new LocationSearchService(new PrismaLocationDataSource(options.prisma));
   const enrolmentLookup = createUssdEnrolmentLookup(options.prisma);
-  const lessonPort = createUssdLessonPort(options.prisma);
+  const lessonPort = createUssdLessonPort(options.prisma, {
+    domainEvents: options.domainEvents,
+  });
   const allowlistPolicy = options.allowlistPolicy ?? {
     nodeEnv: process.env.NODE_ENV ?? "development",
     allowlist: parseSmsAllowlist(process.env.SMS_ALLOWLIST),
@@ -52,6 +56,7 @@ export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
     smsAdapter: options.smsAdapter ?? null,
     allowlistPolicy,
     whatsappSender: options.whatsappSender ?? null,
+    domainEvents: options.domainEvents,
   });
   const progressPort = createUssdProgressPort(options.prisma);
   const certificatePort = createUssdCertificatePort(options.prisma);

@@ -23,6 +23,7 @@ import type { SmsAllowlistPolicy } from "./sms-allowlist.js";
 import { enqueueNotification } from "./notification-outbox.js";
 import { enqueueAndSendSms } from "./sms-outbox.js";
 import { sendPendingWhatsApp } from "./whatsapp-outbox.js";
+import { createDomainEventPublisher } from "../events/domain-event-publisher.js";
 
 export type CertificateNotifyOptions = {
   correlationId?: string;
@@ -103,6 +104,19 @@ export async function issueCertificateAndNotify(
     fullName: user.fullName,
     courseTitle: course.title,
   });
+
+  if (issue.status === "issued" && issue.created) {
+    await createDomainEventPublisher(prisma).certificateIssued(
+      {
+        certificateId: issue.certificate.id,
+        userId: issue.certificate.userId,
+        courseId: issue.certificate.courseId,
+        certificateCode: issue.certificate.certificateCode,
+        issuedAt: issue.certificate.issuedAt,
+      },
+      { correlationId: options?.correlationId }
+    );
+  }
 
   if (issue.status === "not_eligible") {
     const notify = await sendRemedial(

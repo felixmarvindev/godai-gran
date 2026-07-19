@@ -47,6 +47,7 @@ function mockPrisma(overrides: { whatsappOptedIn?: boolean; userMissing?: boolea
       }),
     },
     notificationDlq: { create: vi.fn() },
+    auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-1" }) },
   };
   return { prisma: prisma as unknown as PrismaClient, created };
 }

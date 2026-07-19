@@ -141,7 +141,7 @@ S8-01 INDEX + exit stub
 ### S8-08 — Domain event persistence (event spine)
 
 - **Epic:** E-26
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -149,6 +149,8 @@ S8-01 INDEX + exit stub
 - **Depends on:** S8-01
 - **Spec refs:** `wiki/architecture/domain-events.md` (envelope + catalog); `audit_events` table (unused); ADR-005/006
 - **Done when:** Events from the catalog (`kernel.user.registered`, `gran.enrolment.created`, `gran.lesson.completed`, `gran.quiz.passed`, `gran.certificate.issued`, `channels.message.delivered`) are persisted with envelope fields + correlation id at their emit points; existing SMS hooks unchanged; repository + emit-point unit tests
+- **Signed:** 2026-07-19
+- **Notes:** `publishDomainEvent` → `audit_events.payload_json` (full envelope); `action` = eventType; SMS hooks chained after persist
 
 ### S8-09 — `GET /v1/admin/users` + Learners UI
 

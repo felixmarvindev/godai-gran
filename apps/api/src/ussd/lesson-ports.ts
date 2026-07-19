@@ -10,6 +10,8 @@ import {
   type UssdLessonPort,
   type UssdTodaysLesson,
 } from "@godai/channels";
+import type { DomainEventPublisher } from "../events/domain-event-publisher.js";
+import { emitLessonCompletedFromLog } from "../events/emit-lesson-completed.js";
 
 /**
  * Always re-chunk from bodyText against the real USSD page budget.
@@ -21,10 +23,18 @@ function toScreens(bodyText: string): string[] {
   return raw.length > 0 ? raw : ["No lesson text."];
 }
 
-export function createUssdLessonPort(prisma: PrismaClient): UssdLessonPort {
+export type CreateUssdLessonPortOptions = {
+  domainEvents?: DomainEventPublisher;
+};
+
+export function createUssdLessonPort(
+  prisma: PrismaClient,
+  options?: CreateUssdLessonPortOptions
+): UssdLessonPort {
   const lessonLogs = new LessonLogRepository(prisma);
   const lessons = new LessonRepository(prisma);
   const enrolments = new EnrolmentRepository(prisma);
+  const domainEvents = options?.domainEvents;
 
   return {
     async getTodaysLesson(userId: string): Promise<UssdTodaysLesson | null> {
@@ -57,7 +67,15 @@ export function createUssdLessonPort(prisma: PrismaClient): UssdLessonPort {
     },
 
     async confirmRead(userId: string): Promise<boolean> {
+      const before = await lessonLogs.findLatestDelivered(userId);
+      const alreadyConfirmed = before?.readConfirmedAt != null;
       const result = await lessonLogs.confirmLatestDeliveredRead(userId);
+      if (result && !alreadyConfirmed && domainEvents) {
+        await emitLessonCompletedFromLog(prisma, domainEvents, {
+          userId,
+          lessonLogId: result.lessonLogId,
+        });
+      }
       return result !== null;
     },
   };

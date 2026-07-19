@@ -24,10 +24,13 @@ import {
   EnrolmentService,
   InboundKeywordHandler,
   cancelPendingLessonReminder,
+  type EnrolmentCreatedEvent,
 } from "@godai/gran";
 import { loadEnv, type Env } from "./env.js";
 import { prisma } from "./prisma.js";
 import { errorHandler } from "./middleware/error-handler.js";
+import { createDomainEventPublisher } from "./events/domain-event-publisher.js";
+import { emitLessonCompletedFromLog } from "./events/emit-lesson-completed.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { createUsersRouter } from "./routes/users.js";
 import { createEnrolmentsRouter } from "./routes/enrolments.js";
@@ -116,6 +119,7 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
     allowlist: parseSmsAllowlist(env.SMS_ALLOWLIST),
   };
   const smsHooks = createSmsNotificationHooks(prisma, smsAdapter, allowlistPolicy);
+  const domainEvents = createDomainEventPublisher(prisma);
 
   const jwtService = new JwtService(env.JWT_SECRET);
   const otpService = createOtpService(env.REDIS_URL, env.NODE_ENV, (msisdn, code) =>
@@ -127,18 +131,31 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
     throw new Error("NATIONAL_ID_KEY is required in production");
   }
   const nationalIdCrypto = createNationalIdCrypto(nationalIdKey);
-  const identity = new IdentityService(prisma, otpService, jwtService, nationalIdCrypto, (user) =>
-    smsHooks.onRegistrationComplete({
-      id: user.id,
-      msisdn: user.msisdn,
-      fullName: user.fullName,
-      userType: user.userType,
-    })
+  const identity = new IdentityService(
+    prisma,
+    otpService,
+    jwtService,
+    nationalIdCrypto,
+    async (user) => {
+      await domainEvents.userRegistered(user);
+      await smsHooks.onRegistrationComplete({
+        id: user.id,
+        msisdn: user.msisdn,
+        fullName: user.fullName,
+        userType: user.userType,
+      });
+    }
   );
   const courseRepository = new CourseRepository(prisma);
   const enrolmentRepository = new EnrolmentRepository(prisma);
-  const enrolmentService = new EnrolmentService(courseRepository, enrolmentRepository, (event) =>
-    smsHooks.onEnrolmentCreated(event)
+  const onEnrolmentCreated = async (event: EnrolmentCreatedEvent) => {
+    await domainEvents.enrolmentCreated(event);
+    await smsHooks.onEnrolmentCreated(event);
+  };
+  const enrolmentService = new EnrolmentService(
+    courseRepository,
+    enrolmentRepository,
+    onEnrolmentCreated
   );
   const ussdEngine =
     options?.ussdEngine ??
@@ -146,10 +163,11 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
       prisma,
       identity,
       redisUrl: env.REDIS_URL,
-      onEnrolmentCreated: (event) => smsHooks.onEnrolmentCreated(event),
+      onEnrolmentCreated,
       smsAdapter,
       allowlistPolicy,
       whatsappSender,
+      domainEvents,
     });
 
   const app = express();
@@ -199,6 +217,7 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
     },
     async (event) => {
       await cancelPendingLessonReminder(event);
+      await emitLessonCompletedFromLog(prisma, domainEvents, event);
     },
     createPrismaQuizKeywordPort(prisma),
     createPrismaProgressKeywordPort(prisma),

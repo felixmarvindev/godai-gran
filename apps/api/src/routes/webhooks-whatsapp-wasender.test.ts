@@ -110,6 +110,7 @@ describe("POST /v1/webhooks/whatsapp/wasender", () => {
         update: vi.fn().mockResolvedValue({ ...outboxRow, status: "sent" }),
       },
       notificationDlq: { create: vi.fn() },
+      auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-1" }) },
     } as unknown as PrismaClient;
 
     const metaAdapter = {
