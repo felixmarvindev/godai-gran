@@ -18,6 +18,13 @@ import { requireAdminDispatchKey, requireAdminRole } from "../middleware/admin-a
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
 import { pushLessonToUser, type LessonPushResult } from "../notifications/lesson-push.js";
 
+const listLessonsSchema = z.object({
+  courseId: z.string().uuid().optional(),
+  weekNumber: z.coerce.number().int().min(1).max(10).optional(),
+  status: z.enum(["draft", "published", "archived"]).optional(),
+  take: z.coerce.number().int().min(1).max(200).optional().default(100),
+});
+
 const dispatchBodySchema = z.object({
   /** Dispatch for one user; omit to dispatch all active enrolments. */
   userId: z.string().uuid().optional(),
@@ -82,6 +89,53 @@ export function createAdminLessonsRouter(deps: LessonDispatchDeps): Router {
     lessonRepo,
     new LessonLogRepository(deps.prisma)
   );
+
+  router.get("/", ...admin, async (req, res, next) => {
+    try {
+      const query = listLessonsSchema.parse(req.query);
+      const lessons = await deps.prisma.lesson.findMany({
+        where: {
+          ...(query.courseId ? { courseId: query.courseId } : {}),
+          ...(query.weekNumber ? { weekNumber: query.weekNumber } : {}),
+          ...(query.status ? { status: query.status } : {}),
+        },
+        orderBy: [{ weekNumber: "asc" }, { lessonNumber: "asc" }],
+        take: query.take,
+        select: {
+          id: true,
+          courseId: true,
+          weekNumber: true,
+          lessonNumber: true,
+          dayOfWeek: true,
+          title: true,
+          bodyText: true,
+          status: true,
+          version: true,
+          publishedAt: true,
+          updatedAt: true,
+        },
+      });
+
+      res.json({
+        lessons: lessons.map((l) => ({
+          id: l.id,
+          courseId: l.courseId,
+          weekNumber: l.weekNumber,
+          lessonNumber: l.lessonNumber,
+          dayOfWeek: l.dayOfWeek,
+          title: l.title,
+          bodyText: l.bodyText,
+          status: l.status,
+          version: l.version,
+          wordCount: l.bodyText.trim().split(/\s+/).filter(Boolean).length,
+          publishedAt: l.publishedAt?.toISOString() ?? null,
+          updatedAt: l.updatedAt.toISOString(),
+        })),
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
 
   router.post("/dispatch", ...admin, async (req, res, next) => {
     try {

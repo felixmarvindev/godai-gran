@@ -36,8 +36,8 @@ Browser calls `/backend/*`, which Next rewrites to `GRAN_API_URL` (avoids CORS).
 | Area         | Status                                    |
 | ------------ | ----------------------------------------- |
 | Assignments  | Live — `GET /v1/admin/assignments`        |
-| Lessons      | Stub UI (API exists)                      |
-| Quizzes      | Stub UI (API exists)                      |
+| Lessons      | Live — list/edit/publish                  |
+| Quizzes      | Live — questions edit + blocked learners  |
 | Learners     | Live — `GET /v1/admin/users` (+ detail)   |
 | Certificates | Stub UI                                   |
 | Outbox       | Live — `GET /v1/admin/outbox` + DLQ retry |

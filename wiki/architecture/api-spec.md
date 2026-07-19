@@ -73,8 +73,10 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 | ------ | -------------------------------- | --------------------------------------------------------------------------------------------- |
 | CRUD   | `/admin/courses`                 | Course management                                                                             |
 | CRUD   | `/admin/lessons`                 | Lesson content & schedule                                                                     |
+| GET    | `/admin/lessons`                 | List lessons (week/status filters) — **S8-11**                                                |
 | PATCH  | `/admin/lessons/:id`             | Patch title/body (body change → draft)                                                        |
 | POST   | `/admin/lessons/:id/publish`     | Publish draft → runtime delivery (word-count validation)                                      |
+| GET    | `/admin/quizzes/questions`       | List quiz questions (week filter) — **S8-11**                                                 |
 | POST   | `/admin/lessons/:id/preview`     | Preview USSD/WA render                                                                        |
 | CRUD   | `/admin/channel-providers`       | Provider config & failover                                                                    |
 | CRUD   | `/admin/message-templates`       | Logical → provider template map                                                               |

@@ -489,6 +489,32 @@ paths:
         "200":
           description: Courses
 
+  /admin/lessons:
+    get:
+      tags: [Admin]
+      summary: List lessons (filter week/status)
+      operationId: adminListLessons
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: courseId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: weekNumber
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, published, archived]
+      responses:
+        "200":
+          description: Lessons list
+
   /admin/lessons/dispatch:
     post:
       tags: [Admin]
@@ -632,6 +658,27 @@ paths:
           description: Submitted DONE assignments
         "401":
           description: Unauthorized
+
+  /admin/quizzes/questions:
+    get:
+      tags: [Admin]
+      summary: List quiz questions (filter week)
+      operationId: adminListQuizQuestions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: courseId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: weekNumber
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Questions list
 
   /admin/quizzes/blocked:
     get:

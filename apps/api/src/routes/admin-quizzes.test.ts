@@ -179,4 +179,41 @@ describe("admin quizzes blocked + question patch (S6-11/S6-12)", () => {
     expect(res.body.question.options).toHaveLength(2);
     expect(res.body.question.options[0].isCorrect).toBe(true);
   });
+
+  it("lists quiz questions for admin (S8-11)", async () => {
+    const now = new Date("2026-07-12T12:00:00.000Z");
+    const prisma = {
+      quiz: {
+        findMany: vi.fn().mockResolvedValue([{ id: quizId, courseId, weekNumber: 2 }]),
+      },
+      quizQuestion: {
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: questionId,
+            quizId,
+            position: 1,
+            prompt: "Pick soil?",
+            options: [
+              { label: "A", text: "Clay", is_correct: false },
+              { label: "B", text: "Loam", is_correct: true },
+            ],
+            createdAt: now,
+            updatedAt: now,
+          },
+        ]),
+      },
+    } as unknown as PrismaClient;
+
+    const res = await request(buildApp(prisma, jwtService))
+      .get("/v1/admin/quizzes/questions?weekNumber=2")
+      .set("Authorization", "Bearer tok")
+      .expect(200);
+
+    expect(res.body.questions).toHaveLength(1);
+    expect(res.body.questions[0]).toMatchObject({
+      weekNumber: 2,
+      prompt: "Pick soil?",
+    });
+    expect(res.body.questions[0].options[1].isCorrect).toBe(true);
+  });
 });

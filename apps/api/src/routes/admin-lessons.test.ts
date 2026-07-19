@@ -136,4 +136,47 @@ describe("admin lesson patch + publish (S6-12)", () => {
     expect(published.body.lesson.status).toBe("published");
     expect(published.body.lesson.ussdScreenCount).toBeGreaterThan(0);
   });
+
+  it("lists lessons for admin (S8-11)", async () => {
+    const prisma = {
+      lesson: {
+        findMany: vi.fn().mockResolvedValue([
+          lessonRow({
+            bodyText: Array.from({ length: 180 }, () => "word").join(" "),
+          }),
+        ]),
+      },
+    } as unknown as PrismaClient;
+    const jwtService = {
+      verifyToken: vi.fn().mockResolvedValue({
+        sub: "admin-1",
+        purpose: "access",
+        msisdn: "+254700000099",
+        role: "admin",
+      }),
+    } as unknown as JwtService;
+
+    const app = express();
+    app.use(express.json());
+    app.use(
+      "/v1/admin/lessons",
+      createAdminLessonsRouter({
+        prisma,
+        jwtService,
+        smsAdapter: null,
+        allowlistPolicy: { nodeEnv: "test", allowlist: [] },
+        nodeEnv: "test",
+      })
+    );
+    app.use(errorHandler);
+
+    const res = await request(app)
+      .get("/v1/admin/lessons?weekNumber=1")
+      .set("Authorization", "Bearer tok")
+      .expect(200);
+
+    expect(res.body.lessons).toHaveLength(1);
+    expect(res.body.lessons[0].wordCount).toBe(180);
+    expect(res.body.lessons[0].title).toBe("Intro");
+  });
 });

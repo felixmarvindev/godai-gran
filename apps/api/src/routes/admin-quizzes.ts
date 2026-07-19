@@ -10,6 +10,12 @@ import { requireAdminDispatchKey, requireAdminRole } from "../middleware/admin-a
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
 import { buildWeekBlockedMessage, notifyWeekBlocked } from "../notifications/week-blocked.js";
 
+const listQuestionsSchema = z.object({
+  courseId: z.string().uuid().optional(),
+  weekNumber: z.coerce.number().int().min(1).max(10).optional(),
+  take: z.coerce.number().int().min(1).max(500).optional().default(200),
+});
+
 const listQuerySchema = z.object({
   courseId: z.string().uuid().optional(),
   weekNumber: z.coerce.number().int().min(1).max(10).optional(),
@@ -59,6 +65,43 @@ export function createAdminQuizzesRouter(deps: {
   const admin = [auth, requireAccessToken, requireAdminRole, gate] as const;
   const attempts = new QuizAttemptRepository(deps.prisma);
   const quizzes = new QuizRepository(deps.prisma);
+
+  router.get("/questions", ...admin, async (req, res, next) => {
+    try {
+      const query = listQuestionsSchema.parse(req.query);
+      const quizRows = await deps.prisma.quiz.findMany({
+        where: {
+          ...(query.courseId ? { courseId: query.courseId } : {}),
+          ...(query.weekNumber ? { weekNumber: query.weekNumber } : {}),
+        },
+        orderBy: { weekNumber: "asc" },
+        select: { id: true, courseId: true, weekNumber: true },
+      });
+
+      const questions = [];
+      for (const quiz of quizRows) {
+        const listed = await quizzes.listQuestions(quiz.id);
+        for (const q of listed) {
+          questions.push({
+            id: q.id,
+            quizId: q.quizId,
+            weekNumber: quiz.weekNumber,
+            courseId: quiz.courseId,
+            position: q.position,
+            prompt: q.prompt,
+            options: q.options,
+            updatedAt: q.updatedAt.toISOString(),
+          });
+          if (questions.length >= query.take) break;
+        }
+        if (questions.length >= query.take) break;
+      }
+
+      res.json({ questions });
+    } catch (error) {
+      next(error);
+    }
+  });
 
   router.get("/blocked", ...admin, async (req, res, next) => {
     try {

@@ -183,7 +183,7 @@ S8-01 INDEX + exit stub
 ### S8-11 — Admin Lessons + Quizzes pages wired
 
 - **Epic:** E-25
-- **Status:** pending
+- **Status:** done
 - **Owner:** Frontend
 - **Size:** M
 - **Priority:** P1
@@ -191,6 +191,8 @@ S8-01 INDEX + exit stub
 - **Depends on:** S6-12, S8-02
 - **Spec refs:** existing `PATCH /v1/admin/lessons/:id`, publish, `PATCH /v1/admin/quizzes/questions/:id`; admin-web stubs
 - **Done when:** `/lessons` lists lessons with edit + publish (word-count errors surfaced); `/quizzes` lists questions with edit + blocked-learner view; both behind admin role
+- **Signed:** 2026-07-19
+- **Notes:** Added `GET /v1/admin/lessons` + `GET /v1/admin/quizzes/questions`; apiFetch reads nested `error.message`
 
 ### S8-12 — Content studio v1 — AI lesson expansion + review
 

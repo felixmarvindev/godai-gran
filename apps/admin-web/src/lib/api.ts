@@ -40,13 +40,20 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   }
 
   if (!res.ok) {
-    const message =
-      typeof body === "object" &&
-      body !== null &&
-      "message" in body &&
-      typeof (body as { message: unknown }).message === "string"
-        ? (body as { message: string }).message
-        : `HTTP ${res.status}`;
+    let message = `HTTP ${res.status}`;
+    if (typeof body === "object" && body !== null) {
+      if (
+        "error" in body &&
+        typeof (body as { error: unknown }).error === "object" &&
+        (body as { error: unknown }).error !== null &&
+        "message" in (body as { error: { message?: unknown } }).error &&
+        typeof (body as { error: { message: unknown } }).error.message === "string"
+      ) {
+        message = (body as { error: { message: string } }).error.message;
+      } else if ("message" in body && typeof (body as { message: unknown }).message === "string") {
+        message = (body as { message: string }).message;
+      }
+    }
     throw new ApiError(message, res.status, body);
   }
 
