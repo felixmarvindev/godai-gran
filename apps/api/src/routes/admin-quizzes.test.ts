@@ -141,6 +141,15 @@ describe("admin quizzes blocked + question patch (S6-11/S6-12)", () => {
   it("patches quiz question options", async () => {
     const now = new Date("2026-07-12T12:00:00.000Z");
     const prisma = {
+      quiz: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: quizId,
+          courseId,
+          weekNumber: 2,
+          createdAt: now,
+          updatedAt: now,
+        }),
+      },
       quizQuestion: {
         findUnique: vi.fn().mockResolvedValue({
           id: questionId,
@@ -161,6 +170,7 @@ describe("admin quizzes blocked + question patch (S6-11/S6-12)", () => {
           updatedAt: now,
         })),
       },
+      auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-review" }) },
     } as unknown as PrismaClient;
 
     const res = await request(buildApp(prisma, jwtService))
@@ -178,6 +188,72 @@ describe("admin quizzes blocked + question patch (S6-11/S6-12)", () => {
     expect(res.body.question.prompt).toBe("New prompt?");
     expect(res.body.question.options).toHaveLength(2);
     expect(res.body.question.options[0].isCorrect).toBe(true);
+    expect(res.body.review.edited).toBe(true);
+    expect(prisma.auditEvent.create).toHaveBeenCalled();
+  });
+
+  it("generates week MCQs into existing slots (S8-13)", async () => {
+    const now = new Date("2026-07-12T12:00:00.000Z");
+    const slots = [1, 2, 3, 4, 5].map((position) => ({
+      id: `q-${position}`,
+      quizId,
+      position,
+      prompt: `stub ${position}`,
+      options: [{ label: "A", text: "x", is_correct: true }],
+      createdAt: now,
+      updatedAt: now,
+    }));
+
+    const prisma = {
+      course: {
+        findUnique: vi.fn().mockResolvedValue({ id: courseId }),
+      },
+      quiz: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: quizId,
+          courseId,
+          weekNumber: 1,
+          createdAt: now,
+          updatedAt: now,
+        }),
+      },
+      quizQuestion: {
+        findMany: vi.fn().mockResolvedValue(slots),
+        findUnique: vi.fn().mockImplementation(async ({ where }) => {
+          return slots.find((s) => s.id === where.id) ?? null;
+        }),
+        update: vi.fn().mockImplementation(async ({ where, data }) => {
+          const slot = slots.find((s) => s.id === where.id)!;
+          return {
+            ...slot,
+            prompt: data.prompt ?? slot.prompt,
+            options: data.options ?? slot.options,
+          };
+        }),
+      },
+      lesson: {
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: "lesson-1",
+            title: "Intro",
+            bodyText: "Value chain lesson body.",
+            status: "draft",
+          },
+        ]),
+      },
+      auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-gen" }) },
+    } as unknown as PrismaClient;
+
+    const res = await request(buildApp(prisma, jwtService))
+      .post("/v1/admin/quizzes/weeks/1/generate")
+      .set("Authorization", "Bearer tok")
+      .send({})
+      .expect(200);
+
+    expect(res.body.questions).toHaveLength(5);
+    expect(res.body.generation.provider).toBe("deterministic");
+    expect(res.body.questions[0].options).toHaveLength(4);
+    expect(prisma.auditEvent.create).toHaveBeenCalled();
   });
 
   it("lists quiz questions for admin (S8-11)", async () => {

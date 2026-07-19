@@ -69,32 +69,34 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 
 ## Admin (JWT required)
 
-| Method | Endpoint                         | Description                                                                                   |
-| ------ | -------------------------------- | --------------------------------------------------------------------------------------------- |
-| CRUD   | `/admin/courses`                 | Course management                                                                             |
-| CRUD   | `/admin/lessons`                 | Lesson content & schedule                                                                     |
-| GET    | `/admin/lessons`                 | List lessons (week/status filters) — **S8-11**                                                |
-| PATCH  | `/admin/lessons/:id`             | Patch title/body (body change → draft)                                                        |
-| POST   | `/admin/lessons/:id/publish`     | Publish draft → runtime delivery (word-count validation)                                      |
-| POST   | `/admin/lessons/:id/expand`      | Content studio: expand stub → 160–300 word draft (LLM or deterministic) — **S8-12**           |
-| GET    | `/admin/quizzes/questions`       | List quiz questions (week filter) — **S8-11**                                                 |
-| POST   | `/admin/lessons/:id/preview`     | Preview USSD/WA render                                                                        |
-| CRUD   | `/admin/channel-providers`       | Provider config & failover                                                                    |
-| CRUD   | `/admin/message-templates`       | Logical → provider template map                                                               |
-| CRUD   | `/admin/quizzes`                 | Quiz questions                                                                                |
-| PATCH  | `/admin/quizzes/questions/:id`   | Patch quiz question prompt/options                                                            |
-| GET    | `/admin/quizzes/blocked`         | Learners blocked after 2 quiz fails (TC-09)                                                   |
-| POST   | `/admin/quizzes/blocked/notify`  | Stub remediation notify → outbox                                                              |
-| GET    | `/admin/assignments`             | Submitted DONE assignments (filter course/week)                                               |
-| GET    | `/admin/users`                   | Paginated learners (filter county/status/enrolment) — **S8-09**                               |
-| GET    | `/admin/users/:id`               | Learner detail (enrolments, progress, consents) — **S8-09**                                   |
-| GET    | `/admin/outbox`                  | Notification outbox list + status counts — **S8-10**                                          |
-| GET    | `/admin/outbox/dlq`              | DLQ list — **S8-10**                                                                          |
-| POST   | `/admin/outbox/dlq/:id/retry`    | Idempotent DLQ retry (`dlq-retry:{id}`) — **S8-10**                                           |
-| GET    | `/admin/reports/progress`        | Exportable progress report                                                                    |
-| POST   | `/admin/notifications/broadcast` | Bulk WhatsApp/SMS                                                                             |
-| POST   | `/admin/lessons/dispatch`        | Manual lesson push (Gate 2; prod requires `x-lesson-dispatch-key`)                            |
-| —      | `/admin/*` (all)                 | **S8-02:** Bearer access JWT with `role=admin` (from `users.user_type`); learner tokens → 403 |
+| Method | Endpoint                            | Description                                                                                   |
+| ------ | ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| CRUD   | `/admin/courses`                    | Course management                                                                             |
+| CRUD   | `/admin/lessons`                    | Lesson content & schedule                                                                     |
+| GET    | `/admin/lessons`                    | List lessons (week/status filters) — **S8-11**                                                |
+| PATCH  | `/admin/lessons/:id`                | Patch title/body (body change → draft)                                                        |
+| POST   | `/admin/lessons/:id/publish`        | Publish draft → runtime delivery (word-count validation)                                      |
+| POST   | `/admin/lessons/:id/expand`         | Content studio: expand stub → 160–300 word draft (LLM or deterministic) — **S8-12**           |
+| GET    | `/admin/quizzes/questions`          | List quiz questions (week filter) — **S8-11**                                                 |
+| POST   | `/admin/lessons/:id/preview`        | Preview USSD/WA render                                                                        |
+| CRUD   | `/admin/channel-providers`          | Provider config & failover                                                                    |
+| CRUD   | `/admin/message-templates`          | Logical → provider template map                                                               |
+| CRUD   | `/admin/quizzes`                    | Quiz questions                                                                                |
+| PATCH  | `/admin/quizzes/questions/:id`      | Patch quiz question prompt/options                                                            |
+| POST   | `/admin/quizzes/weeks/:n/generate`  | Generate 5 MCQ candidates from week lessons (LLM/deterministic) — **S8-13**                   |
+| GET    | `/admin/quizzes/weeks/:n/edit-rate` | Expert edit rate for generated MCQs — **S8-13**                                               |
+| GET    | `/admin/quizzes/blocked`            | Learners blocked after 2 quiz fails (TC-09)                                                   |
+| POST   | `/admin/quizzes/blocked/notify`     | Stub remediation notify → outbox                                                              |
+| GET    | `/admin/assignments`                | Submitted DONE assignments (filter course/week)                                               |
+| GET    | `/admin/users`                      | Paginated learners (filter county/status/enrolment) — **S8-09**                               |
+| GET    | `/admin/users/:id`                  | Learner detail (enrolments, progress, consents) — **S8-09**                                   |
+| GET    | `/admin/outbox`                     | Notification outbox list + status counts — **S8-10**                                          |
+| GET    | `/admin/outbox/dlq`                 | DLQ list — **S8-10**                                                                          |
+| POST   | `/admin/outbox/dlq/:id/retry`       | Idempotent DLQ retry (`dlq-retry:{id}`) — **S8-10**                                           |
+| GET    | `/admin/reports/progress`           | Exportable progress report                                                                    |
+| POST   | `/admin/notifications/broadcast`    | Bulk WhatsApp/SMS                                                                             |
+| POST   | `/admin/lessons/dispatch`           | Manual lesson push (Gate 2; prod requires `x-lesson-dispatch-key`)                            |
+| —      | `/admin/*` (all)                    | **S8-02:** Bearer access JWT with `role=admin` (from `users.user_type`); learner tokens → 403 |
 
 ## Health
 

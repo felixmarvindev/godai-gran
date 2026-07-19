@@ -810,6 +810,62 @@ paths:
         "401":
           description: Unauthorized
 
+  /admin/quizzes/weeks/{weekNumber}/generate:
+    post:
+      tags: [Admin]
+      summary: Generate 5 MCQ candidates for a week (S8-13)
+      description: |
+        Writes candidates into existing quiz question slots from week lesson bodies.
+        Uses LLM when LLM_API_KEY is set; otherwise reviewed deterministic bank (Weeks 1–2).
+      operationId: adminGenerateWeekMcqs
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: weekNumber
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                courseId:
+                  type: string
+                  format: uuid
+      responses:
+        "200":
+          description: Candidates saved
+        "401":
+          description: Unauthorized
+        "404":
+          description: Quiz or course not found
+
+  /admin/quizzes/weeks/{weekNumber}/edit-rate:
+    get:
+      tags: [Admin]
+      summary: Expert MCQ edit rate for a week (S8-13)
+      operationId: adminQuizEditRate
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: weekNumber
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+      responses:
+        "200":
+          description: Edit rate stats from audit_events
+        "401":
+          description: Unauthorized
+
 components:
   securitySchemes:
     bearerAuth:

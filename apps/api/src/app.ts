@@ -282,6 +282,15 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
       smsAdapter,
       allowlistPolicy,
       whatsappSender,
+      llmClient: env.LLM_API_KEY
+        ? createOpenAiCompatibleLlmClient({
+            apiKey: env.LLM_API_KEY,
+            baseUrl: env.LLM_BASE_URL,
+            model: env.LLM_MODEL,
+            providerName: env.LLM_PROVIDER,
+          })
+        : null,
+      courseOverview: DEFAULT_COURSE_OVERVIEW,
     })
   );
   v1.use(

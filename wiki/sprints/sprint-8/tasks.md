@@ -210,7 +210,7 @@ S8-01 INDEX + exit stub
 ### S8-13 — MCQ generation assist
 
 - **Epic:** E-27
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend + Content
 - **Size:** M
 - **Priority:** P1
@@ -218,6 +218,7 @@ S8-01 INDEX + exit stub
 - **Depends on:** S8-12
 - **Spec refs:** GA-031; S7-05; quiz seeds (1 of 5 questions real per week)
 - **Done when:** Admin action generates candidate MCQs (prompt + 4 options + single correct) from published lesson bodies; reviewer accepts/edits via existing question PATCH; Weeks 1–2 have 5 reviewed questions each; expert edit rate recorded
+- **Signed:** 2026-07-19
 
 ### S8-14 — Sprint 8 exit checklist
 

@@ -81,11 +81,16 @@ export default function QuizzesPage() {
     setMessage(null);
     try {
       const options = JSON.parse(optionsJson) as QuizOption[];
-      await apiFetch(`/v1/admin/quizzes/questions/${selectedId}`, {
+      const res = await apiFetch<{
+        review?: { edited: boolean; fieldsChanged: string[] };
+      }>(`/v1/admin/quizzes/questions/${selectedId}`, {
         method: "PATCH",
         body: JSON.stringify({ prompt, options }),
       });
-      setMessage("Question saved.");
+      const reviewNote = res.review?.edited
+        ? ` Edited fields: ${res.review.fieldsChanged.join(", ") || "none"}.`
+        : " No content change vs prior version.";
+      setMessage(`Question saved.${reviewNote}`);
       await load();
     } catch (e) {
       setError(
@@ -96,6 +101,46 @@ export default function QuizzesPage() {
             : e instanceof Error
               ? e.message
               : "Save failed"
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function generateMcqs() {
+    const week = weekNumber.trim();
+    if (!week) {
+      setError("Set a week number before generating MCQs.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const res = await apiFetch<{
+        questions: QuestionRow[];
+        generation: { provider: string; model: string };
+      }>(`/v1/admin/quizzes/weeks/${encodeURIComponent(week)}/generate`, {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      const rate = await apiFetch<{
+        generated: number;
+        reviewed: number;
+        edited: number;
+        editRate: number | null;
+      }>(`/v1/admin/quizzes/weeks/${encodeURIComponent(week)}/edit-rate`);
+      const rateLabel =
+        rate.editRate === null
+          ? "no reviews yet"
+          : `${Math.round(rate.editRate * 100)}% edited (${rate.edited}/${rate.reviewed})`;
+      setMessage(
+        `Generated ${res.questions.length} MCQs via ${res.generation.provider}/${res.generation.model}. Edit rate: ${rateLabel}. Review and Save.`
+      );
+      await load();
+    } catch (e) {
+      setError(
+        e instanceof ApiError ? e.message : e instanceof Error ? e.message : "Generate failed"
       );
     } finally {
       setBusy(false);
@@ -126,7 +171,8 @@ export default function QuizzesPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Quizzes</h1>
         <p className="mt-1 text-sm text-stone-600">
-          Edit questions and review learners blocked after two fails.
+          Generate MCQ candidates from lesson bodies, edit/accept via Save, and review blocked
+          learners.
         </p>
       </div>
 
@@ -147,6 +193,15 @@ export default function QuizzesPage() {
           disabled={busy}
         >
           Refresh
+        </button>
+        <button
+          type="button"
+          onClick={() => void generateMcqs()}
+          className="rounded border border-amber-700 bg-amber-50 px-3 py-1.5 text-sm text-amber-950 disabled:opacity-50"
+          disabled={busy || !weekNumber.trim()}
+          title="Set a week number first"
+        >
+          Generate MCQs
         </button>
       </div>
 
