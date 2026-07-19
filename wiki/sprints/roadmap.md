@@ -15,14 +15,25 @@
 | **Sprint 6** | 13–14 | Certification + admin            | PDF cert, assignments, admin CRUD                          |
 | **Sprint 7** | 15–16 | QA, UAT, pilot                   | E2E tests, 50 users, production deploy                     |
 
+## Next-evolution track (Sprints 8–10)
+
+Scoped 2026-07-19 from the innovation analysis; production/UAT/soft-launch tasks deferred from Sprint 7 resume in Sprint 10.
+
+| Sprint        | Weeks | Focus                           | Key deliverables                                                                                                                 |
+| ------------- | ----- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Sprint 8**  | 17–18 | Foundations & trust             | Admin RBAC, National ID encryption, consent ledger, WA two-way, event spine, admin cockpit core, AI content studio v1            |
+| **Sprint 9**  | 19–20 | Intelligence & credential       | Risk engine + FR-08 re-engagement, remediation loop, unit-economics dashboard (EA-021), signed QR cert + verifier, GA-003 closed |
+| **Sprint 10** | 21–22 | Pilot superpowers + prod resume | Photo/voice assignment proof, field-agent console, Tutor beta, resumed S7-07–S7-13 (Gate 4 UAT + 50-user soft launch)            |
+
 ## Decision gates
 
-| Gate   | After    | Criteria                            |
-| ------ | -------- | ----------------------------------- |
-| Gate 1 | Sprint 1 | Registration + OTP for 10 users     |
-| Gate 2 | Sprint 4 | Lesson push <60s of schedule        |
-| Gate 3 | Sprint 5 | Quiz scoring + mastery gate correct |
-| Gate 4 | UAT      | ≥95% scenarios pass; no P1/P2 bugs  |
+| Gate   | After    | Criteria                                                   |
+| ------ | -------- | ---------------------------------------------------------- |
+| Gate 1 | Sprint 1 | Registration + OTP for 10 users                            |
+| Gate 2 | Sprint 4 | Lesson push <60s of schedule                               |
+| Gate 3 | Sprint 5 | Quiz scoring + mastery gate correct                        |
+| Gate 4 | UAT      | ≥95% scenarios pass; no P1/P2 bugs                         |
+| Gate 5 | Sprint 9 | Risk/remediation/credential suite green (`test:evolution`) |
 
 ## Phase 2 gate
 
