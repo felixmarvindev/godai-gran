@@ -17,17 +17,19 @@ See [quotation-reference.md](./quotation-reference.md) for development and month
 - Phase 1 build: ~KES 3.1M (full platform quotation; GRAN MVP scope is narrower)
 - Phase 2 ops run-rate: ~KES 117k/month (hosting, USSD, SMS, support)
 
-## Unit economics (to model before scale)
+## Unit economics (live dashboard — S9-06 / EA-021)
 
-| Input                                 | Estimate needed                            |
-| ------------------------------------- | ------------------------------------------ |
-| Messages per learner per course       | 50 lessons + 10 quizzes + reminders + cert |
-| WhatsApp template cost                | Meta pricing tier at 50 → 50k users        |
-| SMS fallback rate                     | % of cohort without WhatsApp               |
-| USSD sessions per registration + quiz | ~15–25 sessions/user/course                |
-| Cost per certified farmer             | Total pilot cost ÷ cert rate               |
+| Input                            | Where tracked                                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------------- |
+| Messages per learner per course  | Admin → Economics / `GET /v1/admin/unit-economics`                                  |
+| WhatsApp / SMS / USSD unit rates | Env `COST_*_KES` — defaults in [messaging-cost-model.md](./messaging-cost-model.md) |
+| SMS fallback rate                | Economics dashboard (`smsFallbackShare`)                                            |
+| USSD sessions                    | `ussd.session_started` audit events                                                 |
+| Cost per certified farmer        | Economics → `costPerCertifiedFarmerKes`                                             |
 
-**Action:** PM to build spreadsheet linked from Sprint 0 planning.
+**Export / model file:** [messaging-cost-model.md](./messaging-cost-model.md) (update snapshot table after each pilot week).
+
+**Action:** PM to keep snapshot log current; vendor invoice rates replace env defaults when available.
 
 ## Post-pilot revenue hypotheses (TBD)
 

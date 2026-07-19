@@ -106,7 +106,7 @@ S9-01 INDEX + exit stub
 ### S9-06 — Unit-economics dashboard (EA-021)
 
 - **Epic:** E-26
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend + Frontend
 - **Size:** M
 - **Priority:** P1

@@ -72,6 +72,24 @@ export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
   return new UssdEngine({
     sessions,
     entryResolver,
+    onNewSession: async (event) => {
+      try {
+        await options.prisma.auditEvent.create({
+          data: {
+            actorType: "system",
+            action: "ussd.session_started",
+            resourceType: "ussd_session",
+            resourceId: event.sessionId,
+            payloadJson: {
+              msisdn: event.msisdn,
+              serviceCode: event.serviceCode,
+            },
+          },
+        });
+      } catch {
+        // Best-effort metrics — never fail the USSD dial.
+      }
+    },
     handlers: [
       new RegistrationUssdHandler(locations, registrationIdentity),
       new EnrolmentUssdHandler(

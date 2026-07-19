@@ -36,6 +36,12 @@ export interface UssdEngineOptions {
   handlers: UssdFlowHandler[];
   entryResolver: UssdEntryResolver;
   menuVersion?: string;
+  /** Fired once when a dial creates a new session (S9-06 unit economics). */
+  onNewSession?: (event: {
+    sessionId: string;
+    msisdn: string;
+    serviceCode: string;
+  }) => void | Promise<void>;
 }
 
 const LAST_INBOUND_TEXT_KEY = "lastInboundText";
@@ -89,12 +95,14 @@ export class UssdEngine {
   private readonly handlers: Map<UssdFlow, UssdFlowHandler>;
   private readonly entryResolver: UssdEntryResolver;
   private readonly menuVersion: string;
+  private readonly onNewSession?: UssdEngineOptions["onNewSession"];
 
   constructor(options: UssdEngineOptions) {
     this.sessions = options.sessions;
     this.handlers = handlerMap(options.handlers);
     this.entryResolver = options.entryResolver;
     this.menuVersion = options.menuVersion ?? USSD_MENU_VERSION;
+    this.onNewSession = options.onNewSession;
   }
 
   async handle(inbound: UssdInbound): Promise<UssdOutbound> {
@@ -110,6 +118,11 @@ export class UssdEngine {
 
     if (!session) {
       session = await this.entryResolver.resolve(inbound);
+      await this.onNewSession?.({
+        sessionId: inbound.sessionId,
+        msisdn: inbound.msisdn,
+        serviceCode: inbound.serviceCode,
+      });
     }
 
     const { input, segments } = parseUssdInput(inbound.text, previousText);

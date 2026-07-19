@@ -6,8 +6,8 @@
 
 - **Phase:** Phase 1.5 — next-evolution track (Sprint 8 **exited**; Sprint 9 Intelligence & Credential)
 - **Active sprint:** Sprint 9 — Intelligence & Credential (`wiki/sprints/sprint-9/tasks.md`)
-- **Last updated:** 2026-07-19
-- **Last agent:** Cursor — S9-05 remediation recap/retest
+- **Last updated:** 2026-07-20
+- **Last agent:** Cursor — S9-06 unit economics + Docker migrate/seed
 
 ## Completed
 
@@ -151,24 +151,26 @@
 - [x] **S9-03** — 14-day `gran_reengagement_v1` scan/fan-out; paused/STOP skipped; episode idempotency
 - [x] **S9-04** — Risk triage queue (`/admin/risk-queue` + admin `/risk`); CSV export; agent notes; SOP updated
 - [x] **S9-05** — Remediation recap → supervised retest; `remediation_plans`; admin unlock
+- [x] **S9-06** — Unit-economics dashboard + `wiki/commercial/messaging-cost-model.md` (EA-021)
+- [x] **Ops** — `prisma migrate deploy` + `db:seed` + W1–2 lesson import/publish (Docker Postgres)
 
 ## In Progress
 
-- **Sprint 9** — Intelligence & Credential (S9-06 next)
+- **Sprint 9** — Intelligence & Credential (S9-07 next)
 - **S7** parallel — Meta templates / soft-launch content (S7-06+)
 
 ## Blockers
 
-- **GA-003** Weeks 3–10 still stub/incomplete — owned by **S9-10**; Weeks 1–2 studio-ready (DB import pending Docker).
+- **GA-003** Weeks 3–10 still stub/incomplete — owned by **S9-10**; Weeks 1–2 studio-published in DB.
 - **S0-22** Meta WA templates not approved — Phase 1 default is Wasender; Meta cutover via `WHATSAPP_PROVIDER=meta` (**S7-06**).
 
 ## Next Actions (ordered)
 
-1. **S9-06** Unit-economics dashboard (EA-021)
-2. **Ops:** `db:migrate` (risk + admin_notes + remediation_plans) + Docker import Weeks 1–2
+1. **S9-07** Signed QR certificate + verifier page (OQ-23)
+2. **Wasender smoke** + field agronomist re-review W1–2
 3. **Fix** `certificates.test.ts` not-eligible 422 regression (carryover)
-4. **Wasender smoke** + field agronomist re-review W1–2
-5. **S7-06** Meta template tracking (parallel)
+4. **S7-06** Meta template tracking (parallel)
+5. Fill Economics snapshot after live traffic
 
 ## Decisions Log
 
@@ -242,6 +244,27 @@
 | 2026-07-19 | **Sprint 8 exited** — Foundations & Trust; carryovers in `sprint-8-exit.md` (DB import, cert unit flake, field agronomist, Wasender smoke) | Unlocks Sprint 9 |
 | 2026-07-19 | **S9-02 risk thresholds** — defaults Day 3/14/21; env-overridable; inactive ≥14d forces high (FR-08) | Documented in engagement-risk.md |
 | 2026-07-19 | **S9-03 re-engagement** — once per inactivity episode via outbox idempotency; STOP/paused skipped | FR-08 wired on RISK_CRON |
+
+### Session 2026-07-20 (S9-06 + Docker ops)
+
+**Agent:** Cursor
+
+**Worked on:** Docker migrate/seed; S9-06 unit-economics dashboard
+
+**Completed:**
+
+- [x] `prisma migrate deploy` (national_id_hash, engagement_risk, admin_notes, remediation_plans)
+- [x] `db:seed` + W1–2 lesson import `--publish --allow-short`
+- [x] `GET /v1/admin/unit-economics` + admin `/economics`
+- [x] USSD `ussd.session_started` audit; `messaging-cost-model.md`
+
+**In progress:**
+
+- [ ] S9-07 signed QR certificate
+
+**Next actions:**
+
+1. S9-07
 
 ### Session 2026-07-19 (S9-05 Remediation)
 

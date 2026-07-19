@@ -75,6 +75,10 @@ const envSchema = z.object({
   RISK_PAUSE_MEDIUM: z.string().optional(),
   RISK_SCORE_MEDIUM_MIN: z.string().optional(),
   RISK_SCORE_HIGH_MIN: z.string().optional(),
+  /** Unit economics channel rates in KES (S9-06 / EA-021). */
+  COST_WA_KES: z.string().optional(),
+  COST_SMS_KES: z.string().optional(),
+  COST_USSD_SESSION_KES: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

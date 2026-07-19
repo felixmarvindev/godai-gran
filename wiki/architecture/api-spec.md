@@ -97,6 +97,7 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 | PATCH  | `/admin/users/:id/notes`            | Agent / admin outreach notes — **S9-04**                                                      |
 | GET    | `/admin/risk-queue`                 | Ranked engagement risk triage (default medium+high) — **S9-04**                               |
 | GET    | `/admin/risk-queue/export`          | Risk queue CSV for field coordination — **S9-04**                                             |
+| GET    | `/admin/unit-economics`             | Messages/learner, SMS-fallback %, USSD sessions, cost/active+certified — **S9-06**            |
 | GET    | `/admin/outbox`                     | Notification outbox list + status counts — **S8-10**                                          |
 | GET    | `/admin/outbox/dlq`                 | DLQ list — **S8-10**                                                                          |
 | POST   | `/admin/outbox/dlq/:id/retry`       | Idempotent DLQ retry (`dlq-retry:{id}`) — **S8-10**                                           |
