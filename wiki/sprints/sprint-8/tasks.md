@@ -127,7 +127,7 @@ S8-01 INDEX + exit stub
 ### S8-07 — Week-blocked real notify
 
 - **Epic:** E-24
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** S
 - **Priority:** P1
@@ -135,6 +135,8 @@ S8-01 INDEX + exit stub
 - **Depends on:** S6-11, S8-06
 - **Spec refs:** `apps/api/src/notifications/week-blocked.ts` (stub channel, never flushed); TC-09; progression-engine fail-twice rule
 - **Done when:** Blocked-week notification enqueues on the real WA/SMS channel router and is flushed with other outbox rows; stub channel removed; unit test proves delivery path
+- **Signed:** 2026-07-19
+- **Notes:** `notifyWeekBlocked` — WA/SMS via `resolveLessonPushChannel` + flush; idempotency `quiz-blocked:…:{sms|whatsapp|sms-fallback}`
 
 ### S8-08 — Domain event persistence (event spine)
 

@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import type { SmsAdapter } from "@godai/channels";
+import type { SmsAdapter, WhatsAppSender } from "@godai/channels";
 import type { UssdQuizLookupResult, UssdQuizPort, UssdQuizSubmitResult } from "@godai/channels";
 import {
   EnrolmentRepository,
@@ -16,6 +16,7 @@ import { createOnWeekBlockedHandler } from "../notifications/week-blocked.js";
 export type CreateUssdQuizPortOptions = {
   smsAdapter?: SmsAdapter | null;
   allowlistPolicy?: SmsAllowlistPolicy;
+  whatsappSender?: WhatsAppSender | null;
 };
 
 /**
@@ -63,19 +64,20 @@ export function createUssdQuizPort(
   const attempts = new QuizAttemptRepository(prisma);
   const enrolments = new EnrolmentRepository(prisma);
   const lessonLogs = new LessonLogRepository(prisma);
-  const service = new QuizService(
-    quizzes,
-    attempts,
-    enrolments,
-    lessonLogs,
-    createOnWeekBlockedHandler(prisma)
-  );
-
   const smsAdapter = options?.smsAdapter ?? null;
   const allowlistPolicy = options?.allowlistPolicy ?? {
     nodeEnv: process.env.NODE_ENV ?? "development",
     allowlist: [],
   };
+  const whatsappSender = options?.whatsappSender ?? null;
+
+  const service = new QuizService(
+    quizzes,
+    attempts,
+    enrolments,
+    lessonLogs,
+    createOnWeekBlockedHandler(prisma, { smsAdapter, allowlistPolicy, whatsappSender })
+  );
 
   return {
     async getQuizForUser(userId: string): Promise<UssdQuizLookupResult> {

@@ -65,14 +65,11 @@ describe("admin quizzes blocked + question patch (S6-11/S6-12)", () => {
       weekNumber: 2,
       attemptCount: 2,
     });
-    expect(res.body.blocked[0].stubMessage).toContain("Week 2");
+    expect(res.body.blocked[0].message).toContain("Week 2");
   });
 
-  it("queues stub notify for blocked learner", async () => {
-    const outbox = {
-      id: "outbox-1",
-      idempotencyKey: `quiz-blocked:${userId}:${courseId}:2`,
-    };
+  it("notifies blocked learner via SMS outbox flush", async () => {
+    const outboxRows: Array<Record<string, unknown>> = [];
     const prisma = {
       quiz: {
         findMany: vi.fn().mockResolvedValue([{ id: quizId, courseId, weekNumber: 2 }]),
@@ -87,22 +84,57 @@ describe("admin quizzes blocked + question patch (S6-11/S6-12)", () => {
         findUnique: vi.fn().mockResolvedValue({
           msisdn: "+254711000001",
           fullName: "Jane Farmer",
+          whatsappOptedIn: false,
         }),
       },
       notificationOutbox: {
-        create: vi.fn().mockResolvedValue(outbox),
+        create: vi.fn().mockImplementation(async ({ data }) => {
+          const row = { id: `outbox-${outboxRows.length + 1}`, status: "pending", ...data };
+          outboxRows.push(row);
+          return row;
+        }),
+        findUnique: vi.fn().mockImplementation(async ({ where }) => {
+          if (where.id) return outboxRows.find((r) => r.id === where.id) ?? null;
+          return null;
+        }),
+        update: vi.fn().mockImplementation(async ({ where, data }) => {
+          const row = outboxRows.find((r) => r.id === where.id);
+          if (row && data.status) row.status = data.status;
+          return row;
+        }),
       },
+      notificationDlq: { create: vi.fn() },
     } as unknown as PrismaClient;
 
-    const res = await request(buildApp(prisma, jwtService))
+    const smsAdapter = {
+      send: vi.fn().mockResolvedValue({ providerMessageId: "m1" }),
+    };
+
+    const app = express();
+    app.use(express.json());
+    app.use(
+      "/v1/admin/quizzes",
+      createAdminQuizzesRouter({
+        prisma,
+        jwtService,
+        nodeEnv: "test",
+        smsAdapter: smsAdapter as never,
+        allowlistPolicy: { nodeEnv: "test", allowlist: ["+254711000001"] },
+      })
+    );
+    app.use(errorHandler);
+
+    const res = await request(app)
       .post("/v1/admin/quizzes/blocked/notify")
       .set("Authorization", "Bearer tok")
       .send({ userId, weekNumber: 2 })
       .expect(200);
 
     expect(res.body.notified).toBe(1);
-    expect(res.body.results[0].channel).toBe("stub");
+    expect(res.body.results[0].status).toBe("sent");
+    expect(res.body.results[0].channel).toBe("sms");
     expect(res.body.results[0].outboxId).toBe("outbox-1");
+    expect(smsAdapter.send).toHaveBeenCalledOnce();
   });
 
   it("patches quiz question options", async () => {

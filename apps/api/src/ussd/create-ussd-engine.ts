@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
+import type { SmsAdapter, WhatsAppSender } from "@godai/channels";
 import type { IdentityService } from "@godai/platform-kernel";
 import { LocationSearchService, PrismaLocationDataSource } from "@godai/platform-kernel";
 import type { EnrolmentCreatedHandler } from "@godai/gran";
@@ -26,13 +27,16 @@ import { createUssdLessonPort } from "./lesson-ports.js";
 import { createUssdQuizPort } from "./quiz-ports.js";
 import { createUssdProgressPort } from "./progress-ports.js";
 import { createUssdCertificatePort } from "./certificate-ports.js";
-import { parseSmsAllowlist } from "../notifications/sms-allowlist.js";
+import { parseSmsAllowlist, type SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
 
 export interface CreateUssdEngineOptions {
   prisma: PrismaClient;
   identity: IdentityService;
   redisUrl?: string;
   onEnrolmentCreated?: EnrolmentCreatedHandler;
+  smsAdapter?: SmsAdapter | null;
+  allowlistPolicy?: SmsAllowlistPolicy;
+  whatsappSender?: WhatsAppSender | null;
 }
 
 export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
@@ -40,12 +44,14 @@ export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
   const locations = new LocationSearchService(new PrismaLocationDataSource(options.prisma));
   const enrolmentLookup = createUssdEnrolmentLookup(options.prisma);
   const lessonPort = createUssdLessonPort(options.prisma);
+  const allowlistPolicy = options.allowlistPolicy ?? {
+    nodeEnv: process.env.NODE_ENV ?? "development",
+    allowlist: parseSmsAllowlist(process.env.SMS_ALLOWLIST),
+  };
   const quizPort = createUssdQuizPort(options.prisma, {
-    smsAdapter: null,
-    allowlistPolicy: {
-      nodeEnv: process.env.NODE_ENV ?? "development",
-      allowlist: parseSmsAllowlist(process.env.SMS_ALLOWLIST),
-    },
+    smsAdapter: options.smsAdapter ?? null,
+    allowlistPolicy,
+    whatsappSender: options.whatsappSender ?? null,
   });
   const progressPort = createUssdProgressPort(options.prisma);
   const certificatePort = createUssdCertificatePort(options.prisma);

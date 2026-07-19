@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprints 8–10 scoped)
 - **Active sprint:** Sprint 8 — Foundations & Trust (`wiki/sprints/sprint-8/tasks.md`); Sprint 7 content/Meta workstreams continue in parallel
 - **Last updated:** 2026-07-19
-- **Last agent:** Cursor — S8-06 WhatsApp keyword replies via outbox
+- **Last agent:** Cursor — S8-07 week-blocked real notify
 
 ## Completed
 
@@ -139,6 +139,7 @@
 - [x] **S8-04** — National ID AES-256-GCM + HMAC unique hash; `NATIONAL_ID_KEY`; backfill script
 - [x] **S8-05** — ConsentLog on register (+ WhatsApp when opted in); `GET /v1/admin/users/:id/consents`
 - [x] **S8-06** — Keyword replies via WA outbox (`wa-keyword:…` idempotency) + flush; `test:keywords` includes outbound
+- [x] **S8-07** — Week-blocked real WA/SMS notify (`notifyWeekBlocked`) + flush; stub channel removed
 
 ## In Progress
 
@@ -227,6 +228,36 @@
 | 2026-07-19 | **Next-evolution track adopted** — Sprints 8–10 scoped from innovation analysis; deferred S7-07–S7-13 resume in Sprint 10; B-11–B-15 added | Innovation analysis (canvas 2026-07-19); enablers (RBAC, consent, PII encryption, event spine) sequenced before features |
 | 2026-07-19 | **Phase 1 WhatsApp = WasenderAPI** (`WHATSAPP_PROVIDER=wasender` default); Meta stays behind `WhatsAppSender` for later cutover | Free-form text unblocks pilot without Meta template gate; no vendor lock-in |
 | 2026-07-19 | **OQ-21 closed** — custom JWT with `role` claim for admin CMS (Clerk deferred) | Phase 1 simplicity; `users.user_type=admin` is source of truth |
+
+### Session 2026-07-19 (S8-07 week-blocked notify)
+
+**Agent:** Cursor
+
+**Worked on:** S8-07 Week-blocked real notify
+
+**Completed:**
+
+- [x] `notifyWeekBlocked` — WA/SMS router + outbox flush (SMS fallback on WA fail)
+- [x] Admin + USSD quiz ports wired with sms/WA adapters
+- [x] Unit tests prove SMS/WA delivery paths
+
+**In progress:**
+
+- [ ] S8-08 domain event persistence
+
+**Blockers:**
+
+- None
+
+**Next actions:**
+
+1. S8-08
+
+**Decisions (if any):**
+
+| Date       | Decision                                                         | Rationale                                      |
+| ---------- | ---------------------------------------------------------------- | ---------------------------------------------- |
+| 2026-07-19 | Week-blocked WA uses free-form text body (template id for audit) | Matches Wasender Phase 1; no Meta template yet |
 
 ### Session 2026-07-19 (S8-06 keyword outbox)
 

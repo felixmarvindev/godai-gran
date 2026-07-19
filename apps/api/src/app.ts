@@ -147,6 +147,9 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
       identity,
       redisUrl: env.REDIS_URL,
       onEnrolmentCreated: (event) => smsHooks.onEnrolmentCreated(event),
+      smsAdapter,
+      allowlistPolicy,
+      whatsappSender,
     });
 
   const app = express();
@@ -245,6 +248,9 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
       jwtService,
       nodeEnv: env.NODE_ENV,
       dispatchKey: env.LESSON_DISPATCH_KEY,
+      smsAdapter,
+      allowlistPolicy,
+      whatsappSender,
     })
   );
   v1.use(

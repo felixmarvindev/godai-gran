@@ -1,15 +1,14 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { PrismaClient } from "@prisma/client";
+import type { SmsAdapter, WhatsAppSender } from "@godai/channels";
 import { QuizAttemptRepository, QuizRepository } from "@godai/gran";
 import type { JwtService } from "@godai/platform-kernel";
 import { NotFoundError, ValidationError } from "@godai/platform-kernel";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
 import { requireAdminDispatchKey, requireAdminRole } from "../middleware/admin-access.js";
-import {
-  buildWeekBlockedStubMessage,
-  notifyWeekBlockedStub,
-} from "../notifications/week-blocked.js";
+import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
+import { buildWeekBlockedMessage, notifyWeekBlocked } from "../notifications/week-blocked.js";
 
 const listQuerySchema = z.object({
   courseId: z.string().uuid().optional(),
@@ -43,7 +42,14 @@ export function createAdminQuizzesRouter(deps: {
   jwtService: JwtService;
   nodeEnv: string;
   dispatchKey?: string;
+  smsAdapter?: SmsAdapter | null;
+  allowlistPolicy?: SmsAllowlistPolicy;
+  whatsappSender?: WhatsAppSender | null;
 }): Router {
+  const allowlistPolicy = deps.allowlistPolicy ?? {
+    nodeEnv: deps.nodeEnv,
+    allowlist: [],
+  };
   const router = Router();
   const auth = createAuthMiddleware(deps.jwtService);
   const gate = requireAdminDispatchKey({
@@ -76,7 +82,7 @@ export function createAdminQuizzesRouter(deps: {
             ...b,
             msisdn: user?.msisdn ?? null,
             fullName: user?.fullName ?? null,
-            stubMessage: buildWeekBlockedStubMessage({
+            message: buildWeekBlockedMessage({
               fullName: user?.fullName ?? "Learner",
               weekNumber: b.weekNumber,
             }),
@@ -108,12 +114,18 @@ export function createAdminQuizzesRouter(deps: {
 
       const notified = [];
       for (const target of targets) {
-        const result = await notifyWeekBlockedStub(deps.prisma, {
-          userId: target.userId,
-          courseId: target.courseId,
-          weekNumber: target.weekNumber,
-          quizId: target.quizId,
-        });
+        const result = await notifyWeekBlocked(
+          deps.prisma,
+          deps.smsAdapter ?? null,
+          allowlistPolicy,
+          {
+            userId: target.userId,
+            courseId: target.courseId,
+            weekNumber: target.weekNumber,
+            quizId: target.quizId,
+          },
+          { whatsappSender: deps.whatsappSender ?? null }
+        );
         notified.push(result);
       }
 
