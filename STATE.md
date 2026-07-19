@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprints 8–10 scoped)
 - **Active sprint:** Sprint 8 — Foundations & Trust (`wiki/sprints/sprint-8/tasks.md`); Sprint 7 content/Meta workstreams continue in parallel
 - **Last updated:** 2026-07-19
-- **Last agent:** Cursor — S8-05 ConsentLog wiring
+- **Last agent:** Cursor — S8-06 WhatsApp keyword replies via outbox
 
 ## Completed
 
@@ -138,11 +138,12 @@
 - [x] **S8-03** — `GET /v1/users/:msisdn` requires access JWT (self or admin); USSD uses IdentityService directly
 - [x] **S8-04** — National ID AES-256-GCM + HMAC unique hash; `NATIONAL_ID_KEY`; backfill script
 - [x] **S8-05** — ConsentLog on register (+ WhatsApp when opted in); `GET /v1/admin/users/:id/consents`
+- [x] **S8-06** — Keyword replies via WA outbox (`wa-keyword:…` idempotency) + flush; `test:keywords` includes outbound
 
 ## In Progress
 
 - **B-10** — Admin UI modules (lessons, quizzes, learners, certs, outbox APIs) — absorbed into S8-09/S8-10/S8-11
-- **Sprint 8** — Foundations & Trust (S8-06–S8-14 pending); S8-06 partially unblocked by Wasender free-form replies
+- **Sprint 8** — Foundations & Trust (S8-07–S8-14 pending)
 
 ## Blockers
 
@@ -151,14 +152,13 @@
 
 ## Next Actions (ordered)
 
-1. **S8-06** Formalize WhatsApp two-way keyword replies (product rules; send path already live via Wasender)
-2. **S8-07** Week-blocked real notify
+1. **S8-07** Week-blocked real notify
+2. **S8-08** Domain event persistence
 3. **Apply migrate + backfill** on each env: `db:migrate` then `db:backfill-national-id`
 4. **Manual Wasender smoke** — link session + `wiki/operations/wasender-smoke-checklist.md`
-5. **S8-08** Domain event persistence
-6. **S8-09/S8-10/S8-11** — Learners API/UI, outbox/DLQ triage, Lessons/Quizzes pages
-7. **S8-12/S8-13** — content studio v1 → Weeks 1–2 published
-8. **S7-06** — Meta WA template submission tracking (parallel; cutover via `WHATSAPP_PROVIDER=meta`)
+5. **S8-09/S8-10/S8-11** — Learners API/UI, outbox/DLQ triage, Lessons/Quizzes pages
+6. **S8-12/S8-13** — content studio v1 → Weeks 1–2 published
+7. **S7-06** — Meta WA template submission tracking (parallel; cutover via `WHATSAPP_PROVIDER=meta`)
 
 ## Decisions Log
 
@@ -227,6 +227,35 @@
 | 2026-07-19 | **Next-evolution track adopted** — Sprints 8–10 scoped from innovation analysis; deferred S7-07–S7-13 resume in Sprint 10; B-11–B-15 added | Innovation analysis (canvas 2026-07-19); enablers (RBAC, consent, PII encryption, event spine) sequenced before features |
 | 2026-07-19 | **Phase 1 WhatsApp = WasenderAPI** (`WHATSAPP_PROVIDER=wasender` default); Meta stays behind `WhatsAppSender` for later cutover | Free-form text unblocks pilot without Meta template gate; no vendor lock-in |
 | 2026-07-19 | **OQ-21 closed** — custom JWT with `role` claim for admin CMS (Clerk deferred) | Phase 1 simplicity; `users.user_type=admin` is source of truth |
+
+### Session 2026-07-19 (S8-06 keyword outbox)
+
+**Agent:** Cursor
+
+**Worked on:** S8-06 WhatsApp two-way keyword replies
+
+**Completed:**
+
+- [x] `enqueueAndSendKeywordReply` — outbox + idempotency + flush
+- [x] Meta/Wasender webhooks use outbox path; `test:keywords` extended
+
+**In progress:**
+
+- [ ] S8-07 week-blocked real notify
+
+**Blockers:**
+
+- None
+
+**Next actions:**
+
+1. S8-07
+
+**Decisions (if any):**
+
+| Date       | Decision                                        | Rationale                                |
+| ---------- | ----------------------------------------------- | ---------------------------------------- |
+| 2026-07-19 | Keyword replies via outbox then immediate flush | Matches Done-when; keeps DLQ/idempotency |
 
 ### Session 2026-07-19 (S8-05 ConsentLog)
 

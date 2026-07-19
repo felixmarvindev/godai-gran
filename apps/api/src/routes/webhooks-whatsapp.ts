@@ -9,6 +9,7 @@ import {
   ensureWasenderWhatsAppProvider,
   recordWhatsAppWebhookEvent,
 } from "../whatsapp/webhook-events.js";
+import { enqueueAndSendKeywordReply } from "../notifications/keyword-reply.js";
 
 function correlationIdFrom(res: Response): string {
   return (res.getHeader("x-correlation-id") as string | undefined) ?? "unknown";
@@ -26,7 +27,7 @@ export type WhatsAppWebhooksDeps = {
 
 /**
  * WhatsApp webhooks — Meta (`/meta`) + Wasender (`/wasender`).
- * Keyword replies are sent via WhatsAppSender when configured (free-form for Wasender).
+ * Keyword replies enqueue on WA outbox (idempotent) then flush (S8-06).
  */
 export function createWhatsAppWebhooksRouter(
   metaAdapterOrDeps: MetaWhatsAppAdapter | WhatsAppWebhooksDeps,
@@ -64,26 +65,34 @@ export function createWhatsAppWebhooksRouter(
   async function dispatchKeywordReply(
     msisdn: string,
     reply: string | null | undefined,
+    action: string,
+    providerEventId: string,
     correlationId: string,
     provider: string
   ): Promise<void> {
-    if (!reply?.trim() || !whatsappSender) {
+    if (!reply?.trim()) {
       return;
     }
     try {
-      const result = await whatsappSender.send({
-        toMsisdn: msisdn,
-        text: reply,
+      const result = await enqueueAndSendKeywordReply({
+        prisma,
+        whatsappSender: whatsappSender ?? null,
+        msisdn,
+        reply,
+        action,
+        providerEventId,
         correlationId,
       });
       console.info(
         JSON.stringify({
           level: "info",
-          message: "whatsapp keyword reply sent",
+          message: "whatsapp keyword reply dispatched",
           correlationId,
           provider,
           msisdn,
-          providerMessageId: result.providerMessageId,
+          action,
+          outboxId: result?.outboxId ?? null,
+          status: result?.status ?? null,
           replyPreview: reply.slice(0, 60),
         })
       );
@@ -181,7 +190,14 @@ export function createWhatsAppWebhooksRouter(
                 replyPreview: handled.reply?.slice(0, 60) ?? null,
               })
             );
-            await dispatchKeywordReply(message.msisdn, handled.reply, correlationId, "meta");
+            await dispatchKeywordReply(
+              message.msisdn,
+              handled.reply,
+              handled.action,
+              message.providerEventId,
+              correlationId,
+              "meta"
+            );
           }
         } else {
           duplicates += 1;
@@ -293,7 +309,14 @@ export function createWhatsAppWebhooksRouter(
                 replyPreview: handled.reply?.slice(0, 60) ?? null,
               })
             );
-            await dispatchKeywordReply(message.msisdn, handled.reply, correlationId, "wasender");
+            await dispatchKeywordReply(
+              message.msisdn,
+              handled.reply,
+              handled.action,
+              message.providerEventId,
+              correlationId,
+              "wasender"
+            );
           }
         } else {
           duplicates += 1;

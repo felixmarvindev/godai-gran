@@ -55,7 +55,7 @@ describe("POST /v1/webhooks/whatsapp/wasender", () => {
     expect(res.body).toEqual({ ok: false, error: "wasender_not_configured" });
   });
 
-  it("records inbound, runs keyword handler, and sends free-form reply", async () => {
+  it("records inbound, runs keyword handler, and sends free-form reply via outbox", async () => {
     const payload = sampleWasenderTextWebhook({
       messageId: "wamid.wasender.test.1",
       fromDigits: "254712345678",
@@ -90,9 +90,26 @@ describe("POST /v1/webhooks/whatsapp/wasender", () => {
       }),
     } as unknown as InboundKeywordHandler;
 
+    const outboxRow = {
+      id: "ob-kw-1",
+      status: "pending",
+      channel: "whatsapp",
+      msisdn: "+254712345678",
+      templateId: "gran_keyword_reply_v1",
+      body: "Thanks — lesson marked as read.",
+      correlationId: "test-corr",
+      attempts: 0,
+    };
+
     const prisma = {
       channelProvider: { upsert: vi.fn().mockResolvedValue({}) },
       webhookEvent: { create: vi.fn().mockResolvedValue({}) },
+      notificationOutbox: {
+        create: vi.fn().mockResolvedValue(outboxRow),
+        findUnique: vi.fn().mockResolvedValue(outboxRow),
+        update: vi.fn().mockResolvedValue({ ...outboxRow, status: "sent" }),
+      },
+      notificationDlq: { create: vi.fn() },
     } as unknown as PrismaClient;
 
     const metaAdapter = {
@@ -130,11 +147,20 @@ describe("POST /v1/webhooks/whatsapp/wasender", () => {
       msisdn: "+254712345678",
       text: "1",
     });
-    expect(send).toHaveBeenCalledWith({
-      toMsisdn: "+254712345678",
-      text: "Thanks — lesson marked as read.",
-      correlationId: "test-corr",
+    expect(prisma.notificationOutbox.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        idempotencyKey: "wa-keyword:wasender:wamid.wasender.test.1:confirm_read",
+        body: "Thanks — lesson marked as read.",
+        channel: "whatsapp",
+      }),
     });
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        toMsisdn: "+254712345678",
+        text: "Thanks — lesson marked as read.",
+        correlationId: "test-corr",
+      })
+    );
   });
 
   it("dedupes when webhook_events unique constraint fires", async () => {

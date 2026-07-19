@@ -113,14 +113,16 @@ S8-01 INDEX + exit stub
 ### S8-06 — WhatsApp two-way keyword replies
 
 - **Epic:** E-24
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration
 - **Size:** M
 - **Priority:** P1
 - **Due:** Day 6
 - **Depends on:** S3-11, S3-12
-- **Spec refs:** `webhooks-whatsapp.ts` (reply computed, only logged); Meta 24-hour session window; `MetaWhatsAppSender`
+- **Spec refs:** `webhooks-whatsapp.ts`; Wasender/Meta senders; outbox
 - **Done when:** Computed keyword replies (PROGRESS / QUIZ / CERT / HELP / STOP / RESUME / unknown) are sent back as in-window free-form WhatsApp messages via outbox with idempotency keys; dev mode logs without credentials; `test:keywords` extended with outbound assertions
+- **Signed:** 2026-07-19
+- **Notes:** `enqueueAndSendKeywordReply` — idempotency `wa-keyword:{providerEventId}:{action}`
 
 ### S8-07 — Week-blocked real notify
 

@@ -27,7 +27,7 @@
     "test:ussd": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/ussd.integration.test.ts packages/channels/src/ussd/main-menu/main-menu-handler.test.ts packages/channels/src/ussd/lesson/lesson-handler.test.ts",
     "test:enrolment": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/enrolment.integration.test.ts",
     "test:whatsapp": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/whatsapp-webhook.test.ts packages/channels/src/whatsapp/meta-adapter.test.ts",
-    "test:keywords": "vitest run packages/gran/src/keyword-parser.test.ts packages/gran/src/inbound-keyword-handler.test.ts packages/gran/src/lesson-log-repository.test.ts packages/gran/src/confirm-read-delivered.test.ts",
+    "test:keywords": "vitest run packages/gran/src/keyword-parser.test.ts packages/gran/src/inbound-keyword-handler.test.ts packages/gran/src/lesson-log-repository.test.ts packages/gran/src/confirm-read-delivered.test.ts apps/api/src/notifications/keyword-reply.test.ts apps/api/src/routes/webhooks-whatsapp-wasender.test.ts",
     "test:sms": "cross-env RUN_INTEGRATION_TESTS=1 vitest run apps/api/src/sms.integration.test.ts packages/channels/src/sms/vaspro-adapter.test.ts packages/gran/src/sms-copy.test.ts",
     "import:lessons": "tsx scripts/import-lessons.ts",
     "tunnel": "bash scripts/dev-tunnel.sh",
