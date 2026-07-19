@@ -239,3 +239,38 @@ describe("GET /v1/admin/users/:userId/consents (S8-05)", () => {
       .expect(404);
   });
 });
+
+describe("PATCH /v1/admin/users/:userId/notes (S9-04)", () => {
+  const adminJwt = {
+    verifyToken: vi.fn().mockResolvedValue({
+      sub: "admin-1",
+      purpose: "access",
+      msisdn: "+254700000099",
+      role: "admin",
+    }),
+  } as unknown as JwtService;
+
+  it("updates agent notes", async () => {
+    const prisma = {
+      user: {
+        findUnique: vi.fn().mockResolvedValue({ id: "user-1" }),
+        update: vi.fn().mockResolvedValue({
+          id: "user-1",
+          adminNotes: "Day 21 visit — farmer resumed",
+        }),
+      },
+    } as unknown as PrismaClient;
+
+    const res = await request(buildApp(prisma, adminJwt))
+      .patch("/v1/admin/users/user-1/notes")
+      .set("Authorization", "Bearer tok")
+      .send({ adminNotes: "Day 21 visit — farmer resumed" })
+      .expect(200);
+
+    expect(res.body).toEqual({
+      userId: "user-1",
+      adminNotes: "Day 21 visit — farmer resumed",
+    });
+    expect(prisma.user.update).toHaveBeenCalled();
+  });
+});

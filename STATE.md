@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprint 8 **exited**; Sprint 9 Intelligence & Credential)
 - **Active sprint:** Sprint 9 — Intelligence & Credential (`wiki/sprints/sprint-9/tasks.md`)
 - **Last updated:** 2026-07-19
-- **Last agent:** Cursor — S9-03 FR-08 re-engagement
+- **Last agent:** Cursor — S9-04 risk triage queue
 
 ## Completed
 
@@ -149,10 +149,11 @@
 - [x] **S8-14** — Sprint 8 exit checklist signed; carryovers → Sprint 9
 - [x] **S9-02** — `EngagementRiskService` + `engagement_risk_scores` + nightly `RISK_CRON` job
 - [x] **S9-03** — 14-day `gran_reengagement_v1` scan/fan-out; paused/STOP skipped; episode idempotency
+- [x] **S9-04** — Risk triage queue (`/admin/risk-queue` + admin `/risk`); CSV export; agent notes; SOP updated
 
 ## In Progress
 
-- **Sprint 9** — Intelligence & Credential (S9-04 next)
+- **Sprint 9** — Intelligence & Credential (S9-05 next)
 - **S7** parallel — Meta templates / soft-launch content (S7-06+)
 
 ## Blockers
@@ -162,8 +163,8 @@
 
 ## Next Actions (ordered)
 
-1. **S9-04** Risk triage queue in admin
-2. **Ops:** `db:migrate` (engagement_risk_scores) + Docker import Weeks 1–2
+1. **S9-05** Remediation recap → retest flow
+2. **Ops:** `db:migrate` (engagement_risk_scores + admin_notes) + Docker import Weeks 1–2
 3. **Fix** `certificates.test.ts` not-eligible 422 regression (carryover)
 4. **Wasender smoke** + field agronomist re-review W1–2
 5. **S7-06** Meta template tracking (parallel)
@@ -241,6 +242,28 @@
 | 2026-07-19 | **S9-02 risk thresholds** — defaults Day 3/14/21; env-overridable; inactive ≥14d forces high (FR-08) | Documented in engagement-risk.md |
 | 2026-07-19 | **S9-03 re-engagement** — once per inactivity episode via outbox idempotency; STOP/paused skipped | FR-08 wired on RISK_CRON |
 
+### Session 2026-07-19 (S9-04 Risk triage)
+
+**Agent:** Cursor
+
+**Worked on:** S9-04 Risk triage queue in admin
+
+**Completed:**
+
+- [x] `GET /v1/admin/risk-queue` + CSV export; ranks by score
+- [x] `users.admin_notes` + `PATCH /v1/admin/users/:id/notes`
+- [x] Admin `/risk` UI (score, last activity, county, agent notes)
+- [x] Pilot + field-agent SOPs point at queue instead of manual pulls
+
+**In progress:**
+
+- [ ] S9-05 remediation recap → retest
+
+**Next actions:**
+
+1. S9-05
+2. Ops: migrate `admin_notes` when Postgres up
+
 ### Session 2026-07-19 (S9-03 Re-engagement)
 
 **Agent:** Cursor
@@ -255,11 +278,11 @@
 
 **In progress:**
 
-- [ ] S9-04 risk triage admin
+- [x] S9-04 risk triage admin
 
 **Next actions:**
 
-1. S9-04
+1. S9-05
 
 ### Session 2026-07-19 (S9-02 Engagement risk)
 

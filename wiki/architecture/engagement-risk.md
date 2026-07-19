@@ -41,3 +41,13 @@ Apply migration: `npx prisma migrate deploy` (adds `engagement_risk_scores`).
 ## FR-08 re-engagement (S9-03)
 
 When `RISK_CRON_ENABLED=true`, the same nightly tick also enqueues `scan_reengagement`. Eligible learners (active enrolment, not STOP/paused, inactive ≥14 days) receive `gran_reengagement_v1` once per inactivity episode (`reengagement:{userId}:{enrolmentId}:{episodeDate}:{channel}`).
+
+## Admin risk triage (S9-04)
+
+| Method | Endpoint                      | Description                                                              |
+| ------ | ----------------------------- | ------------------------------------------------------------------------ |
+| GET    | `/v1/admin/risk-queue`        | Ranked scores (default `level=medium,high`); county filter; level counts |
+| GET    | `/v1/admin/risk-queue/export` | CSV for field coordination                                               |
+| PATCH  | `/v1/admin/users/:id/notes`   | Persist agent notes (`users.admin_notes`)                                |
+
+Admin UI: **Risk triage** (`/risk`). Dropout SOP: [pilot-runbook.md](../operations/pilot-runbook.md) + [field-agent-playbook.md](../operations/field-agent-playbook.md).

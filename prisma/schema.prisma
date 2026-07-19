@@ -140,6 +140,8 @@ model User {
   isVerified          Boolean             @default(false) @map("is_verified")
   registrationChannel RegistrationChannel @map("registration_channel")
   status              UserStatus          @default(active)
+  /** Field-agent / admin outreach notes (S9-04 risk triage). */
+  adminNotes          String?             @map("admin_notes")
   createdAt           DateTime            @default(now()) @map("created_at")
 
   county    Location? @relation("UserCounty", fields: [countyId], references: [id])

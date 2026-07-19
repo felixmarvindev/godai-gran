@@ -35,6 +35,9 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 | GET    | `/admin/users`              | Paginated learners list — **S8-09:** admin role; filter county/status/enrolment |
 | GET    | `/admin/users/:id`          | Learner drill-in (enrolment, progress, consents) — **S8-09**                    |
 | GET    | `/admin/users/:id/consents` | Consent ledger — **S8-05:** admin role                                          |
+| PATCH  | `/admin/users/:id/notes`    | Agent / admin outreach notes — **S9-04**                                        |
+| GET    | `/admin/risk-queue`         | Ranked engagement risk triage — **S9-04**                                       |
+| GET    | `/admin/risk-queue/export`  | Risk queue CSV export — **S9-04**                                               |
 | PATCH  | `/users/:id`                | Update profile (progressive profiling)                                          |
 | PATCH  | `/users/:id/msisdn`         | Admin — MSISDN change after agent vouch (see ADR-002)                           |
 
@@ -90,6 +93,9 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 | GET    | `/admin/assignments`                | Submitted DONE assignments (filter course/week)                                               |
 | GET    | `/admin/users`                      | Paginated learners (filter county/status/enrolment) — **S8-09**                               |
 | GET    | `/admin/users/:id`                  | Learner detail (enrolments, progress, consents) — **S8-09**                                   |
+| PATCH  | `/admin/users/:id/notes`            | Agent / admin outreach notes — **S9-04**                                                      |
+| GET    | `/admin/risk-queue`                 | Ranked engagement risk triage (default medium+high) — **S9-04**                               |
+| GET    | `/admin/risk-queue/export`          | Risk queue CSV for field coordination — **S9-04**                                             |
 | GET    | `/admin/outbox`                     | Notification outbox list + status counts — **S8-10**                                          |
 | GET    | `/admin/outbox/dlq`                 | DLQ list — **S8-10**                                                                          |
 | POST   | `/admin/outbox/dlq/:id/retry`       | Idempotent DLQ retry (`dlq-retry:{id}`) — **S8-10**                                           |

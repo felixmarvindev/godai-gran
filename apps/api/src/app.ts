@@ -54,6 +54,7 @@ import { DEFAULT_COURSE_OVERVIEW } from "./content/course-context.js";
 import { createAdminAssignmentsRouter } from "./routes/admin-assignments.js";
 import { createAdminQuizzesRouter } from "./routes/admin-quizzes.js";
 import { createAdminUsersRouter } from "./routes/admin-users.js";
+import { createAdminRiskQueueRouter } from "./routes/admin-risk-queue.js";
 import { createAdminOutboxRouter } from "./routes/admin-outbox.js";
 import { createCertificatesRouter } from "./routes/certificates.js";
 import { createSmsNotificationHooks } from "./notifications/sms-hooks.js";
@@ -296,6 +297,15 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
   v1.use(
     "/admin/users",
     createAdminUsersRouter({
+      prisma,
+      jwtService,
+      nodeEnv: env.NODE_ENV,
+      dispatchKey: env.LESSON_DISPATCH_KEY,
+    })
+  );
+  v1.use(
+    "/admin/risk-queue",
+    createAdminRiskQueueRouter({
       prisma,
       jwtService,
       nodeEnv: env.NODE_ENV,

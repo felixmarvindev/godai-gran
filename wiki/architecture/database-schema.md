@@ -18,6 +18,7 @@ PostgreSQL primary store. Redis for USSD session state only.
 | is_verified                      | BOOLEAN            | OTP                                                     |
 | registration_channel             | ENUM               | ussd, web, field_agent                                  |
 | status                           | ENUM               | active, paused, suspended                               |
+| admin_notes                      | TEXT               | Field-agent / admin outreach notes — **S9-04**          |
 | created_at                       | TIMESTAMP          |                                                         |
 
 ### locations

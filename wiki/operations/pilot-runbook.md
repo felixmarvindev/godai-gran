@@ -44,10 +44,12 @@ Recruitment channels: farmer groups, county extension offices, NGO partner lists
 
 ## Dropout handling
 
-1. **Day 3** — no lesson confirm → automatic reminder (scheduler)
-2. **Day 14** — inactive → `gran_reengagement_v1` + add to field agent call list
-3. **Day 21** — still inactive → agent phone visit; log outcome in admin notes
-4. **Paused users** — STOP/PAUSE; agent may help resume on next field visit
+Triage source of truth: **Admin → Risk triage** (`/risk`) and `GET /v1/admin/risk-queue` (CSV via `/export`). Do **not** build call lists from ad-hoc SQL or manual spreadsheets.
+
+1. **Day 3** — no lesson confirm → automatic reminder (scheduler); appears as elevated confirmation-lag risk on the queue
+2. **Day 14** — inactive → `gran_reengagement_v1` (S9-03) + work the **medium/high** risk queue (export CSV for field agents)
+3. **Day 21** — still inactive (high / critical inactivity) → agent phone visit; log outcome in **agent notes** on the risk queue
+4. **Paused users** — STOP/PAUSE; agent may help resume on next field visit (notes retained on the learner)
 
 ## Success metrics
 

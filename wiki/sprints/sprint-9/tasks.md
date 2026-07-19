@@ -82,7 +82,7 @@ S9-01 INDEX + exit stub
 ### S9-04 — Risk triage queue in admin
 
 - **Epic:** E-28
-- **Status:** pending
+- **Status:** done
 - **Owner:** Frontend + Backend
 - **Size:** M
 - **Priority:** P1

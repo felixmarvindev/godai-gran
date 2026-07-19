@@ -15,11 +15,16 @@ const listQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).optional().default(25),
 });
 
+const notesBodySchema = z.object({
+  adminNotes: z.string().max(4000).nullable(),
+});
+
 /**
  * Admin learners: list + detail + consent ledger (S8-05 / S8-09).
  * GET /v1/admin/users
  * GET /v1/admin/users/:userId
  * GET /v1/admin/users/:userId/consents
+ * PATCH /v1/admin/users/:userId/notes — agent notes (S9-04)
  */
 export function createAdminUsersRouter(deps: {
   prisma: PrismaClient;
@@ -169,6 +174,40 @@ export function createAdminUsersRouter(deps: {
     }
   });
 
+  router.patch("/:userId/notes", ...admin, async (req, res, next) => {
+    try {
+      const userId = String(req.params.userId);
+      const body = notesBodySchema.parse(req.body);
+      const existing = await deps.prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true },
+      });
+      if (!existing) {
+        throw new NotFoundError("User not found");
+      }
+
+      const notes =
+        body.adminNotes === null
+          ? null
+          : body.adminNotes.trim() === ""
+            ? null
+            : body.adminNotes.trim();
+
+      const updated = await deps.prisma.user.update({
+        where: { id: userId },
+        data: { adminNotes: notes },
+        select: { id: true, adminNotes: true },
+      });
+
+      res.json({
+        userId: updated.id,
+        adminNotes: updated.adminNotes,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   router.get("/:userId", ...admin, async (req, res, next) => {
     try {
       const userId = String(req.params.userId);
@@ -183,6 +222,7 @@ export function createAdminUsersRouter(deps: {
           whatsappOptedIn: true,
           isVerified: true,
           registrationChannel: true,
+          adminNotes: true,
           countyId: true,
           subcountyId: true,
           wardId: true,
@@ -249,6 +289,7 @@ export function createAdminUsersRouter(deps: {
           whatsappOptedIn: user.whatsappOptedIn,
           isVerified: user.isVerified,
           registrationChannel: user.registrationChannel,
+          adminNotes: user.adminNotes,
           countyId: user.countyId,
           countyName: user.county?.name ?? null,
           subcountyId: user.subcountyId,
