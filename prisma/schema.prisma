@@ -123,6 +123,8 @@ model User {
   id                  String              @id @default(uuid())
   msisdn              String              @unique
   nationalId          String?             @map("national_id")
+  /** HMAC-SHA256 of National ID for uniqueness (plaintext never indexed). */
+  nationalIdHash      String?             @unique @map("national_id_hash")
   fullName            String              @map("full_name")
   countyId            Int?                @map("county_id")
   subcountyId         Int?                @map("subcounty_id")

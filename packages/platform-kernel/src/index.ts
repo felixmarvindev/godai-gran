@@ -29,6 +29,13 @@ export { MemoryOtpStore, RedisOtpStore, type OtpStore } from "./otp/otp-store.js
 export { createOtpService } from "./otp/create-otp-service.js";
 export { IdentityService, type UserRegisteredHandler } from "./identity/identity-service.js";
 export {
+  createNationalIdCrypto,
+  deriveNationalIdKey,
+  DEV_NATIONAL_ID_KEY,
+  AesGcmNationalIdCrypto,
+  type NationalIdCrypto,
+} from "./pii/national-id-crypto.js";
+export {
   sendOtpSchema,
   verifyOtpSchema,
   registerUserSchema,

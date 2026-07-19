@@ -6,13 +6,14 @@ import type { OtpService } from "../otp/otp-service.js";
 import type { AuthTokenResult } from "../auth/jwt-service.js";
 import type { OtpSendResult } from "../otp/otp-service.js";
 import type { RegisterUserInput, UserDto } from "./schemas.js";
+import type { NationalIdCrypto } from "../pii/national-id-crypto.js";
 
-function toUserDto(user: User): UserDto {
+function toUserDto(user: User, nationalIdCrypto: NationalIdCrypto): UserDto {
   return {
     id: user.id,
     msisdn: user.msisdn,
     fullName: user.fullName,
-    nationalId: user.nationalId,
+    nationalId: user.nationalId ? nationalIdCrypto.decrypt(user.nationalId) : null,
     countyId: user.countyId,
     userType: user.userType,
     isVerified: user.isVerified,
@@ -28,6 +29,7 @@ export class IdentityService {
     private readonly prisma: PrismaClient,
     private readonly otpService: OtpService,
     private readonly jwtService: JwtService,
+    private readonly nationalIdCrypto: NationalIdCrypto,
     private readonly onUserRegistered?: UserRegisteredHandler
   ) {}
 
@@ -60,11 +62,18 @@ export class IdentityService {
       throw new ConflictError("MSISDN already registered");
     }
 
+    const nationalIdHash = this.nationalIdCrypto.hash(input.nationalId);
+    const dupId = await this.prisma.user.findUnique({ where: { nationalIdHash } });
+    if (dupId) {
+      throw new ConflictError("National ID already registered");
+    }
+
     const user = await this.prisma.user.create({
       data: {
         msisdn: input.msisdn,
         fullName: input.fullName,
-        nationalId: input.nationalId,
+        nationalId: this.nationalIdCrypto.encrypt(input.nationalId),
+        nationalIdHash,
         countyId: input.countyId,
         subcountyId: input.subcountyId,
         wardId: input.wardId,
@@ -75,7 +84,7 @@ export class IdentityService {
       },
     });
 
-    const dto = toUserDto(user);
+    const dto = toUserDto(user, this.nationalIdCrypto);
     if (this.onUserRegistered) {
       await this.onUserRegistered(dto);
     }
@@ -88,6 +97,6 @@ export class IdentityService {
     if (!user) {
       throw new NotFoundError("User not found");
     }
-    return toUserDto(user);
+    return toUserDto(user, this.nationalIdCrypto);
   }
 }

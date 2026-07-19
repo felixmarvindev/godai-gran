@@ -53,7 +53,8 @@ describe.runIf(runIntegration)("TC-01 / TC-02 USSD registration + enrolment", ()
     const user = await prisma.user.findUnique({ where: { msisdn: TEST_MSISDN } });
     expect(user).not.toBeNull();
     expect(user?.fullName).toBe("Jane Muranga");
-    expect(user?.nationalId).toBe("87654321");
+    expect(user?.nationalId).toMatch(/^v1:/);
+    expect(user?.nationalIdHash).toMatch(/^[a-f0-9]{64}$/);
     expect(user?.registrationChannel).toBe("ussd");
     expect(user?.isVerified).toBe(true);
     expect(user?.userType).toBe("smallholder");

@@ -85,7 +85,7 @@ S8-01 INDEX + exit stub
 ### S8-04 — Encrypt National ID at rest
 
 - **Epic:** E-23
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -93,6 +93,8 @@ S8-01 INDEX + exit stub
 - **Depends on:** S1-05
 - **Spec refs:** BRAIN.md hard constraints ("National ID encrypted"); data-governance PII-1; ADR-002
 - **Done when:** `nationalId` encrypted with env-provided key (AES-GCM or libsodium; KMS-ready port) on write in `IdentityService.register`; backfill migration for existing rows; duplicate-ID detection still works (deterministic HMAC index or equivalent); unit + integration tests green
+- **Signed:** 2026-07-19
+- **Notes:** `NATIONAL_ID_KEY` env; `npm run db:backfill-national-id` after migrate
 
 ### S8-05 — Consent capture wiring (ConsentLog)
 

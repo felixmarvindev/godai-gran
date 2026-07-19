@@ -4,6 +4,11 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().optional(),
   JWT_SECRET: z.string().min(16),
+  /**
+   * Secret for National ID AES-256-GCM + HMAC (S8-04).
+   * Required in production; local/test falls back to a well-known dev key.
+   */
+  NATIONAL_ID_KEY: z.string().min(16).optional(),
   PORT: z.coerce.number().default(3000),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   /**

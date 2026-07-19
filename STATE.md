@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprints 8–10 scoped)
 - **Active sprint:** Sprint 8 — Foundations & Trust (`wiki/sprints/sprint-8/tasks.md`); Sprint 7 content/Meta workstreams continue in parallel
 - **Last updated:** 2026-07-19
-- **Last agent:** Cursor — S8-03 lock down GET /v1/users/:msisdn
+- **Last agent:** Cursor — S8-04 National ID encryption at rest
 
 ## Completed
 
@@ -136,11 +136,12 @@
 - [x] **WasenderAPI WhatsApp** — `WhatsAppSender` port; Wasender send/inbound adapters; outbox + `/v1/webhooks/whatsapp/wasender`; keyword replies sent; seed/env/docs + smoke checklist
 - [x] **S8-02** — Admin RBAC: access JWT `role` from `users.user_type`; `requireAdminRole` on `/v1/admin/*`; admin-web rejects non-admin; OQ-21 → custom JWT
 - [x] **S8-03** — `GET /v1/users/:msisdn` requires access JWT (self or admin); USSD uses IdentityService directly
+- [x] **S8-04** — National ID AES-256-GCM + HMAC unique hash; `NATIONAL_ID_KEY`; backfill script
 
 ## In Progress
 
 - **B-10** — Admin UI modules (lessons, quizzes, learners, certs, outbox APIs) — absorbed into S8-09/S8-10/S8-11
-- **Sprint 8** — Foundations & Trust (S8-04–S8-14 pending); S8-06 partially unblocked by Wasender free-form replies
+- **Sprint 8** — Foundations & Trust (S8-05–S8-14 pending); S8-06 partially unblocked by Wasender free-form replies
 
 ## Blockers
 
@@ -149,8 +150,8 @@
 
 ## Next Actions (ordered)
 
-1. **S8-04** Encrypt National ID at rest
-2. **S8-05** Consent capture wiring (ConsentLog)
+1. **S8-05** Consent capture wiring (ConsentLog)
+2. **Apply migrate + backfill** on each env: `db:migrate` then `db:backfill-national-id`
 3. **Manual Wasender smoke** — link session + `wiki/operations/wasender-smoke-checklist.md`
 4. **S8-06/S8-07** — formalize two-way reply product rules + week-blocked real notify
 5. **S8-09/S8-10/S8-11** — Learners API/UI, outbox/DLQ triage, Lessons/Quizzes pages
@@ -224,6 +225,36 @@
 | 2026-07-19 | **Next-evolution track adopted** — Sprints 8–10 scoped from innovation analysis; deferred S7-07–S7-13 resume in Sprint 10; B-11–B-15 added | Innovation analysis (canvas 2026-07-19); enablers (RBAC, consent, PII encryption, event spine) sequenced before features |
 | 2026-07-19 | **Phase 1 WhatsApp = WasenderAPI** (`WHATSAPP_PROVIDER=wasender` default); Meta stays behind `WhatsAppSender` for later cutover | Free-form text unblocks pilot without Meta template gate; no vendor lock-in |
 | 2026-07-19 | **OQ-21 closed** — custom JWT with `role` claim for admin CMS (Clerk deferred) | Phase 1 simplicity; `users.user_type=admin` is source of truth |
+
+### Session 2026-07-19 (S8-04 National ID crypto)
+
+**Agent:** Cursor
+
+**Worked on:** S8-04 Encrypt National ID at rest
+
+**Completed:**
+
+- [x] AES-256-GCM encrypt + HMAC unique `national_id_hash` on register
+- [x] Migration + `npm run db:backfill-national-id`; `NATIONAL_ID_KEY` env
+- [x] Unit tests for crypto + IdentityService dup detection
+
+**In progress:**
+
+- [ ] S8-05 ConsentLog wiring
+
+**Blockers:**
+
+- Envs need migrate + backfill before relying on unique hash for legacy rows
+
+**Next actions:**
+
+1. S8-05 Consent capture wiring
+
+**Decisions (if any):**
+
+| Date       | Decision                            | Rationale                     |
+| ---------- | ----------------------------------- | ----------------------------- |
+| 2026-07-19 | AES-GCM + HMAC (env key; KMS-ready) | Matches data-governance PII-1 |
 
 ### Session 2026-07-19 (S8-03 users lookup)
 

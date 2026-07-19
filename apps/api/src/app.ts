@@ -1,13 +1,5 @@
 import { randomUUID } from "node:crypto";
 import express from "express";
-import { createOtpService, IdentityService, JwtService } from "@godai/platform-kernel";
-import {
-  CourseRepository,
-  EnrolmentRepository,
-  EnrolmentService,
-  InboundKeywordHandler,
-  cancelPendingLessonReminder,
-} from "@godai/gran";
 import {
   createAfricasTalkingUssdAdapter,
   createMetaWhatsAppAdapter,
@@ -19,6 +11,20 @@ import {
   type WasenderWhatsAppAdapter,
   type WhatsAppSender,
 } from "@godai/channels";
+import {
+  createOtpService,
+  createNationalIdCrypto,
+  DEV_NATIONAL_ID_KEY,
+  IdentityService,
+  JwtService,
+} from "@godai/platform-kernel";
+import {
+  CourseRepository,
+  EnrolmentRepository,
+  EnrolmentService,
+  InboundKeywordHandler,
+  cancelPendingLessonReminder,
+} from "@godai/gran";
 import { loadEnv, type Env } from "./env.js";
 import { prisma } from "./prisma.js";
 import { errorHandler } from "./middleware/error-handler.js";
@@ -114,7 +120,13 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
   const otpService = createOtpService(env.REDIS_URL, env.NODE_ENV, (msisdn, code) =>
     smsHooks.onOtpIssued(msisdn, code)
   );
-  const identity = new IdentityService(prisma, otpService, jwtService, (user) =>
+  const nationalIdKey =
+    env.NATIONAL_ID_KEY ?? (env.NODE_ENV === "production" ? undefined : DEV_NATIONAL_ID_KEY);
+  if (!nationalIdKey) {
+    throw new Error("NATIONAL_ID_KEY is required in production");
+  }
+  const nationalIdCrypto = createNationalIdCrypto(nationalIdKey);
+  const identity = new IdentityService(prisma, otpService, jwtService, nationalIdCrypto, (user) =>
     smsHooks.onRegistrationComplete({
       id: user.id,
       msisdn: user.msisdn,

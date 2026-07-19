@@ -57,15 +57,18 @@ curl http://localhost:3000/health
 
 Daily lesson fan-out is **opt-in** so local API boots do not enqueue pushes by accident.
 
-| Env                   | Default                             | Purpose                                                          |
-| --------------------- | ----------------------------------- | ---------------------------------------------------------------- |
-| `LESSON_CRON_ENABLED` | off (`false` / unset)               | Set `true` on staging/prod to start cron + workers               |
-| `LESSON_CRON`         | `0 8 * * 1-5`                       | node-cron: minute hour; Mon–Fri 08:00 (dispatch + reminder scan) |
-| `LESSON_TZ`           | `Africa/Nairobi`                    | IANA timezone for the schedule                                   |
-| `QUEUE_BACKEND`       | `redis` if `REDIS_URL`, else memory | BullMQ vs in-memory (tests)                                      |
-| `LESSON_DISPATCH_KEY` | unset                               | Required for manual dispatch in **production**                   |
+| Env                   | Default                             | Purpose                                                            |
+| --------------------- | ----------------------------------- | ------------------------------------------------------------------ |
+| `LESSON_CRON_ENABLED` | off (`false` / unset)               | Set `true` on staging/prod to start cron + workers                 |
+| `LESSON_CRON`         | `0 8 * * 1-5`                       | node-cron: minute hour; Mon–Fri 08:00 (dispatch + reminder scan)   |
+| `LESSON_TZ`           | `Africa/Nairobi`                    | IANA timezone for the schedule                                     |
+| `QUEUE_BACKEND`       | `redis` if `REDIS_URL`, else memory | BullMQ vs in-memory (tests)                                        |
+| `LESSON_DISPATCH_KEY` | unset                               | Required for manual dispatch in **production**                     |
+| `NATIONAL_ID_KEY`     | unset (dev fallback)                | AES-GCM + HMAC for National ID (S8-04); **required in production** |
 
 Flow: cron → enqueue `dispatch_lessons` on `scheduler:lessons` → worker fans out `push_lesson_user` on `notifications:bulk` (one job per active enrolment). Same cron tick also enqueues `scan_lesson_reminders` + `scan_quiz_reminders`. Weekends are a no-op for dispatch even if cron is misconfigured for Sat/Sun.
+
+**National ID backfill (S8-04):** after `npm run db:migrate`, run `npm run db:backfill-national-id` once with `NATIONAL_ID_KEY` set (encrypts legacy plaintext rows + fills `national_id_hash`).
 
 **Manual Gate 2** (no wait for 08:00):
 
