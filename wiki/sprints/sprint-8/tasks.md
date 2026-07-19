@@ -223,7 +223,7 @@ S8-01 INDEX + exit stub
 ### S8-14 — Sprint 8 exit checklist
 
 - **Epic:** E-23
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration / QA / Product
 - **Size:** S
 - **Priority:** P1
@@ -231,6 +231,7 @@ S8-01 INDEX + exit stub
 - **Depends on:** S8-02–S8-13
 - **Spec refs:** `wiki/verification/sprint-exit-checklists/sprint-8-exit.md`
 - **Done when:** Checklist signed; STATE handoff; unresolved items carried to Sprint 9 with owners
+- **Signed:** 2026-07-19
 
 ---
 

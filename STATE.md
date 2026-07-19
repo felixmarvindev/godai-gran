@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Phase 1.5 — next-evolution track (Sprints 8–10 scoped)
-- **Active sprint:** Sprint 8 — Foundations & Trust (`wiki/sprints/sprint-8/tasks.md`); Sprint 7 content/Meta workstreams continue in parallel
+- **Phase:** Phase 1.5 — next-evolution track (Sprint 8 **exited**; Sprint 9 Intelligence & Credential)
+- **Active sprint:** Sprint 9 — Intelligence & Credential (`wiki/sprints/sprint-9/tasks.md`)
 - **Last updated:** 2026-07-19
-- **Last agent:** Cursor — S8-13 MCQ generation assist
+- **Last agent:** Cursor — S8-14 Sprint 8 exit
 
 ## Completed
 
@@ -146,24 +146,25 @@
 - [x] **S8-11** — Admin Lessons + Quizzes pages (list/edit/publish + blocked)
 - [x] **S8-12** — Content studio expand (`POST …/expand` + `/lessons` Expand with AI); Weeks 1–2 markdown expanded to 160–300 words
 - [x] **S8-13** — MCQ generate (`POST …/weeks/:n/generate`) + edit-rate audit; Weeks 1–2 five reviewed questions (seed + wiki)
+- [x] **S8-14** — Sprint 8 exit checklist signed; carryovers → Sprint 9
 
 ## In Progress
 
-- **B-10** — Admin UI modules (lessons, quizzes, learners, certs, outbox APIs) — absorbed into S8-09/S8-10/S8-11
-- **Sprint 8** — Foundations & Trust (S8-14 pending)
+- **Sprint 9** — Intelligence & Credential (`wiki/sprints/sprint-9/tasks.md`)
+- **S7** parallel — Meta templates / soft-launch content (S7-06+)
 
 ## Blockers
 
-- **GA-003** Weeks 3–10 lesson stubs + incomplete MCQs remain — studio expand + MCQ generate path ready; Weeks 1–2 content reviewed. Field agronomist final review before soft launch (OQ-07).
-- **S0-22** Meta WA templates not approved — Phase 1 default is Wasender (`WHATSAPP_PROVIDER=wasender`); Meta remains swappable when templates approved (**S7-06**).
+- **GA-003** Weeks 3–10 still stub/incomplete — owned by **S9-10**; Weeks 1–2 studio-ready (DB import pending Docker).
+- **S0-22** Meta WA templates not approved — Phase 1 default is Wasender; Meta cutover via `WHATSAPP_PROVIDER=meta` (**S7-06**).
 
 ## Next Actions (ordered)
 
-1. **S8-14** Sprint 8 exit checklist
-2. **Import Weeks 1–2** when Postgres is up: `npm run import:lessons -- --weeks=1-2 --publish` then `npm run db:seed` (quiz bank)
-3. **Apply migrate + backfill** on each env: `db:migrate` then `db:backfill-national-id`
-4. **Manual Wasender smoke** — link session + `wiki/operations/wasender-smoke-checklist.md`
-5. **S7-06** — Meta WA template submission tracking (parallel; cutover via `WHATSAPP_PROVIDER=meta`)
+1. **Start Sprint 9** — S9-02 engagement risk score (or S9-10 content in parallel)
+2. **Ops:** Docker up → `import:lessons --weeks=1-2 --publish` + `db:seed`; national-id migrate/backfill
+3. **Fix** `certificates.test.ts` not-eligible 422 regression (carryover)
+4. **Wasender smoke** + field agronomist re-review W1–2
+5. **S7-06** Meta template tracking (parallel)
 
 ## Decisions Log
 
@@ -234,6 +235,31 @@
 | 2026-07-19 | **OQ-21 closed** — custom JWT with `role` claim for admin CMS (Clerk deferred) | Phase 1 simplicity; `users.user_type=admin` is source of truth |
 | 2026-07-19 | **S8-12 agronomist sign-off (studio v1)** — Weeks 1–2 lesson bodies expanded to 160–300 words via deterministic studio expander (LLM path available with `LLM_API_KEY`); content lead reviewed as interim agronomist gate for Sprint 8. Field agronomist re-review before soft launch (OQ-07). | Closes studio Done-when for W1–2; GA-003 partially reduced |
 | 2026-07-19 | **S8-13 expert edit rate** — `admin.quiz.mcq_generated` / `admin.quiz.mcq_reviewed` audit actions; `GET …/edit-rate` aggregates edited/reviewed for Weeks 1–2 reviewed banks | Studio quality metric for LLM assist |
+| 2026-07-19 | **Sprint 8 exited** — Foundations & Trust; carryovers in `sprint-8-exit.md` (DB import, cert unit flake, field agronomist, Wasender smoke) | Unlocks Sprint 9 |
+
+### Session 2026-07-19 (S8-14 Sprint 8 exit)
+
+**Agent:** Cursor
+
+**Worked on:** S8-14 Sprint 8 exit checklist
+
+**Completed:**
+
+- [x] `sprint-8-exit.md` signed with carryovers + owners
+- [x] INDEX/tasks S8-14 done; STATE → Sprint 9 active
+
+**In progress:**
+
+- [ ] Sprint 9 start (S9-02 or S9-10)
+
+**Blockers:**
+
+- Postgres/Docker for lesson import + gate re-run
+
+**Next actions:**
+
+1. Sprint 9
+2. Ops import when Docker available
 
 ### Session 2026-07-19 (S8-13 MCQ assist)
 
