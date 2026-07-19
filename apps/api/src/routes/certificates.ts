@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { PrismaClient } from "@prisma/client";
 import type { JwtService } from "@godai/platform-kernel";
 import { NotFoundError, UnauthorizedError, ValidationError } from "@godai/platform-kernel";
-import type { SmsAdapter, MetaWhatsAppSender } from "@godai/channels";
+import type { SmsAdapter, WhatsAppSender } from "@godai/channels";
 import { CertificateRepository, CERTIFICATE_DISCLAIMER } from "@godai/gran";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
@@ -22,7 +22,7 @@ export function createCertificatesRouter(deps: {
   jwtService: JwtService;
   smsAdapter: SmsAdapter | null;
   allowlistPolicy: SmsAllowlistPolicy;
-  whatsappSender?: MetaWhatsAppSender | null;
+  whatsappSender?: WhatsAppSender | null;
 }): Router {
   const router = Router();
   const auth = createAuthMiddleware(deps.jwtService);

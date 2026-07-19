@@ -1,4 +1,4 @@
-import type { MetaWhatsAppSender, SmsAdapter } from "@godai/channels";
+import type { WhatsAppSender, SmsAdapter } from "@godai/channels";
 import type { PrismaClient } from "@prisma/client";
 import {
   buildLessonReminderSms,
@@ -16,7 +16,7 @@ import { sendPendingWhatsApp } from "./whatsapp-outbox.js";
 export type LessonReminderOptions = {
   correlationId?: string;
   forceWhatsAppFail?: boolean;
-  whatsappSender?: MetaWhatsAppSender | null;
+  whatsappSender?: WhatsAppSender | null;
 };
 
 export type LessonReminderResult =

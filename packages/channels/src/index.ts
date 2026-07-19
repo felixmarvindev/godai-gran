@@ -157,7 +157,15 @@ export {
 } from "./ussd/registration/prompts.js";
 
 export type { InboundMessage } from "./whatsapp/inbound-message.js";
-export { META_WHATSAPP_PROVIDER_ID } from "./whatsapp/inbound-message.js";
+export {
+  META_WHATSAPP_PROVIDER_ID,
+  WASENDER_WHATSAPP_PROVIDER_ID,
+} from "./whatsapp/inbound-message.js";
+export type {
+  WhatsAppSendRequest,
+  WhatsAppSendResult,
+  WhatsAppSender,
+} from "./whatsapp/whatsapp-sender.js";
 export type { MetaWhatsAppAdapterOptions } from "./whatsapp/meta-adapter.js";
 export {
   MetaWhatsAppAdapter,
@@ -174,6 +182,25 @@ export {
   createMetaWhatsAppSender,
   normalizeWhatsAppTo,
 } from "./whatsapp/meta-send.js";
+export type {
+  WasenderSendClient,
+  WasenderWhatsAppSenderOptions,
+} from "./whatsapp/wasender-send.js";
+export {
+  WasenderWhatsAppSender,
+  createWasenderWhatsAppSender,
+  resolveWasenderText,
+} from "./whatsapp/wasender-send.js";
+export type { WasenderWhatsAppAdapterOptions } from "./whatsapp/wasender-adapter.js";
+export {
+  WasenderWhatsAppAdapter,
+  createWasenderWhatsAppAdapter,
+  extractTextFromMessageContent,
+  inboundFromWasenderEvent,
+  jidToMsisdn,
+  mapWasenderMessageEntry,
+  sampleWasenderTextWebhook,
+} from "./whatsapp/wasender-adapter.js";
 
 export interface OutboundMessage {
   idempotencyKey: string;

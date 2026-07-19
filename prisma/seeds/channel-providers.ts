@@ -1,16 +1,35 @@
 import type { PrismaClient } from "@prisma/client";
 
+const WASENDER_WHATSAPP_PROVIDER_ID = "wasender_whatsapp_primary";
 const META_WHATSAPP_PROVIDER_ID = "meta_whatsapp_primary";
 
 /** Seed Phase 1 channel providers (idempotent). */
 export async function seedChannelProviders(prisma: PrismaClient): Promise<void> {
+  await prisma.channelProvider.upsert({
+    where: { id: WASENDER_WHATSAPP_PROVIDER_ID },
+    create: {
+      id: WASENDER_WHATSAPP_PROVIDER_ID,
+      channelType: "whatsapp",
+      vendor: "wasender",
+      priority: 1,
+      region: "ke",
+      webhookPath: "/v1/webhooks/whatsapp/wasender",
+      isActive: true,
+    },
+    update: {
+      isActive: true,
+      webhookPath: "/v1/webhooks/whatsapp/wasender",
+      priority: 1,
+    },
+  });
+
   await prisma.channelProvider.upsert({
     where: { id: META_WHATSAPP_PROVIDER_ID },
     create: {
       id: META_WHATSAPP_PROVIDER_ID,
       channelType: "whatsapp",
       vendor: "meta",
-      priority: 1,
+      priority: 2,
       region: "ke",
       webhookPath: "/v1/webhooks/whatsapp/meta",
       isActive: true,
@@ -18,6 +37,7 @@ export async function seedChannelProviders(prisma: PrismaClient): Promise<void> 
     update: {
       isActive: true,
       webhookPath: "/v1/webhooks/whatsapp/meta",
+      priority: 2,
     },
   });
 

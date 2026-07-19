@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@godai/platform-kernel": "*",
-    "ioredis": "^5.11.1"
+    "ioredis": "^5.11.1",
+    "wasenderapi": "^0.4.0"
   }
 }

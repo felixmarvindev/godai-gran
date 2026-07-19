@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Phase 2 — full admin (S0-28 scaffold done)
-- **Active sprint:** Sprint 7 (content/Meta parallel) + Phase 2 admin modules
-- **Last updated:** 2026-07-12
-- **Last agent:** Cursor — S7-03 E2E; S0-28 admin-web scaffold
+- **Phase:** Phase 1.5 — next-evolution track (Sprints 8–10 scoped)
+- **Active sprint:** Sprint 8 — Foundations & Trust (`wiki/sprints/sprint-8/tasks.md`); Sprint 7 content/Meta workstreams continue in parallel
+- **Last updated:** 2026-07-19
+- **Last agent:** Cursor — WasenderAPI WhatsApp adapter (provider-agnostic sender + inbound)
 
 ## Completed
 
@@ -133,22 +133,27 @@
 - [x] **S7-02** — Gate 4 UAT scorecard (`gate4-uat-scorecard.md`)
 - [x] **S7-03** — E2E critical path (`npm run test:e2e`, 3 passed)
 - [x] **S0-28** — `apps/admin-web` Next.js + Tailwind scaffold (`npm run dev:admin`)
+- [x] **WasenderAPI WhatsApp** — `WhatsAppSender` port; Wasender send/inbound adapters; outbox + `/v1/webhooks/whatsapp/wasender`; keyword replies sent; seed/env/docs + smoke checklist
 
 ## In Progress
 
-- **B-10** — Admin UI modules (lessons, quizzes, learners, certs, outbox APIs)
+- **B-10** — Admin UI modules (lessons, quizzes, learners, certs, outbox APIs) — absorbed into S8-09/S8-10/S8-11
+- **Sprint 8** — Foundations & Trust (S8-02–S8-14 pending); S8-06 partially unblocked by Wasender free-form replies
 
 ## Blockers
 
 - **GA-003** Lesson content still stub-length; 4 MCQ/week missing — content workstream; pilot gate (OQ-07, OQ-08). Dev uses `--allow-short`. **Sprint 7 S7-04/S7-05** address for soft launch.
-- **S0-22** Meta WA templates not approved — submit pack in `wiki/templates/whatsapp/`; runtime uses Graph API when token set, else outbox/dev log. **Sprint 7 S7-06**.
+- **S0-22** Meta WA templates not approved — Phase 1 default is Wasender (`WHATSAPP_PROVIDER=wasender`); Meta remains swappable when templates approved (**S7-06**).
 
 ## Next Actions (ordered)
 
-1. Wire admin **Lessons** + **Quizzes** pages to existing `/v1/admin/*` APIs
-2. Add `GET /v1/admin/users` + Learners UI; outbox list API + UI
-3. **S7-04/S7-05** — Content publish + quiz MCQ (parallel, human/content)
-4. **S7-06** — Meta WA template submission tracking (parallel)
+1. **Manual Wasender smoke** — link session + `wiki/operations/wasender-smoke-checklist.md` (dispatch → phone → reply `1` → confirm-read)
+2. **S8-02** Admin role + RBAC middleware (security blocker; unblocks all admin work)
+3. **S8-03/S8-04/S8-05** — users lookup lockdown, National ID encryption, consent wiring (trust track)
+4. **S8-06/S8-07** — formalize two-way reply product rules + week-blocked real notify (channel track; send path now live via Wasender)
+5. **S8-09/S8-10/S8-11** — Learners API/UI, outbox/DLQ triage, Lessons/Quizzes pages (absorbs B-10)
+6. **S8-12/S8-13** — content studio v1 → Weeks 1–2 published (attacks GA-003; supersedes manual-only S7-04/05 path)
+7. **S7-06** — Meta WA template submission tracking (parallel; cutover via `WHATSAPP_PROVIDER=meta`)
 
 ## Decisions Log
 
@@ -214,7 +219,71 @@
 
 | 2026-07-12 | **Sprint 6 exit** — cert engine + admin P2; Gate 4 UAT deferred to Sprint 7 | `sprint-6-exit.md`; `npm run test:cert` |
 
-### Session 2026-07-12 (S0-28 admin scaffold)
+| 2026-07-19 | **Next-evolution track adopted** — Sprints 8–10 scoped from innovation analysis; deferred S7-07–S7-13 resume in Sprint 10; B-11–B-15 added | Innovation analysis (canvas 2026-07-19); enablers (RBAC, consent, PII encryption, event spine) sequenced before features |
+| 2026-07-19 | **Phase 1 WhatsApp = WasenderAPI** (`WHATSAPP_PROVIDER=wasender` default); Meta stays behind `WhatsAppSender` for later cutover | Free-form text unblocks pilot without Meta template gate; no vendor lock-in |
+
+### Session 2026-07-19 (WasenderAPI WhatsApp)
+
+**Agent:** Cursor
+
+**Worked on:** WasenderAPI WhatsApp integration (provider-agnostic ports + Wasender default)
+
+**Completed:**
+
+- [x] `WhatsAppSender` + Wasender/Meta adapters in `@godai/channels`
+- [x] Outbox flush + env factory (`WHATSAPP_PROVIDER`, `WASENDER_*`)
+- [x] `POST /v1/webhooks/whatsapp/wasender` + keyword reply send
+- [x] Seed `wasender_whatsapp_primary`, `.env.example`, integrations + channel-ops docs
+- [x] Unit tests + `wiki/operations/wasender-smoke-checklist.md`
+
+**In progress:**
+
+- [ ] Manual smoke with linked Wasender session
+
+**Blockers:**
+
+- Needs live Wasender account + QR-linked session for phone smoke
+
+**Next actions:**
+
+1. Run wasender smoke checklist
+2. Continue Sprint 8 (S8-02 RBAC)
+
+**Decisions (if any):**
+
+| Date       | Decision                          | Rationale                      |
+| ---------- | --------------------------------- | ------------------------------ |
+| 2026-07-19 | Wasender Phase 1 default WhatsApp | Free-form text; Meta swappable |
+
+### Session 2026-07-19 (Sprints 8–10 scoping)
+
+**Agent:** Cursor
+
+**Worked on:** Next-evolution innovation analysis → sprint/task planning (S8-01, S9-01, S10-01)
+
+**Completed:**
+
+- [x] `wiki/sprints/sprint-8/tasks.md` — Foundations & Trust (S8-01–S8-14): RBAC, users-lookup lockdown, National ID encryption, ConsentLog wiring, WA two-way replies, week-blocked real notify, event spine, Learners/outbox/DLQ admin, Lessons+Quizzes UI, content studio v1 + MCQ assist
+- [x] `wiki/sprints/sprint-9/tasks.md` — Intelligence & Credential (S9-01–S9-12): risk engine, FR-08 re-engagement, risk triage queue, remediation recap→retest, unit-economics dashboard (EA-021), signed QR cert + verifier (OQ-23), S3 cert storage, verify analytics, GA-003 content closure, Gate 5 suite
+- [x] `wiki/sprints/sprint-10/tasks.md` — Pilot Superpowers + Production Resume (S10-01–S10-07): WA media ingest, assignment proof + review queue, field-agent console, assisted/group registration, Tutor beta; S7-07/08/09/11/12 resume; S10-07 subsumes S7-13
+- [x] Exit checklist stubs: `sprint-8-exit.md`, `sprint-9-exit.md`, `sprint-10-exit.md`
+- [x] INDEX rows S8-01–S10-07; deferred S7 rows annotated "resumes Sprint 10"
+- [x] Backlog B-11–B-15 (readiness score, second vertical, B2B verify, voice/IVR, Tutor GA) with triggers
+- [x] `roadmap.md` next-evolution table + Gate 5; sprints README extended to Sprint 10
+
+**In progress:**
+
+- [ ] S8-02 Admin role + RBAC (first implementation task)
+
+**Blockers:**
+
+- GA-003 content (attacked by S8-12/S8-13 + S9-10); S0-22 Meta templates (S7-06 unchanged)
+
+**Next actions:**
+
+1. S8-02 RBAC → then trust track S8-03/04/05
+2. Channel track S8-06/07 in parallel
+3. Admin track S8-09/10/11 (absorbs B-10)
 
 **Agent:** Cursor
 

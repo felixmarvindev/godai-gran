@@ -1,17 +1,17 @@
 import type { PrismaClient } from "@prisma/client";
-import type { MetaWhatsAppSender } from "@godai/channels";
+import type { WhatsAppSender } from "@godai/channels";
 import { parseWhatsAppOutboxBody } from "@godai/gran";
 
 export type SendPendingWhatsAppOptions = {
   /** When true, mark failed (tests WA→SMS fallback). */
   forceFail?: boolean;
-  /** Meta Cloud API sender; when null, marks sent via dev log (parity with SMS). */
-  sender?: MetaWhatsAppSender | null;
+  /** Active WhatsApp provider sender; when null, marks sent via dev log (parity with SMS). */
+  sender?: WhatsAppSender | null;
 };
 
 /**
- * Flush a pending WhatsApp outbox row (S4-08).
- * With Meta credentials → send gran_* template; without → dev log + mark sent.
+ * Flush a pending WhatsApp outbox row.
+ * With sender → provider send (Wasender text / Meta template); without → dev log + mark sent.
  */
 export async function sendPendingWhatsApp(
   prisma: PrismaClient,
@@ -42,16 +42,20 @@ export async function sendPendingWhatsApp(
 
   const sender = options?.sender ?? null;
   const templatePayload = parseWhatsAppOutboxBody(row.body);
+  const text = resolveOutboxText(row.body, templatePayload);
+  const templateName = templatePayload?.templateName ?? row.templateId ?? undefined;
+  const bodyParameters = templatePayload?.bodyParameters;
+  const languageCode = templatePayload?.languageCode ?? "en";
 
   if (!sender) {
     console.info(
       JSON.stringify({
         level: "info",
-        message: "WhatsApp skipped (no Meta sender configured)",
+        message: "WhatsApp skipped (no sender configured)",
         outboxId,
         msisdn: row.msisdn,
         templateId: row.templateId,
-        preview: templatePayload?.preview?.slice(0, 120) ?? row.body.slice(0, 120),
+        preview: text.slice(0, 120),
       })
     );
     await prisma.notificationOutbox.update({
@@ -62,14 +66,13 @@ export async function sendPendingWhatsApp(
   }
 
   try {
-    const templateName =
-      templatePayload?.templateName ?? row.templateId ?? "gran_lesson_delivery_v1";
-    const bodyParameters = templatePayload?.bodyParameters ?? [row.body];
-    const result = await sender.sendTemplate({
+    const result = await sender.send({
       toMsisdn: row.msisdn,
-      templateName,
-      languageCode: templatePayload?.languageCode ?? "en",
-      bodyParameters,
+      text,
+      ...(templateName !== undefined ? { templateName } : {}),
+      ...(bodyParameters !== undefined ? { bodyParameters: [...bodyParameters] } : {}),
+      languageCode,
+      ...(row.correlationId ? { correlationId: row.correlationId } : {}),
     });
     await prisma.notificationOutbox.update({
       where: { id: outboxId },
@@ -78,10 +81,10 @@ export async function sendPendingWhatsApp(
     console.info(
       JSON.stringify({
         level: "info",
-        message: "WhatsApp template sent",
+        message: "WhatsApp message sent",
         outboxId,
         msisdn: row.msisdn,
-        templateId: templateName,
+        templateId: templateName ?? row.templateId,
         providerMessageId: result.providerMessageId,
       })
     );
@@ -106,4 +109,17 @@ export async function sendPendingWhatsApp(
     );
     return "failed";
   }
+}
+
+function resolveOutboxText(
+  rawBody: string,
+  templatePayload: ReturnType<typeof parseWhatsAppOutboxBody>
+): string {
+  if (templatePayload?.preview?.trim()) {
+    return templatePayload.preview;
+  }
+  if (templatePayload?.bodyParameters?.length) {
+    return templatePayload.bodyParameters.join("\n");
+  }
+  return rawBody;
 }

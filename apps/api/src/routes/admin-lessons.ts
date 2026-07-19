@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { PrismaClient } from "@prisma/client";
-import type { MetaWhatsAppSender, SmsAdapter } from "@godai/channels";
+import type { WhatsAppSender, SmsAdapter } from "@godai/channels";
 import {
   chunkLessonForUssd,
   CourseRepository,
@@ -42,7 +42,7 @@ export type LessonDispatchDeps = {
   nodeEnv: string;
   /** Required in production; optional elsewhere for Gate 2. */
   dispatchKey?: string;
-  whatsappSender?: MetaWhatsAppSender | null;
+  whatsappSender?: WhatsAppSender | null;
 };
 
 function summarizePush(result: LessonPushResult) {

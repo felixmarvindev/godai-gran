@@ -9,5 +9,8 @@ export interface InboundMessage {
   correlationId?: string;
 }
 
-/** Canonical `channel_providers.id` for Meta Cloud API (Phase 1 default). */
+/** Canonical `channel_providers.id` for Meta Cloud API. */
 export const META_WHATSAPP_PROVIDER_ID = "meta_whatsapp_primary";
+
+/** Canonical `channel_providers.id` for WasenderAPI (Phase 1 default). */
+export const WASENDER_WHATSAPP_PROVIDER_ID = "wasender_whatsapp_primary";

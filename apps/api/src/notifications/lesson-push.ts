@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import type { MetaWhatsAppSender, SmsAdapter } from "@godai/channels";
+import type { WhatsAppSender, SmsAdapter } from "@godai/channels";
 import {
   buildLessonDeliverySms,
   buildLessonDeliveryTemplatePayload,
@@ -23,7 +23,7 @@ export type LessonPushOptions = {
   /** Test hook: force WA outbox flush to fail so SMS fallback runs. */
   forceWhatsAppFail?: boolean;
   /** Meta Cloud API sender (S4-08); null → dev log. */
-  whatsappSender?: MetaWhatsAppSender | null;
+  whatsappSender?: WhatsAppSender | null;
   /** When false, skip quiz-unlock fan-out after Friday lesson (tests). Default true. */
   notifyQuizUnlockOnWeekComplete?: boolean;
 };

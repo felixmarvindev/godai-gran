@@ -3,6 +3,8 @@
  * Spec: https://developers.facebook.com/docs/whatsapp/cloud-api/guides/send-message-templates
  */
 
+import type { WhatsAppSendRequest, WhatsAppSendResult, WhatsAppSender } from "./whatsapp-sender.js";
+
 export type MetaTemplateSendInput = {
   /** Digits only or E.164; adapter normalizes to country code without +. */
   toMsisdn: string;
@@ -25,7 +27,7 @@ export type MetaWhatsAppSenderOptions = {
   fetchImpl?: typeof fetch;
 };
 
-export class MetaWhatsAppSender {
+export class MetaWhatsAppSender implements WhatsAppSender {
   private readonly accessToken: string;
   private readonly phoneNumberId: string;
   private readonly graphApiVersion: string;
@@ -36,6 +38,23 @@ export class MetaWhatsAppSender {
     this.phoneNumberId = options.phoneNumberId;
     this.graphApiVersion = options.graphApiVersion ?? "v21.0";
     this.fetchImpl = options.fetchImpl ?? fetch;
+  }
+
+  /**
+   * Provider-agnostic send — Meta requires an approved template name.
+   */
+  async send(request: WhatsAppSendRequest): Promise<WhatsAppSendResult> {
+    if (!request.templateName) {
+      throw new Error(
+        "Meta WhatsApp requires templateName; free-form text is not supported outside the session window"
+      );
+    }
+    return this.sendTemplate({
+      toMsisdn: request.toMsisdn,
+      templateName: request.templateName,
+      languageCode: request.languageCode,
+      bodyParameters: request.bodyParameters ?? [request.text],
+    });
   }
 
   async sendTemplate(input: MetaTemplateSendInput): Promise<MetaTemplateSendResult> {

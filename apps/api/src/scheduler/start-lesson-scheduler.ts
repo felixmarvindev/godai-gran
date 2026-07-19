@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import type { MetaWhatsAppSender, SmsAdapter } from "@godai/channels";
+import type { WhatsAppSender, SmsAdapter } from "@godai/channels";
 import {
   CourseRepository,
   EnrolmentRepository,
@@ -42,7 +42,7 @@ export function startLessonScheduler(options: {
   prisma: PrismaClient;
   smsAdapter: SmsAdapter | null;
   allowlistPolicy: SmsAllowlistPolicy;
-  whatsappSender?: MetaWhatsAppSender | null;
+  whatsappSender?: WhatsAppSender | null;
 }): LessonSchedulerHandles | null {
   const cronConfig = parseLessonCronConfig({
     LESSON_CRON_ENABLED: options.env.LESSON_CRON_ENABLED,

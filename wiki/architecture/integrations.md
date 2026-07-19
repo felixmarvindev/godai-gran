@@ -14,15 +14,18 @@ Webhook: `/webhooks/ussd/africas-talking` (not generic `/api/ussd/session` witho
 
 ## WhatsApp providers
 
-| Vendor              | Phase       | Sprint 0    | Adapter package            |
-| ------------------- | ----------- | ----------- | -------------------------- |
-| **Meta Cloud API**  | 1 (default) | S0-19–S0-23 | `channels/whatsapp/meta`   |
-| Twilio WhatsApp     | 2+          | —           | `channels/whatsapp/twilio` |
-| 360dialog / Gupshup | 2+          | —           | New adapter                |
+| Vendor              | Phase       | Sprint 0    | Adapter package              |
+| ------------------- | ----------- | ----------- | ---------------------------- |
+| **WasenderAPI**     | 1 (default) | —           | `channels/whatsapp/wasender` |
+| Meta Cloud API      | 1 (alt)     | S0-19–S0-23 | `channels/whatsapp/meta`     |
+| Twilio WhatsApp     | 2+          | —           | `channels/whatsapp/twilio`   |
+| 360dialog / Gupshup | 2+          | —           | New adapter                  |
 
-Webhook: `/webhooks/whatsapp/meta`
+**Phase 1 default:** WasenderAPI session-linked WhatsApp (`WHATSAPP_PROVIDER=wasender`). Free-form text for lessons and keyword replies. Webhook: `/v1/webhooks/whatsapp/wasender`.
 
-Templates stored in `message_templates` with `provider` + `external_name` — schedulers use logical IDs.
+**Meta switch:** set `WHATSAPP_PROVIDER=meta` + Meta env vars. Webhook: `/v1/webhooks/whatsapp/meta`. Templates in `message_templates` with `provider` + `external_name`.
+
+Both implement `WhatsAppSender` in `@godai/channels`; outbox flush selects one active provider via env (not multi-provider fan-out).
 
 ## SMS providers
 

@@ -1,4 +1,4 @@
-import type { MetaWhatsAppSender, SmsAdapter } from "@godai/channels";
+import type { WhatsAppSender, SmsAdapter } from "@godai/channels";
 import type { PrismaClient } from "@prisma/client";
 import {
   buildQuizResultFailSms,
@@ -19,7 +19,7 @@ import { sendPendingWhatsApp } from "./whatsapp-outbox.js";
 export type QuizResultNotifyOptions = {
   correlationId?: string;
   forceWhatsAppFail?: boolean;
-  whatsappSender?: MetaWhatsAppSender | null;
+  whatsappSender?: WhatsAppSender | null;
 };
 
 export type QuizResultNotifyResult =

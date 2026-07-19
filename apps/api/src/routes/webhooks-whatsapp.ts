@@ -1,10 +1,12 @@
 import { Router, type Request, type Response } from "express";
 import { ValidationError } from "@godai/platform-kernel";
-import type { MetaWhatsAppAdapter } from "@godai/channels";
+import type { MetaWhatsAppAdapter, WasenderWhatsAppAdapter, WhatsAppSender } from "@godai/channels";
+import { WASENDER_WHATSAPP_PROVIDER_ID } from "@godai/channels";
 import type { InboundKeywordHandler } from "@godai/gran";
 import type { PrismaClient } from "@prisma/client";
 import {
   ensureMetaWhatsAppProvider,
+  ensureWasenderWhatsAppProvider,
   recordWhatsAppWebhookEvent,
 } from "../whatsapp/webhook-events.js";
 
@@ -14,19 +16,90 @@ function correlationIdFrom(res: Response): string {
 
 type RequestWithRawBody = Request & { rawBody?: Buffer };
 
-export function createWhatsAppWebhooksRouter(
-  adapter: MetaWhatsAppAdapter,
-  prisma: PrismaClient,
-  keywordHandler?: InboundKeywordHandler
-): Router {
-  const router = Router();
-  let providerReady: Promise<void> | null = null;
+export type WhatsAppWebhooksDeps = {
+  metaAdapter: MetaWhatsAppAdapter;
+  prisma: PrismaClient;
+  keywordHandler?: InboundKeywordHandler;
+  wasenderAdapter?: WasenderWhatsAppAdapter | null;
+  whatsappSender?: WhatsAppSender | null;
+};
 
-  function ensureProvider(): Promise<void> {
-    if (!providerReady) {
-      providerReady = ensureMetaWhatsAppProvider(prisma);
+/**
+ * WhatsApp webhooks — Meta (`/meta`) + Wasender (`/wasender`).
+ * Keyword replies are sent via WhatsAppSender when configured (free-form for Wasender).
+ */
+export function createWhatsAppWebhooksRouter(
+  metaAdapterOrDeps: MetaWhatsAppAdapter | WhatsAppWebhooksDeps,
+  prismaMaybe?: PrismaClient,
+  keywordHandlerMaybe?: InboundKeywordHandler
+): Router {
+  const deps: WhatsAppWebhooksDeps =
+    typeof (metaAdapterOrDeps as WhatsAppWebhooksDeps).metaAdapter !== "undefined"
+      ? (metaAdapterOrDeps as WhatsAppWebhooksDeps)
+      : {
+          metaAdapter: metaAdapterOrDeps as MetaWhatsAppAdapter,
+          prisma: prismaMaybe!,
+          keywordHandler: keywordHandlerMaybe,
+        };
+
+  const { metaAdapter, prisma, keywordHandler, wasenderAdapter, whatsappSender } = deps;
+  const router = Router();
+  let metaProviderReady: Promise<void> | null = null;
+  let wasenderProviderReady: Promise<void> | null = null;
+
+  function ensureMetaProvider(): Promise<void> {
+    if (!metaProviderReady) {
+      metaProviderReady = ensureMetaWhatsAppProvider(prisma);
     }
-    return providerReady;
+    return metaProviderReady;
+  }
+
+  function ensureWasenderProvider(): Promise<void> {
+    if (!wasenderProviderReady) {
+      wasenderProviderReady = ensureWasenderWhatsAppProvider(prisma);
+    }
+    return wasenderProviderReady;
+  }
+
+  async function dispatchKeywordReply(
+    msisdn: string,
+    reply: string | null | undefined,
+    correlationId: string,
+    provider: string
+  ): Promise<void> {
+    if (!reply?.trim() || !whatsappSender) {
+      return;
+    }
+    try {
+      const result = await whatsappSender.send({
+        toMsisdn: msisdn,
+        text: reply,
+        correlationId,
+      });
+      console.info(
+        JSON.stringify({
+          level: "info",
+          message: "whatsapp keyword reply sent",
+          correlationId,
+          provider,
+          msisdn,
+          providerMessageId: result.providerMessageId,
+          replyPreview: reply.slice(0, 60),
+        })
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown error";
+      console.error(
+        JSON.stringify({
+          level: "error",
+          message: "whatsapp keyword reply failed",
+          correlationId,
+          provider,
+          msisdn,
+          error: message,
+        })
+      );
+    }
   }
 
   router.get("/meta", (req, res) => {
@@ -36,7 +109,7 @@ export function createWhatsAppWebhooksRouter(
     const challenge = queryString(req.query["hub.challenge"]);
 
     try {
-      const echo = adapter.verifyWebhook(mode, token, challenge);
+      const echo = metaAdapter.verifyWebhook(mode, token, challenge);
       console.info(
         JSON.stringify({
           level: "info",
@@ -66,10 +139,10 @@ export function createWhatsAppWebhooksRouter(
 
     try {
       const rawBody = (req as RequestWithRawBody).rawBody ?? Buffer.from(JSON.stringify(req.body));
-      adapter.verifySignature(rawBody, req.header("x-hub-signature-256") ?? undefined);
+      metaAdapter.verifySignature(rawBody, req.header("x-hub-signature-256") ?? undefined);
 
-      const inbound = adapter.parseInbound(req.body, correlationId);
-      await ensureProvider();
+      const inbound = metaAdapter.parseInbound(req.body, correlationId);
+      await ensureMetaProvider();
 
       let accepted = 0;
       let duplicates = 0;
@@ -108,6 +181,7 @@ export function createWhatsAppWebhooksRouter(
                 replyPreview: handled.reply?.slice(0, 60) ?? null,
               })
             );
+            await dispatchKeywordReply(message.msisdn, handled.reply, correlationId, "meta");
           }
         } else {
           duplicates += 1;
@@ -135,6 +209,118 @@ export function createWhatsAppWebhooksRouter(
           message: "whatsapp webhook failed",
           correlationId,
           provider: "meta",
+          error: message,
+        })
+      );
+
+      if (error instanceof ValidationError) {
+        res.status(403).json({ ok: false, error: "invalid_request" });
+        return;
+      }
+
+      res.status(500).json({ ok: false });
+    }
+  });
+
+  router.post("/wasender", async (req, res) => {
+    const correlationId = correlationIdFrom(res);
+
+    if (!wasenderAdapter) {
+      console.warn(
+        JSON.stringify({
+          level: "warn",
+          message: "wasender webhook received but adapter not configured",
+          correlationId,
+        })
+      );
+      res.status(503).json({ ok: false, error: "wasender_not_configured" });
+      return;
+    }
+
+    try {
+      const rawBody =
+        (req as RequestWithRawBody).rawBody?.toString("utf8") ?? JSON.stringify(req.body);
+
+      const inbound = await wasenderAdapter.parseWebhook(
+        {
+          getHeader: (name) => req.header(name),
+          getRawBody: () => rawBody,
+        },
+        correlationId
+      );
+
+      await ensureWasenderProvider();
+
+      let accepted = 0;
+      let duplicates = 0;
+
+      for (const message of inbound) {
+        const result = await recordWhatsAppWebhookEvent(
+          prisma,
+          message,
+          req.body,
+          WASENDER_WHATSAPP_PROVIDER_ID
+        );
+        if (result.isNew) {
+          accepted += 1;
+          console.info(
+            JSON.stringify({
+              level: "info",
+              message: "whatsapp inbound accepted",
+              correlationId,
+              provider: "wasender",
+              providerEventId: message.providerEventId,
+              msisdn: message.msisdn,
+              textPreview: message.text.slice(0, 40),
+              rawType: message.rawType,
+            })
+          );
+
+          if (keywordHandler) {
+            const handled = await keywordHandler.handle({
+              msisdn: message.msisdn,
+              text: message.text,
+            });
+            console.info(
+              JSON.stringify({
+                level: "info",
+                message: "whatsapp keyword handled",
+                correlationId,
+                provider: "wasender",
+                action: handled.action,
+                handled: handled.handled,
+                lessonLogId: handled.lessonLogId,
+                replyPreview: handled.reply?.slice(0, 60) ?? null,
+              })
+            );
+            await dispatchKeywordReply(message.msisdn, handled.reply, correlationId, "wasender");
+          }
+        } else {
+          duplicates += 1;
+        }
+      }
+
+      console.info(
+        JSON.stringify({
+          level: "info",
+          message: "whatsapp webhook processed",
+          correlationId,
+          provider: "wasender",
+          inboundCount: inbound.length,
+          accepted,
+          duplicates,
+        })
+      );
+
+      res.status(200).json({ ok: true });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown error";
+      console.error(
+        JSON.stringify({
+          level: "error",
+          message: "whatsapp webhook failed",
+          correlationId,
+          provider: "wasender",
           error: message,
         })
       );

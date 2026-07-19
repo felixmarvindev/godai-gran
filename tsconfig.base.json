@@ -15,6 +15,7 @@
     "sourceMap": true,
     "composite": true,
     "baseUrl": ".",
+    "ignoreDeprecations": "6.0",
     "paths": {
       "@godai/platform-kernel": ["packages/platform-kernel/src/index.ts"],
       "@godai/channels": ["packages/channels/src/index.ts"],

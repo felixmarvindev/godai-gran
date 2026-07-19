@@ -1,6 +1,10 @@
 import type { PrismaClient } from "@prisma/client";
 import { createHash } from "node:crypto";
-import { META_WHATSAPP_PROVIDER_ID, type InboundMessage } from "@godai/channels";
+import {
+  META_WHATSAPP_PROVIDER_ID,
+  WASENDER_WHATSAPP_PROVIDER_ID,
+  type InboundMessage,
+} from "@godai/channels";
 
 export async function ensureMetaWhatsAppProvider(prisma: PrismaClient): Promise<void> {
   await prisma.channelProvider.upsert({
@@ -9,7 +13,7 @@ export async function ensureMetaWhatsAppProvider(prisma: PrismaClient): Promise<
       id: META_WHATSAPP_PROVIDER_ID,
       channelType: "whatsapp",
       vendor: "meta",
-      priority: 1,
+      priority: 2,
       region: "ke",
       webhookPath: "/v1/webhooks/whatsapp/meta",
       isActive: true,
@@ -17,6 +21,27 @@ export async function ensureMetaWhatsAppProvider(prisma: PrismaClient): Promise<
     update: {
       isActive: true,
       webhookPath: "/v1/webhooks/whatsapp/meta",
+      priority: 2,
+    },
+  });
+}
+
+export async function ensureWasenderWhatsAppProvider(prisma: PrismaClient): Promise<void> {
+  await prisma.channelProvider.upsert({
+    where: { id: WASENDER_WHATSAPP_PROVIDER_ID },
+    create: {
+      id: WASENDER_WHATSAPP_PROVIDER_ID,
+      channelType: "whatsapp",
+      vendor: "wasender",
+      priority: 1,
+      region: "ke",
+      webhookPath: "/v1/webhooks/whatsapp/wasender",
+      isActive: true,
+    },
+    update: {
+      isActive: true,
+      webhookPath: "/v1/webhooks/whatsapp/wasender",
+      priority: 1,
     },
   });
 }
@@ -29,14 +54,15 @@ export type WebhookRecordResult = { isNew: true } | { isNew: false };
 export async function recordWhatsAppWebhookEvent(
   prisma: PrismaClient,
   message: InboundMessage,
-  payload: unknown
+  payload: unknown,
+  providerId: string = META_WHATSAPP_PROVIDER_ID
 ): Promise<WebhookRecordResult> {
   const payloadHash = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
 
   try {
     await prisma.webhookEvent.create({
       data: {
-        providerId: META_WHATSAPP_PROVIDER_ID,
+        providerId,
         idempotencyKey: message.providerEventId,
         eventType: "whatsapp.message",
         processedAt: new Date(),

@@ -6,11 +6,22 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16),
   PORT: z.coerce.number().default(3000),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  /**
+   * Active WhatsApp provider: wasender (default) | meta.
+   * Wasender is Phase 1 session-linked free-form; Meta uses approved templates.
+   */
+  WHATSAPP_PROVIDER: z.enum(["wasender", "meta"]).default("wasender"),
+  /** WasenderAPI session API key — required for live Wasender send. */
+  WASENDER_API_KEY: z.string().optional(),
+  /** Wasender webhook signature secret — required for POST /webhooks/whatsapp/wasender. */
+  WASENDER_WEBHOOK_SECRET: z.string().optional(),
+  /** Optional Wasender API base URL override. */
+  WASENDER_BASE_URL: z.string().optional(),
   /** Meta webhook hub.verify_token (S3-11). Defaults for local/test. */
   META_VERIFY_TOKEN: z.string().default("dev-meta-verify-token"),
   /** Optional; when set, POST verifies X-Hub-Signature-256. */
   META_APP_SECRET: z.string().optional(),
-  /** Meta Cloud API permanent token — when unset, WA outbox uses dev log (S4-08). */
+  /** Meta Cloud API permanent token — when unset and provider=meta, WA outbox uses dev log. */
   META_WHATSAPP_TOKEN: z.string().optional(),
   /** WhatsApp Business phone number ID for Graph API sends. */
   META_PHONE_NUMBER_ID: z.string().optional(),

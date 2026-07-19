@@ -13,8 +13,11 @@ import {
   createMetaWhatsAppAdapter,
   createMetaWhatsAppSender,
   createVasproSmsAdapter,
-  type MetaWhatsAppSender,
+  createWasenderWhatsAppAdapter,
+  createWasenderWhatsAppSender,
   type SmsAdapter,
+  type WasenderWhatsAppAdapter,
+  type WhatsAppSender,
 } from "@godai/channels";
 import { loadEnv, type Env } from "./env.js";
 import { prisma } from "./prisma.js";
@@ -63,14 +66,35 @@ function createSmsAdapterFromEnv(env: Env): SmsAdapter | null {
   });
 }
 
-function createWhatsAppSenderFromEnv(env: Env): MetaWhatsAppSender | null {
-  if (!env.META_WHATSAPP_TOKEN || !env.META_PHONE_NUMBER_ID) {
+function createWhatsAppSenderFromEnv(env: Env): WhatsAppSender | null {
+  const provider = env.WHATSAPP_PROVIDER ?? "wasender";
+  if (provider === "meta") {
+    if (!env.META_WHATSAPP_TOKEN || !env.META_PHONE_NUMBER_ID) {
+      return null;
+    }
+    return createMetaWhatsAppSender({
+      accessToken: env.META_WHATSAPP_TOKEN,
+      phoneNumberId: env.META_PHONE_NUMBER_ID,
+      graphApiVersion: env.META_GRAPH_API_VERSION,
+    });
+  }
+  if (!env.WASENDER_API_KEY) {
     return null;
   }
-  return createMetaWhatsAppSender({
-    accessToken: env.META_WHATSAPP_TOKEN,
-    phoneNumberId: env.META_PHONE_NUMBER_ID,
-    graphApiVersion: env.META_GRAPH_API_VERSION,
+  return createWasenderWhatsAppSender({
+    apiKey: env.WASENDER_API_KEY,
+    baseUrl: env.WASENDER_BASE_URL,
+  });
+}
+
+function createWasenderAdapterFromEnv(env: Env): WasenderWhatsAppAdapter | null {
+  if (!env.WASENDER_WEBHOOK_SECRET) {
+    return null;
+  }
+  return createWasenderWhatsAppAdapter({
+    apiKey: env.WASENDER_API_KEY,
+    webhookSecret: env.WASENDER_WEBHOOK_SECRET,
+    baseUrl: env.WASENDER_BASE_URL,
   });
 }
 
@@ -135,6 +159,7 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
     verifyToken: env.META_VERIFY_TOKEN,
     appSecret: env.META_APP_SECRET,
   });
+  const wasenderAdapter = createWasenderAdapterFromEnv(env);
 
   const pausePort = createPrismaEnrolmentPausePort(prisma);
   const keywordHandler = new InboundKeywordHandler(
@@ -210,7 +235,16 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
     })
   );
   v1.use("/webhooks/ussd", createUssdWebhooksRouter(ussdEngine, createAfricasTalkingUssdAdapter()));
-  v1.use("/webhooks/whatsapp", createWhatsAppWebhooksRouter(metaWhatsApp, prisma, keywordHandler));
+  v1.use(
+    "/webhooks/whatsapp",
+    createWhatsAppWebhooksRouter({
+      metaAdapter: metaWhatsApp,
+      wasenderAdapter,
+      whatsappSender,
+      prisma,
+      keywordHandler,
+    })
+  );
   app.use("/v1", v1);
 
   app.use(errorHandler);
