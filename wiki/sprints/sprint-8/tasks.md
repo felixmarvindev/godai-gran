@@ -72,7 +72,7 @@ S8-01 INDEX + exit stub
 ### S8-03 — Lock down `GET /v1/users/:msisdn`
 
 - **Epic:** E-23
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** S
 - **Priority:** P1
@@ -80,6 +80,7 @@ S8-01 INDEX + exit stub
 - **Depends on:** S8-02
 - **Spec refs:** `apps/api/src/routes/users.ts` (currently public PII); data-governance PII classes
 - **Done when:** Endpoint requires access JWT (self-lookup) or admin role; USSD/webhook internal callers unaffected; integration test covers 401/403/200 paths
+- **Signed:** 2026-07-19
 
 ### S8-04 — Encrypt National ID at rest
 

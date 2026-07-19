@@ -29,6 +29,7 @@ describe.runIf(runIntegration)("auth registration flow", () => {
 
     const profileRes = await request(app)
       .get(`/v1/users/${encodeURIComponent(TEST_MSISDN)}`)
+      .set("Authorization", `Bearer ${result.accessToken}`)
       .expect(200);
 
     expect(profileRes.body.id).toBe(result.userId);

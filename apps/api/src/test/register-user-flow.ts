@@ -13,6 +13,8 @@ export const GATE1_MSISDNS = Array.from({ length: 10 }, (_, i) => gate1Msisdn(i 
 export interface RegisterUserFlowResult {
   msisdn: string;
   userId: string;
+  /** Access JWT after registration (S8-03 profile lookup). */
+  accessToken: string;
 }
 
 /** Full Sprint 1 auth path for Gate 1 sign-off */
@@ -49,9 +51,19 @@ export async function registerUserFlow(
     })
     .expect(201);
 
+  // Re-verify OTP for access JWT (S8-03 — profile lookup requires access token)
+  const sendAccess = await request(app).post("/v1/auth/send-otp").send({ msisdn }).expect(200);
+  const accessOtp = sendAccess.body.devOtp as string;
+  const accessVerify = await request(app)
+    .post("/v1/auth/verify-otp")
+    .send({ msisdn, otp: accessOtp })
+    .expect(200);
+  const accessToken = accessVerify.body.token as string;
+
   await request(app)
     .get(`/v1/users/${encodeURIComponent(msisdn)}`)
+    .set("Authorization", `Bearer ${accessToken}`)
     .expect(200);
 
-  return { msisdn, userId: registerRes.body.id as string };
+  return { msisdn, userId: registerRes.body.id as string, accessToken };
 }

@@ -1,7 +1,17 @@
 import { Router } from "express";
-import type { IdentityService, JwtService } from "@godai/platform-kernel";
-import { registerUserSchema } from "@godai/platform-kernel";
-import { createAuthMiddleware, requireRegistrationToken } from "../middleware/auth.js";
+import {
+  ForbiddenError,
+  isAdminRole,
+  normalizeMsisdn,
+  registerUserSchema,
+  type IdentityService,
+  type JwtService,
+} from "@godai/platform-kernel";
+import {
+  createAuthMiddleware,
+  requireAccessToken,
+  requireRegistrationToken,
+} from "../middleware/auth.js";
 
 export function createUsersRouter(identity: IdentityService, jwtService: JwtService): Router {
   const router = Router();
@@ -17,9 +27,17 @@ export function createUsersRouter(identity: IdentityService, jwtService: JwtServ
     }
   });
 
-  router.get("/:msisdn", async (req, res, next) => {
+  /**
+   * S8-03 — profile lookup requires access JWT; self MSISDN or admin role only.
+   * USSD/webhooks call IdentityService.getByMsisdn directly (not this route).
+   */
+  router.get("/:msisdn", auth, requireAccessToken, async (req, res, next) => {
     try {
-      const msisdn = decodeURIComponent(req.params.msisdn);
+      const msisdn = normalizeMsisdn(decodeURIComponent(req.params.msisdn));
+      const isSelf = req.auth!.msisdn === msisdn;
+      if (!isSelf && !isAdminRole(req.auth!.role)) {
+        throw new ForbiddenError("You may only look up your own profile");
+      }
       const user = await identity.getByMsisdn(msisdn);
       res.json(user);
     } catch (error) {
