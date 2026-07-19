@@ -85,19 +85,21 @@ export class LessonLogRepository implements LessonLogPort {
     return log ? toLessonLogDto(log) : null;
   }
 
-  async confirmLatestDeliveredRead(userId: string): Promise<{ lessonLogId: string } | null> {
+  async confirmLatestDeliveredRead(
+    userId: string
+  ): Promise<{ lessonLogId: string; lessonId: string } | null> {
     const log = await this.findLatestDelivered(userId);
     if (!log) {
       return null;
     }
     if (log.readConfirmedAt) {
-      return { lessonLogId: log.id };
+      return { lessonLogId: log.id, lessonId: log.lessonId };
     }
     await this.prisma.lessonLog.update({
       where: { id: log.id },
       data: { readConfirmedAt: new Date() },
     });
-    return { lessonLogId: log.id };
+    return { lessonLogId: log.id, lessonId: log.lessonId };
   }
 
   /**

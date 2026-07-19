@@ -116,7 +116,7 @@ describe("LessonLogRepository", () => {
 
     const result = await repo.confirmLatestDeliveredRead("user-1");
 
-    expect(result).toEqual({ lessonLogId: "log-1" });
+    expect(result).toEqual({ lessonLogId: "log-1", lessonId: "lesson-1" });
     expect(prisma.lessonLog.update).toHaveBeenCalledWith({
       where: { id: "log-1" },
       data: { readConfirmedAt: expect.any(Date) },
@@ -134,7 +134,7 @@ describe("LessonLogRepository", () => {
 
     const result = await repo.confirmLatestDeliveredRead("user-1");
 
-    expect(result).toEqual({ lessonLogId: "log-1" });
+    expect(result).toEqual({ lessonLogId: "log-1", lessonId: "lesson-1" });
     expect(prisma.lessonLog.update).not.toHaveBeenCalled();
   });
 

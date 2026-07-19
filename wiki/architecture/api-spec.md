@@ -89,7 +89,8 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 | POST   | `/admin/quizzes/weeks/:n/generate`  | Generate 5 MCQ candidates from week lessons (LLM/deterministic) — **S8-13**                   |
 | GET    | `/admin/quizzes/weeks/:n/edit-rate` | Expert edit rate for generated MCQs — **S8-13**                                               |
 | GET    | `/admin/quizzes/blocked`            | Learners blocked after 2 quiz fails (TC-09)                                                   |
-| POST   | `/admin/quizzes/blocked/notify`     | Stub remediation notify → outbox                                                              |
+| POST   | `/admin/quizzes/blocked/notify`     | Re-send week-blocked / recap notify → outbox                                                  |
+| POST   | `/admin/quizzes/blocked/unlock`     | Admin unlock supervised retest (S9-05)                                                        |
 | GET    | `/admin/assignments`                | Submitted DONE assignments (filter course/week)                                               |
 | GET    | `/admin/users`                      | Paginated learners (filter county/status/enrolment) — **S8-09**                               |
 | GET    | `/admin/users/:id`                  | Learner detail (enrolments, progress, consents) — **S8-09**                                   |

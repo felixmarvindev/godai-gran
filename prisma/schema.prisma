@@ -77,6 +77,14 @@ enum EngagementRiskLevel {
   high
 }
 
+enum RemediationStatus {
+  pending_recap
+  retest_unlocked
+  passed
+  failed
+  admin_cleared
+}
+
 enum QuizChannel {
   ussd
   whatsapp
@@ -162,6 +170,7 @@ model User {
   identityRecoveryAgent IdentityRecoveryLog[] @relation("IdentityRecoveryAgent")
   auditEvents           AuditEvent[] @relation("AuditActor")
   engagementRiskScores  EngagementRiskScore[]
+  remediationPlans      RemediationPlan[]
 
   @@map("users")
 }
@@ -271,6 +280,7 @@ model Quiz {
   course     Course        @relation(fields: [courseId], references: [id])
   questions  QuizQuestion[]
   attempts   QuizAttempt[]
+  remediationPlans RemediationPlan[]
 
   @@unique([courseId, weekNumber])
   @@index([courseId])
@@ -342,6 +352,8 @@ model QuizAttempt {
   passed        Boolean
   attemptNumber Int        @map("attempt_number")
   channel       QuizChannel
+  /** Learner answers aligned to question position order — S9-05 remediation. */
+  answersJson   Json?      @map("answers_json")
   attemptedAt   DateTime   @default(now()) @map("attempted_at")
 
   user User @relation(fields: [userId], references: [id])
@@ -351,6 +363,32 @@ model QuizAttempt {
   @@index([userId])
   @@index([quizId])
   @@map("quiz_attempts")
+}
+
+/** Week-block remediation: recap lessons → one supervised retest (S9-05). */
+model RemediationPlan {
+  id                   String             @id @default(uuid())
+  userId               String             @map("user_id")
+  quizId               String             @map("quiz_id")
+  courseId             String             @map("course_id")
+  weekNumber           Int                @map("week_number")
+  status               RemediationStatus  @default(pending_recap)
+  missedQuestionIdsJson Json              @map("missed_question_ids_json")
+  recapLessonIdsJson   Json               @map("recap_lesson_ids_json")
+  confirmedLessonIdsJson Json             @default("[]") @map("confirmed_lesson_ids_json")
+  unlockedAt           DateTime?          @map("unlocked_at")
+  completedAt          DateTime?          @map("completed_at")
+  createdAt            DateTime           @default(now()) @map("created_at")
+  updatedAt            DateTime           @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id])
+  quiz Quiz @relation(fields: [quizId], references: [id])
+
+  @@unique([userId, quizId])
+  @@index([userId])
+  @@index([status])
+  @@index([courseId, weekNumber])
+  @@map("remediation_plans")
 }
 
 model Assignment {

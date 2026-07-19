@@ -8,6 +8,8 @@ import type { EnrolmentDto, QuizAttemptDto, QuizDto, QuizQuestionDto } from "./t
 export const QUIZ_PASS_SCORE = 4;
 export const QUIZ_MAX_ATTEMPTS = 2;
 export const QUIZ_LESSONS_PER_WEEK = 5;
+/** One supervised remediation retest beyond the normal max (S9-05). */
+export const QUIZ_REMEDIATION_RETEST_ATTEMPT = QUIZ_MAX_ATTEMPTS + 1;
 
 export type WeekBlockedEvent = {
   userId: string;
@@ -18,6 +20,13 @@ export type WeekBlockedEvent = {
 
 export type OnWeekBlocked = (event: WeekBlockedEvent) => void | Promise<void>;
 
+/** Optional remediation port for supervised retest (S9-05). */
+export type QuizRemediationPort = {
+  isSupervisedRetestAvailable(userId: string, quizId: string): Promise<boolean>;
+  markPassed(userId: string, quizId: string): Promise<void>;
+  markRetestFailed(userId: string, quizId: string): Promise<void>;
+};
+
 export type QuizUnlockStatus = {
   weekNumber: number;
   quiz: QuizDto | null;
@@ -27,6 +36,8 @@ export type QuizUnlockStatus = {
   attemptsRemaining: number;
   alreadyPassed: boolean;
   blocked: boolean;
+  /** True when a remediation plan unlocked attempt 3. */
+  supervisedRetestAvailable: boolean;
 };
 
 export type SubmitQuizResult =
@@ -76,7 +87,8 @@ export class QuizService {
     private readonly attempts: QuizAttemptRepository,
     private readonly enrolments: EnrolmentRepository,
     private readonly lessonLogs: LessonLogRepository,
-    private readonly onWeekBlocked?: OnWeekBlocked
+    private readonly onWeekBlocked?: OnWeekBlocked,
+    private readonly remediation?: QuizRemediationPort
   ) {}
 
   async getUnlockStatus(
@@ -93,7 +105,21 @@ export class QuizService {
     const attemptCount = quiz ? await this.attempts.countAttempts(userId, quiz.id) : 0;
     const best = quiz ? await this.attempts.findBestAttempt(userId, quiz.id) : null;
     const alreadyPassed = best?.passed === true;
-    const blocked = !alreadyPassed && attemptCount >= QUIZ_MAX_ATTEMPTS;
+    const supervisedRetestAvailable = Boolean(
+      quiz &&
+      !alreadyPassed &&
+      attemptCount === QUIZ_MAX_ATTEMPTS &&
+      (await this.remediation?.isSupervisedRetestAvailable(userId, quiz.id))
+    );
+    const blocked =
+      !alreadyPassed && attemptCount >= QUIZ_MAX_ATTEMPTS && !supervisedRetestAvailable;
+
+    let attemptsRemaining = Math.max(0, QUIZ_MAX_ATTEMPTS - attemptCount);
+    if (supervisedRetestAvailable) {
+      attemptsRemaining = 1;
+    } else if (attemptCount >= QUIZ_MAX_ATTEMPTS) {
+      attemptsRemaining = 0;
+    }
 
     return {
       weekNumber,
@@ -101,9 +127,10 @@ export class QuizService {
       unlocked: deliveredCount >= QUIZ_LESSONS_PER_WEEK,
       deliveredCount,
       attemptCount,
-      attemptsRemaining: Math.max(0, QUIZ_MAX_ATTEMPTS - attemptCount),
+      attemptsRemaining,
       alreadyPassed,
       blocked,
+      supervisedRetestAvailable,
     };
   }
 
@@ -133,7 +160,7 @@ export class QuizService {
     if (status.alreadyPassed) {
       return { ok: false, reason: "already_passed" };
     }
-    if (status.attemptCount >= QUIZ_MAX_ATTEMPTS) {
+    if (status.attemptCount >= QUIZ_MAX_ATTEMPTS && !status.supervisedRetestAvailable) {
       return { ok: false, reason: "max_attempts" };
     }
 
@@ -145,6 +172,7 @@ export class QuizService {
     const score = scoreQuizAnswers(questions, input.answers);
     const passed = score >= QUIZ_PASS_SCORE;
     const attemptNumber = status.attemptCount + 1;
+    const isRemediationRetest = status.supervisedRetestAvailable;
 
     const attempt = await this.attempts.createAttempt({
       userId: input.userId,
@@ -153,6 +181,7 @@ export class QuizService {
       passed,
       attemptNumber,
       channel: input.channel,
+      answers: [...input.answers],
     });
 
     let weekAdvanced = false;
@@ -170,6 +199,12 @@ export class QuizService {
       } else {
         weekAdvanced = enrolment.currentWeek >= nextWeek;
       }
+      if (isRemediationRetest) {
+        await this.remediation?.markPassed(input.userId, status.quiz.id);
+      }
+    } else if (isRemediationRetest) {
+      blocked = true;
+      await this.remediation?.markRetestFailed(input.userId, status.quiz.id);
     } else if (attemptNumber >= QUIZ_MAX_ATTEMPTS) {
       blocked = true;
       if (enrolment.currentWeek > input.weekNumber) {
@@ -186,12 +221,18 @@ export class QuizService {
       });
     }
 
+    const attemptsRemaining = passed
+      ? 0
+      : isRemediationRetest
+        ? 0
+        : Math.max(0, QUIZ_MAX_ATTEMPTS - attemptNumber);
+
     return {
       ok: true,
       attempt,
       score,
       passed,
-      attemptsRemaining: Math.max(0, QUIZ_MAX_ATTEMPTS - attemptNumber),
+      attemptsRemaining,
       weekAdvanced,
       enrolment: updated,
       blocked,

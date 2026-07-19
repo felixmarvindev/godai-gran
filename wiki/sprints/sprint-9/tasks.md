@@ -94,7 +94,7 @@ S9-01 INDEX + exit stub
 ### S9-05 — Remediation recap → retest flow
 
 - **Epic:** E-28
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** L
 - **Priority:** P1

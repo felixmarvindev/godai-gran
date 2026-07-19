@@ -232,9 +232,13 @@ pdf_url (S3), certificate_code (unique verifiable), issued_at.
 
 Latest risk score per enrolment (`low` \| `medium` \| `high`), numeric `score`, `factors_json`, `signals_json`, `scored_at`. Unique on `enrolment_id`. See [engagement-risk.md](./engagement-risk.md).
 
+### remediation_plans (S9-05)
+
+One plan per `(user_id, quiz_id)` after week-block: `pending_recap` → `retest_unlocked` → `passed` \| `failed` \| `admin_cleared`. Stores missed question ids + recap lesson ids. `quiz_attempts.answers_json` supports missed-question derivation.
+
 ## Table count
 
-**24 tables:** users, locations, verticals, business_profiles, courses, lessons, quizzes, quiz_questions, enrolments, lesson_logs, quiz_attempts, assignments, certificates, channel_providers, message_templates, delivery_attempts, consent_logs, msisdn_history, identity_recovery_logs, webhook_events, notification_outbox, notification_dlq, audit_events, engagement_risk_scores.
+**25 tables:** users, locations, verticals, business_profiles, courses, lessons, quizzes, quiz_questions, enrolments, lesson_logs, quiz_attempts, assignments, certificates, channel_providers, message_templates, delivery_attempts, consent_logs, msisdn_history, identity_recovery_logs, webhook_events, notification_outbox, notification_dlq, audit_events, engagement_risk_scores, remediation_plans.
 
 ## Indexes
 

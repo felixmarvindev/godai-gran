@@ -2,13 +2,22 @@ import { Router } from "express";
 import { z } from "zod";
 import type { PrismaClient } from "@prisma/client";
 import type { SmsAdapter, WhatsAppSender } from "@godai/channels";
-import { AVOCADO_COURSE_SLUG, QuizAttemptRepository, QuizRepository } from "@godai/gran";
+import {
+  AVOCADO_COURSE_SLUG,
+  QuizAttemptRepository,
+  QuizRepository,
+  RemediationService,
+} from "@godai/gran";
 import type { JwtService, LlmClient } from "@godai/platform-kernel";
 import { NotFoundError, ValidationError } from "@godai/platform-kernel";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
 import { requireAdminDispatchKey, requireAdminRole } from "../middleware/admin-access.js";
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
-import { buildWeekBlockedMessage, notifyWeekBlocked } from "../notifications/week-blocked.js";
+import {
+  buildWeekBlockedMessage,
+  notifyRetestUnlocked,
+  notifyWeekBlocked,
+} from "../notifications/week-blocked.js";
 import { AVOCADO_WEEK_TOPICS, DEFAULT_COURSE_OVERVIEW } from "../content/course-context.js";
 import { generateMcqDrafts, questionContentChanged } from "../content/generate-mcq.js";
 
@@ -40,6 +49,14 @@ const optionSchema = z.object({
 const patchQuestionSchema = z.object({
   prompt: z.string().min(1).max(500).optional(),
   options: z.array(optionSchema).min(2).max(6).optional(),
+});
+
+const unlockBodySchema = z.object({
+  userId: z.string().uuid(),
+  quizId: z.string().uuid().optional(),
+  courseId: z.string().uuid().optional(),
+  weekNumber: z.coerce.number().int().min(1).max(10).optional(),
+  notify: z.boolean().optional().default(true),
 });
 
 const generateBodySchema = z.object({
@@ -181,6 +198,57 @@ export function createAdminQuizzesRouter(deps: {
       }
 
       res.json({ notified: notified.length, results: notified });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  /** S9-05: Admin override — unlock one supervised retest without full recap. */
+  router.post("/blocked/unlock", ...admin, async (req, res, next) => {
+    try {
+      const body = unlockBodySchema.parse(req.body ?? {});
+      const remediation = new RemediationService(deps.prisma);
+
+      let quizId = body.quizId;
+      if (!quizId) {
+        const blocked = await attempts.listBlockedLearners({
+          courseId: body.courseId,
+          weekNumber: body.weekNumber,
+        });
+        const match = blocked.find((b) => b.userId === body.userId);
+        if (!match) {
+          throw new NotFoundError("No blocked week found for user with given filters");
+        }
+        quizId = match.quizId;
+      }
+
+      const plan = await remediation.adminUnlockRetest(body.userId, quizId);
+      let notifyResult = null;
+      if (body.notify) {
+        notifyResult = await notifyRetestUnlocked(
+          deps.prisma,
+          deps.smsAdapter ?? null,
+          allowlistPolicy,
+          {
+            userId: body.userId,
+            quizId: plan.quizId,
+            weekNumber: plan.weekNumber,
+          },
+          { whatsappSender: deps.whatsappSender ?? null }
+        );
+      }
+
+      res.json({
+        plan: {
+          id: plan.id,
+          userId: plan.userId,
+          quizId: plan.quizId,
+          weekNumber: plan.weekNumber,
+          status: plan.status,
+          unlockedAt: plan.unlockedAt?.toISOString() ?? null,
+        },
+        notify: notifyResult,
+      });
     } catch (error) {
       next(error);
     }

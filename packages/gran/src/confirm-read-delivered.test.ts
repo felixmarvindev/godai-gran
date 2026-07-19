@@ -22,7 +22,7 @@ function createMemoryLessonLogPort(logs: MemLog[]): LessonLogPort & { logs: MemL
       if (!log.readConfirmedAt) {
         log.readConfirmedAt = new Date();
       }
-      return { lessonLogId: log.id };
+      return { lessonLogId: log.id, lessonId: log.id };
     },
   };
 }
@@ -73,6 +73,7 @@ describe("confirm-read with delivered lesson_logs (S4-09 / TC-04)", () => {
     expect(onReadConfirmed).toHaveBeenCalledWith({
       userId: "user-1",
       lessonLogId: "delivered-latest",
+      lessonId: "delivered-latest",
     });
   });
 

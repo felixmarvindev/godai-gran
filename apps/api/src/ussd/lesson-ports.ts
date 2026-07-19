@@ -1,9 +1,11 @@
-import type { PrismaClient } from "@prisma/client";
+﻿import type { PrismaClient } from "@prisma/client";
+import type { SmsAdapter, WhatsAppSender } from "@godai/channels";
 import {
   chunkLessonForUssd,
   EnrolmentRepository,
   LessonLogRepository,
   LessonRepository,
+  RemediationService,
 } from "@godai/gran";
 import {
   ussdLessonBodyCharBudget,
@@ -12,6 +14,8 @@ import {
 } from "@godai/channels";
 import type { DomainEventPublisher } from "../events/domain-event-publisher.js";
 import { emitLessonCompletedFromLog } from "../events/emit-lesson-completed.js";
+import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
+import { notifyRetestUnlocked } from "../notifications/week-blocked.js";
 
 /**
  * Always re-chunk from bodyText against the real USSD page budget.
@@ -25,6 +29,9 @@ function toScreens(bodyText: string): string[] {
 
 export type CreateUssdLessonPortOptions = {
   domainEvents?: DomainEventPublisher;
+  smsAdapter?: SmsAdapter | null;
+  allowlistPolicy?: SmsAllowlistPolicy;
+  whatsappSender?: WhatsAppSender | null;
 };
 
 export function createUssdLessonPort(
@@ -34,7 +41,12 @@ export function createUssdLessonPort(
   const lessonLogs = new LessonLogRepository(prisma);
   const lessons = new LessonRepository(prisma);
   const enrolments = new EnrolmentRepository(prisma);
+  const remediation = new RemediationService(prisma);
   const domainEvents = options?.domainEvents;
+  const allowlistPolicy = options?.allowlistPolicy ?? {
+    nodeEnv: process.env.NODE_ENV ?? "development",
+    allowlist: [],
+  };
 
   return {
     async getTodaysLesson(userId: string): Promise<UssdTodaysLesson | null> {
@@ -75,6 +87,22 @@ export function createUssdLessonPort(
           userId,
           lessonLogId: result.lessonLogId,
         });
+      }
+      if (result && !alreadyConfirmed) {
+        const recap = await remediation.recordRecapConfirm(userId, result.lessonId);
+        if (recap?.unlocked) {
+          await notifyRetestUnlocked(
+            prisma,
+            options?.smsAdapter ?? null,
+            allowlistPolicy,
+            {
+              userId,
+              quizId: recap.plan.quizId,
+              weekNumber: recap.plan.weekNumber,
+            },
+            { whatsappSender: options?.whatsappSender ?? null }
+          );
+        }
       }
       return result !== null;
     },

@@ -26,7 +26,10 @@ describe("InboundKeywordHandler", () => {
     ),
   };
   const lessonLogs = {
-    confirmLatestDeliveredRead: vi.fn(async () => ({ lessonLogId: "log-1" })),
+    confirmLatestDeliveredRead: vi.fn(async () => ({
+      lessonLogId: "log-1",
+      lessonId: "lesson-1",
+    })),
   };
   const enrolments = {
     pauseActive: vi.fn(async () => true),

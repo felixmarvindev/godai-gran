@@ -12,6 +12,7 @@ import {
   QuizService,
   CertificateRepository,
   CertificationEligibilityService,
+  RemediationService,
   type AssignmentDonePort,
   type CertKeywordPort,
   type CertKeywordStatus,
@@ -92,13 +93,19 @@ export function createPrismaEnrolmentPausePort(prisma: PrismaClient): EnrolmentP
   };
 }
 
-/** QUIZ keyword → unlock status for WA/SMS dial hint (S5-08). */
+/** QUIZ keyword → unlock status for WA/SMS dial hint (S5-08 / S9-05). */
 export function createPrismaQuizKeywordPort(prisma: PrismaClient): QuizKeywordPort {
   const quizzes = new QuizRepository(prisma);
   const attempts = new QuizAttemptRepository(prisma);
   const enrolments = new EnrolmentRepository(prisma);
   const lessonLogs = new LessonLogRepository(prisma);
-  const service = new QuizService(quizzes, attempts, enrolments, lessonLogs);
+  const remediation = new RemediationService(prisma);
+  const service = new QuizService(quizzes, attempts, enrolments, lessonLogs, undefined, {
+    isSupervisedRetestAvailable: (userId, quizId) =>
+      remediation.isSupervisedRetestAvailable(userId, quizId),
+    markPassed: (userId, quizId) => remediation.markPassed(userId, quizId),
+    markRetestFailed: (userId, quizId) => remediation.markRetestFailed(userId, quizId),
+  });
 
   return {
     async getStatus(userId: string): Promise<QuizKeywordStatus> {
@@ -138,7 +145,22 @@ export function createPrismaQuizKeywordPort(prisma: PrismaClient): QuizKeywordPo
       if (status.alreadyPassed) {
         return { status: "already_passed", weekNumber };
       }
-      if (status.blocked || status.attemptCount >= 2) {
+      if (status.supervisedRetestAvailable) {
+        return { status: "retest_ready", weekNumber };
+      }
+      if (status.blocked && status.quiz) {
+        const plan = await remediation.findByUserQuiz(userId, status.quiz.id);
+        if (plan?.status === "pending_recap") {
+          const lessons = await remediation.listRecapLessons(plan);
+          const lessonLabels =
+            lessons.length > 0
+              ? lessons.map((l) => `L${l.lessonNumber}`).join(", ")
+              : "week lessons";
+          return { status: "recap_pending", weekNumber, lessonLabels };
+        }
+        return { status: "blocked", weekNumber };
+      }
+      if (status.blocked) {
         return { status: "blocked", weekNumber };
       }
       if (!status.unlocked) {

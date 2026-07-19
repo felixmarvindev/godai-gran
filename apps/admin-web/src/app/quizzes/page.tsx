@@ -166,6 +166,30 @@ export default function QuizzesPage() {
     }
   }
 
+  async function unlockBlocked(row: BlockedRow) {
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    try {
+      await apiFetch(`/v1/admin/quizzes/blocked/unlock`, {
+        method: "POST",
+        body: JSON.stringify({
+          userId: row.userId,
+          quizId: row.quizId,
+          notify: true,
+        }),
+      });
+      setMessage(`Unlocked supervised retest for ${row.fullName ?? row.userId}.`);
+      await load();
+    } catch (e) {
+      setError(
+        e instanceof ApiError ? e.message : e instanceof Error ? e.message : "Unlock failed"
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="space-y-8">
       <div>
@@ -305,15 +329,26 @@ export default function QuizzesPage() {
                 <td className="px-3 py-2 font-mono text-xs">{b.msisdn ?? "—"}</td>
                 <td className="px-3 py-2">{b.attemptCount}</td>
                 <td className="px-3 py-2">
-                  <button
-                    type="button"
-                    className="rounded border border-stone-300 px-2 py-1 text-xs disabled:opacity-40"
-                    disabled={busy}
-                    onClick={() => void notifyBlocked(b)}
-                    title={b.message}
-                  >
-                    Notify
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="rounded border border-stone-300 px-2 py-1 text-xs disabled:opacity-40"
+                      disabled={busy}
+                      onClick={() => void notifyBlocked(b)}
+                      title={b.message}
+                    >
+                      Notify
+                    </button>
+                    <button
+                      type="button"
+                      className="rounded border border-amber-600 bg-amber-50 px-2 py-1 text-xs text-amber-950 disabled:opacity-40"
+                      disabled={busy}
+                      onClick={() => void unlockBlocked(b)}
+                      title="Unlock one supervised retest (S9-05)"
+                    >
+                      Unlock retest
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

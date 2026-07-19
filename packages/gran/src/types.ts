@@ -114,6 +114,7 @@ export type QuizAttemptDto = {
   passed: boolean;
   attemptNumber: number;
   channel: QuizChannel;
+  answers: string[] | null;
   attemptedAt: Date;
 };
 
@@ -124,5 +125,6 @@ export type CreateQuizAttemptInput = {
   passed: boolean;
   attemptNumber: number;
   channel: QuizChannel;
+  answers?: ReadonlyArray<string>;
   attemptedAt?: Date;
 };

@@ -23,9 +23,11 @@ import {
   EnrolmentRepository,
   EnrolmentService,
   InboundKeywordHandler,
+  RemediationService,
   cancelPendingLessonReminder,
   type EnrolmentCreatedEvent,
 } from "@godai/gran";
+import { notifyRetestUnlocked } from "./notifications/week-blocked.js";
 import { loadEnv, type Env } from "./env.js";
 import { prisma } from "./prisma.js";
 import { errorHandler } from "./middleware/error-handler.js";
@@ -200,6 +202,7 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
   const wasenderAdapter = createWasenderAdapterFromEnv(env);
 
   const pausePort = createPrismaEnrolmentPausePort(prisma);
+  const remediationService = new RemediationService(prisma);
   const keywordHandler = new InboundKeywordHandler(
     createPrismaKeywordUserLookup(prisma),
     createPrismaLessonLogPort(prisma),
@@ -222,6 +225,20 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
     async (event) => {
       await cancelPendingLessonReminder(event);
       await emitLessonCompletedFromLog(prisma, domainEvents, event);
+      const recap = await remediationService.recordRecapConfirm(event.userId, event.lessonId);
+      if (recap?.unlocked) {
+        await notifyRetestUnlocked(
+          prisma,
+          smsAdapter,
+          allowlistPolicy,
+          {
+            userId: event.userId,
+            quizId: recap.plan.quizId,
+            weekNumber: recap.plan.weekNumber,
+          },
+          { whatsappSender }
+        );
+      }
     },
     createPrismaQuizKeywordPort(prisma),
     createPrismaProgressKeywordPort(prisma),

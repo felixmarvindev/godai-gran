@@ -29,12 +29,24 @@ export {
   QUIZ_PASS_SCORE,
   QUIZ_MAX_ATTEMPTS,
   QUIZ_LESSONS_PER_WEEK,
+  QUIZ_REMEDIATION_RETEST_ATTEMPT,
   scoreQuizAnswers,
   type OnWeekBlocked,
+  type QuizRemediationPort,
   type QuizUnlockStatus,
   type SubmitQuizResult,
   type WeekBlockedEvent,
 } from "./quiz-service.js";
+export {
+  missedQuestionPositions,
+  allRecapLessonsConfirmed,
+  parseStringIdArray,
+} from "./remediation.js";
+export {
+  RemediationService,
+  type RemediationPlanDto,
+  type RecapLessonSummary,
+} from "./remediation-service.js";
 export {
   ProgressService,
   type LearnerProgressDto,

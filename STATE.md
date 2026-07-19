@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprint 8 **exited**; Sprint 9 Intelligence & Credential)
 - **Active sprint:** Sprint 9 — Intelligence & Credential (`wiki/sprints/sprint-9/tasks.md`)
 - **Last updated:** 2026-07-19
-- **Last agent:** Cursor — S9-04 risk triage queue
+- **Last agent:** Cursor — S9-05 remediation recap/retest
 
 ## Completed
 
@@ -150,10 +150,11 @@
 - [x] **S9-02** — `EngagementRiskService` + `engagement_risk_scores` + nightly `RISK_CRON` job
 - [x] **S9-03** — 14-day `gran_reengagement_v1` scan/fan-out; paused/STOP skipped; episode idempotency
 - [x] **S9-04** — Risk triage queue (`/admin/risk-queue` + admin `/risk`); CSV export; agent notes; SOP updated
+- [x] **S9-05** — Remediation recap → supervised retest; `remediation_plans`; admin unlock
 
 ## In Progress
 
-- **Sprint 9** — Intelligence & Credential (S9-05 next)
+- **Sprint 9** — Intelligence & Credential (S9-06 next)
 - **S7** parallel — Meta templates / soft-launch content (S7-06+)
 
 ## Blockers
@@ -163,8 +164,8 @@
 
 ## Next Actions (ordered)
 
-1. **S9-05** Remediation recap → retest flow
-2. **Ops:** `db:migrate` (engagement_risk_scores + admin_notes) + Docker import Weeks 1–2
+1. **S9-06** Unit-economics dashboard (EA-021)
+2. **Ops:** `db:migrate` (risk + admin_notes + remediation_plans) + Docker import Weeks 1–2
 3. **Fix** `certificates.test.ts` not-eligible 422 regression (carryover)
 4. **Wasender smoke** + field agronomist re-review W1–2
 5. **S7-06** Meta template tracking (parallel)
@@ -241,6 +242,28 @@
 | 2026-07-19 | **Sprint 8 exited** — Foundations & Trust; carryovers in `sprint-8-exit.md` (DB import, cert unit flake, field agronomist, Wasender smoke) | Unlocks Sprint 9 |
 | 2026-07-19 | **S9-02 risk thresholds** — defaults Day 3/14/21; env-overridable; inactive ≥14d forces high (FR-08) | Documented in engagement-risk.md |
 | 2026-07-19 | **S9-03 re-engagement** — once per inactivity episode via outbox idempotency; STOP/paused skipped | FR-08 wired on RISK_CRON |
+
+### Session 2026-07-19 (S9-05 Remediation)
+
+**Agent:** Cursor
+
+**Worked on:** S9-05 Remediation recap → retest flow
+
+**Completed:**
+
+- [x] Persist `quiz_attempts.answers_json`; `remediation_plans` + migration
+- [x] Recap message from missed Q→lesson; confirm unlocks attempt 3
+- [x] USSD/WA status paths; admin `POST …/blocked/unlock`
+- [x] Progression-engine + api-spec updated
+
+**In progress:**
+
+- [ ] S9-06 unit-economics dashboard
+
+**Next actions:**
+
+1. S9-06
+2. Ops: migrate remediation_plans when Postgres up
 
 ### Session 2026-07-19 (S9-04 Risk triage)
 

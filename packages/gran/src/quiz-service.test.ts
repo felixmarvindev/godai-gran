@@ -115,6 +115,7 @@ describe("QuizService", () => {
     const status = await service.getUnlockStatus("user-1", "course-1", 1);
     expect(status.unlocked).toBe(true);
     expect(status.attemptsRemaining).toBe(2);
+    expect(status.supervisedRetestAvailable).toBe(false);
   });
 
   it("reports not unlocked when fewer than 5 deliveries", async () => {
@@ -211,6 +212,64 @@ describe("QuizService", () => {
       weekNumber: 1,
       quizId: "quiz-1",
     });
+  });
+
+  it("allows one supervised remediation retest after unlock (S9-05)", async () => {
+    const remediation = {
+      isSupervisedRetestAvailable: vi.fn().mockResolvedValue(true),
+      markPassed: vi.fn(),
+      markRetestFailed: vi.fn(),
+    };
+    const quizzes = {
+      findQuizByCourseWeek: vi.fn().mockResolvedValue(quiz),
+      listQuestions: vi.fn().mockResolvedValue(questions),
+    } as unknown as QuizRepository;
+    const attempts = {
+      countAttempts: vi.fn().mockResolvedValue(2),
+      findBestAttempt: vi.fn().mockResolvedValue(null),
+      createAttempt: vi.fn().mockImplementation(async (input) => ({
+        id: "attempt-3",
+        ...input,
+        attemptedAt: now,
+      })),
+    } as unknown as QuizAttemptRepository;
+    const enrolments = {
+      getActiveEnrolment: vi.fn().mockResolvedValue(enrolment),
+      updateProgress: vi.fn().mockImplementation(async (_id, progress) => ({
+        ...enrolment,
+        ...progress,
+      })),
+    } as unknown as EnrolmentRepository;
+    const lessonLogs = {
+      countDeliveredForWeek: vi.fn().mockResolvedValue(5),
+    } as unknown as LessonLogRepository;
+
+    const service = new QuizService(
+      quizzes,
+      attempts,
+      enrolments,
+      lessonLogs,
+      undefined,
+      remediation
+    );
+
+    const status = await service.getUnlockStatus("user-1", "course-1", 1);
+    expect(status.blocked).toBe(false);
+    expect(status.supervisedRetestAvailable).toBe(true);
+    expect(status.attemptsRemaining).toBe(1);
+
+    const result = await service.submitAttempt({
+      userId: "user-1",
+      weekNumber: 1,
+      answers: ["C", "C", "C", "C", "C"],
+      channel: "ussd",
+    });
+    expect(result.ok && result.passed).toBe(true);
+    if (!result.ok) return;
+    expect(remediation.markPassed).toHaveBeenCalledWith("user-1", "quiz-1");
+    expect(attempts.createAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({ attemptNumber: 3, answers: ["C", "C", "C", "C", "C"] })
+    );
   });
 
   it("rejects when not unlocked", async () => {

@@ -2,6 +2,7 @@ import type { PrismaClient, QuizAttempt } from "@prisma/client";
 import type { CreateQuizAttemptInput, QuizAttemptDto } from "./types.js";
 
 function toAttemptDto(attempt: QuizAttempt): QuizAttemptDto {
+  const answers = Array.isArray(attempt.answersJson) ? (attempt.answersJson as string[]) : null;
   return {
     id: attempt.id,
     userId: attempt.userId,
@@ -10,6 +11,7 @@ function toAttemptDto(attempt: QuizAttempt): QuizAttemptDto {
     passed: attempt.passed,
     attemptNumber: attempt.attemptNumber,
     channel: attempt.channel,
+    answers,
     attemptedAt: attempt.attemptedAt,
   };
 }
@@ -51,6 +53,7 @@ export class QuizAttemptRepository {
           passed: input.passed,
           attemptNumber: input.attemptNumber,
           channel: input.channel,
+          answersJson: input.answers ? [...input.answers] : undefined,
           attemptedAt: input.attemptedAt ?? new Date(),
         },
       });

@@ -8,6 +8,8 @@ import {
   QuizAttemptRepository,
   QuizRepository,
   QuizService,
+  RemediationService,
+  type QuizRemediationPort,
 } from "@godai/gran";
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
 import { notifyQuizResult } from "../notifications/quiz-result.js";
@@ -20,6 +22,16 @@ export type CreateUssdQuizPortOptions = {
   whatsappSender?: WhatsAppSender | null;
   domainEvents?: DomainEventPublisher;
 };
+
+function createQuizRemediationPort(prisma: PrismaClient): QuizRemediationPort {
+  const remediation = new RemediationService(prisma);
+  return {
+    isSupervisedRetestAvailable: (userId, quizId) =>
+      remediation.isSupervisedRetestAvailable(userId, quizId),
+    markPassed: (userId, quizId) => remediation.markPassed(userId, quizId),
+    markRetestFailed: (userId, quizId) => remediation.markRetestFailed(userId, quizId),
+  };
+}
 
 /**
  * Resolve the week to quiz: first unlocked week that is not passed/blocked.
@@ -79,7 +91,8 @@ export function createUssdQuizPort(
     attempts,
     enrolments,
     lessonLogs,
-    createOnWeekBlockedHandler(prisma, { smsAdapter, allowlistPolicy, whatsappSender })
+    createOnWeekBlockedHandler(prisma, { smsAdapter, allowlistPolicy, whatsappSender }),
+    createQuizRemediationPort(prisma)
   );
 
   return {
@@ -99,7 +112,7 @@ export function createUssdQuizPort(
       if (status.alreadyPassed) {
         return { status: "already_passed", weekNumber };
       }
-      if (status.blocked || status.attemptCount >= 2) {
+      if (status.blocked) {
         return { status: "blocked", weekNumber };
       }
       if (!status.unlocked || !status.quiz) {

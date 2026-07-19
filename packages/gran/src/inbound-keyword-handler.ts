@@ -20,6 +20,8 @@ export type QuizKeywordStatus =
   | { status: "locked"; weekNumber: number; deliveredCount: number; needed: number }
   | { status: "already_passed"; weekNumber: number }
   | { status: "blocked"; weekNumber: number }
+  | { status: "recap_pending"; weekNumber: number; lessonLabels: string }
+  | { status: "retest_ready"; weekNumber: number }
   | { status: "unavailable" };
 
 export interface QuizKeywordPort {
@@ -71,6 +73,10 @@ export function formatQuizKeywordReply(status: QuizKeywordStatus): string {
       return `Week ${status.weekNumber} quiz already passed. Dial *384# for more.`;
     case "blocked":
       return `Week ${status.weekNumber} quiz blocked after 2 fails. Ask your field agent or dial *384#.`;
+    case "recap_pending":
+      return `Week ${status.weekNumber} quiz blocked. Re-read: ${status.lessonLabels}. Reply 1 after each, then dial *384# → Take Quiz.`;
+    case "retest_ready":
+      return `Week ${status.weekNumber} retest unlocked (1 attempt). Dial *384# → 2 Take Quiz.`;
     case "unavailable":
       return `Quiz unavailable. Dial *384# or reply HELP.`;
   }
@@ -96,7 +102,9 @@ export interface KeywordHandlerUserLookup {
 
 export interface LessonLogPort {
   /** Confirm read on the latest delivered lesson log; returns log id if updated. */
-  confirmLatestDeliveredRead(userId: string): Promise<{ lessonLogId: string } | null>;
+  confirmLatestDeliveredRead(
+    userId: string
+  ): Promise<{ lessonLogId: string; lessonId: string } | null>;
 }
 
 export interface EnrolmentPausePort {
@@ -111,10 +119,11 @@ export interface KeywordHandleResult {
   handled: boolean;
 }
 
-/** Fired after a successful confirm-read (S4-09) — use to cancel S4-10 reminders. */
+/** Fired after a successful confirm-read (S4-09) — use to cancel S4-10 reminders / S9-05 recap. */
 export type OnReadConfirmed = (event: {
   userId: string;
   lessonLogId: string;
+  lessonId: string;
 }) => Promise<void> | void;
 
 /**
@@ -150,6 +159,7 @@ export class InboundKeywordHandler {
           await this.onReadConfirmed({
             userId: user.id,
             lessonLogId: confirmed.lessonLogId,
+            lessonId: confirmed.lessonId,
           });
         }
         return {

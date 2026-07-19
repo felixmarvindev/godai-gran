@@ -24,14 +24,15 @@ Flow: cron/queue worker → query active `enrolments` → load published `lesson
 
 ## Weekly quiz gate (mastery)
 
-| Rule          | Value                                                            |
-| ------------- | ---------------------------------------------------------------- |
-| Unlock        | After 5 lessons in week N delivered                              |
-| Questions     | 5 MCQ per week                                                   |
-| Pass mark     | 80% (4/5 correct)                                                |
-| Retakes       | Max 1 retake per week (2 attempts total)                         |
-| On pass       | Unlock week N+1; send `gran_quiz_result_pass_v1`                 |
-| On fail twice | Week N+1 **blocked**; notify admin (TC-09); user stays on week N |
+| Rule          | Value                                                                             |
+| ------------- | --------------------------------------------------------------------------------- |
+| Unlock        | After 5 lessons in week N delivered                                               |
+| Questions     | 5 MCQ per week                                                                    |
+| Pass mark     | 80% (4/5 correct)                                                                 |
+| Retakes       | Max 1 retake per week (2 attempts total)                                          |
+| On pass       | Unlock week N+1; send `gran_quiz_result_pass_v1`                                  |
+| On fail twice | Week N+1 **blocked**; notify learner with recap lessons (S9-05); TC-09 admin list |
+| Remediation   | Re-confirm recap lessons → one supervised retest; pass unblocks; admin can unlock |
 
 ## Assignments
 

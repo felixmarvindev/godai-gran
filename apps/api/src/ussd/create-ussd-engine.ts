@@ -45,13 +45,16 @@ export function createUssdEngine(options: CreateUssdEngineOptions): UssdEngine {
   const sessions = createUssdSessionStore(options.redisUrl);
   const locations = new LocationSearchService(new PrismaLocationDataSource(options.prisma));
   const enrolmentLookup = createUssdEnrolmentLookup(options.prisma);
-  const lessonPort = createUssdLessonPort(options.prisma, {
-    domainEvents: options.domainEvents,
-  });
   const allowlistPolicy = options.allowlistPolicy ?? {
     nodeEnv: process.env.NODE_ENV ?? "development",
     allowlist: parseSmsAllowlist(process.env.SMS_ALLOWLIST),
   };
+  const lessonPort = createUssdLessonPort(options.prisma, {
+    domainEvents: options.domainEvents,
+    smsAdapter: options.smsAdapter ?? null,
+    allowlistPolicy,
+    whatsappSender: options.whatsappSender ?? null,
+  });
   const quizPort = createUssdQuizPort(options.prisma, {
     smsAdapter: options.smsAdapter ?? null,
     allowlistPolicy,
