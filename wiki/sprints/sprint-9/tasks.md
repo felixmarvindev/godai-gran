@@ -118,7 +118,7 @@ S9-01 INDEX + exit stub
 ### S9-07 — Signed QR certificate + verifier page (OQ-23)
 
 - **Epic:** E-29
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -126,6 +126,7 @@ S9-01 INDEX + exit stub
 - **Depends on:** S6-04, S6-06
 - **Spec refs:** OQ-23; `GET /v1/certificates/verify/:code`; competitive-landscape moat hypothesis
 - **Done when:** Cert PDF embeds a QR encoding a signed verify URL (HMAC/Ed25519 over code + issue data so tampering is detectable offline); public verifier page renders holder/course/issue date + validity; OQ-23 marked resolved in open-questions.md
+- **Signed:** 2026-07-20 — HMAC QR + `/verify/[code]` + `signatureValid`; OQ-23 resolved
 
 ### S9-08 — S3 certificate storage (replace stub)
 

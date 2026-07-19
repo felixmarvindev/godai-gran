@@ -79,6 +79,10 @@ const envSchema = z.object({
   COST_WA_KES: z.string().optional(),
   COST_SMS_KES: z.string().optional(),
   COST_USSD_SESSION_KES: z.string().optional(),
+  /** HMAC secret for certificate QR signatures (S9-07 / OQ-23). */
+  CERT_VERIFY_SECRET: z.string().min(16).optional(),
+  /** Public origin for verify links embedded in QR (e.g. http://localhost:3001). */
+  CERT_VERIFY_PUBLIC_BASE: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

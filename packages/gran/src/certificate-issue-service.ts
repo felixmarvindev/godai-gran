@@ -6,6 +6,7 @@ import type {
 import { generateCertificateCode } from "./certificate-code.js";
 import { generateCertificatePdf } from "./certificate-pdf.js";
 import type { CertificateStorage } from "./certificate-storage.js";
+import { buildSignedVerifyUrl } from "./certificate-verify-sign.js";
 
 export type IssueCertificateInput = {
   userId: string;
@@ -13,6 +14,11 @@ export type IssueCertificateInput = {
   fullName: string;
   courseTitle: string;
   issuedAt?: Date;
+};
+
+export type CertificateVerifyUrlOptions = {
+  secret: string;
+  publicBaseUrl: string;
 };
 
 export type IssueCertificateResult =
@@ -34,13 +40,14 @@ export type IssueCertificateResult =
 
 /**
  * Issue PDF certificate when ADR-001 eligible (S6-04 / S6-05).
- * Idempotent per user+course.
+ * Idempotent per user+course. Optional signed verify QR (S9-07).
  */
 export class CertificateIssueService {
   constructor(
     private readonly eligibility: CertificationEligibilityService,
     private readonly certificates: CertificateRepository,
-    private readonly storage: CertificateStorage
+    private readonly storage: CertificateStorage,
+    private readonly verifyUrlOptions?: CertificateVerifyUrlOptions
   ) {}
 
   async issue(input: IssueCertificateInput): Promise<IssueCertificateResult> {
@@ -56,11 +63,21 @@ export class CertificateIssueService {
 
     const issuedAt = input.issuedAt ?? new Date();
     const certificateCode = generateCertificateCode();
+    const verifyUrl =
+      this.verifyUrlOptions?.secret && this.verifyUrlOptions.publicBaseUrl
+        ? buildSignedVerifyUrl({
+            publicBaseUrl: this.verifyUrlOptions.publicBaseUrl,
+            certificateCode,
+            issuedAt,
+            secret: this.verifyUrlOptions.secret,
+          })
+        : undefined;
     const pdf = generateCertificatePdf({
       fullName: input.fullName,
       courseTitle: input.courseTitle,
       certificateCode,
       issuedAt,
+      verifyUrl,
     });
 
     const stored = await this.storage.put({

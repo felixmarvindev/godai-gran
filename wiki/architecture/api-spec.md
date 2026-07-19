@@ -62,13 +62,13 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 
 ## Notifications & certificates
 
-| Method | Endpoint                     | Description                                                                                     |
-| ------ | ---------------------------- | ----------------------------------------------------------------------------------------------- |
-| POST   | `/notifications/send`        | Internal — trigger push                                                                         |
-| POST   | `/assignments/submit`        | Mark assignment DONE                                                                            |
-| POST   | `/certificates/generate`     | Generate if eligible                                                                            |
-| GET    | `/certificates/:userId`      | User certificates                                                                               |
-| GET    | `/certificates/verify/:code` | **Public** — verify cert by code; rate-limited; returns name, course, date (no PII beyond name) |
+| Method | Endpoint                     | Description                                                                                                                                                  |
+| ------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| POST   | `/notifications/send`        | Internal — trigger push                                                                                                                                      |
+| POST   | `/assignments/submit`        | Mark assignment DONE                                                                                                                                         |
+| POST   | `/certificates/generate`     | Generate if eligible                                                                                                                                         |
+| GET    | `/certificates/:userId`      | User certificates                                                                                                                                            |
+| GET    | `/certificates/verify/:code` | **Public** — verify cert by code; rate-limited; returns name, course, date (no PII beyond name). Optional `?sig=&issued=` (S9-07 / OQ-23) → `signatureValid` |
 
 ## Admin (JWT required)
 

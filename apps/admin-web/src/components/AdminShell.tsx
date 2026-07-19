@@ -17,6 +17,10 @@ const NAV = [
   { href: "/outbox", label: "Outbox" },
 ] as const;
 
+function isPublicPath(pathname: string): boolean {
+  return pathname === "/login" || pathname.startsWith("/verify/");
+}
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -25,12 +29,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const token = getAccessToken();
     setAuthed(Boolean(token));
-    if (!token && pathname !== "/login") {
+    if (!token && !isPublicPath(pathname)) {
       router.replace("/login");
     }
   }, [pathname, router]);
 
-  if (pathname === "/login") {
+  if (isPublicPath(pathname)) {
     return <>{children}</>;
   }
 

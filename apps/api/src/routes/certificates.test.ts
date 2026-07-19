@@ -3,10 +3,12 @@ import express from "express";
 import request from "supertest";
 import type { PrismaClient } from "@prisma/client";
 import type { JwtService } from "@godai/platform-kernel";
+import { signCertificatePayload } from "@godai/gran";
 import { createCertificatesRouter } from "./certificates.js";
 import { errorHandler } from "../middleware/error-handler.js";
 
 const now = new Date("2026-07-12T18:00:00.000Z");
+const VERIFY_SECRET = "test-cert-verify-secret-32chars!!";
 
 function buildApp(
   prisma: PrismaClient,
@@ -14,6 +16,7 @@ function buildApp(
   options?: {
     smsAdapter?: import("@godai/channels").SmsAdapter | null;
     allowlist?: string[];
+    certVerifySecret?: string;
   }
 ) {
   const app = express();
@@ -25,6 +28,7 @@ function buildApp(
       jwtService,
       smsAdapter: options?.smsAdapter ?? null,
       allowlistPolicy: { nodeEnv: "test", allowlist: options?.allowlist ?? [] },
+      certVerifySecret: options?.certVerifySecret,
     })
   );
   app.use(errorHandler);
@@ -66,6 +70,7 @@ describe("GET /v1/certificates/verify/:code (S6-06)", () => {
     });
     expect(res.body.issuedAt).toBe(now.toISOString());
     expect(res.body.disclaimer).toContain("platform-issued");
+    expect(res.body.signatureValid).toBeNull();
   });
 
   it("returns 404 for unknown code", async () => {
@@ -76,6 +81,51 @@ describe("GET /v1/certificates/verify/:code (S6-06)", () => {
     const app = buildApp(prisma, jwtService);
 
     await request(app).get("/v1/certificates/verify/UNKNOWN").expect(404);
+  });
+
+  it("validates HMAC query signature (S9-07)", async () => {
+    const prisma = {
+      certificate: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "cert-1",
+          userId: "user-1",
+          courseId: "course-1",
+          pdfUrl: "file:///tmp/c.pdf",
+          certificateCode: "GRAN-AVO-ABC12345",
+          issuedAt: now,
+          createdAt: now,
+        }),
+      },
+      user: {
+        findUnique: vi.fn().mockResolvedValue({ fullName: "Jane Farmer" }),
+      },
+      course: {
+        findUnique: vi.fn().mockResolvedValue({ title: "Commercial Avocado Farming" }),
+      },
+    } as unknown as PrismaClient;
+    const jwtService = { verifyToken: vi.fn() } as unknown as JwtService;
+    const app = buildApp(prisma, jwtService, { certVerifySecret: VERIFY_SECRET });
+
+    const issued = "2026-07-12";
+    const sig = signCertificatePayload(
+      { certificateCode: "GRAN-AVO-ABC12345", issuedDate: issued },
+      VERIFY_SECRET
+    );
+
+    const ok = await request(app)
+      .get(`/v1/certificates/verify/GRAN-AVO-ABC12345?issued=${issued}&sig=${sig}`)
+      .expect(200);
+    expect(ok.body.signatureValid).toBe(true);
+
+    const bad = await request(app)
+      .get(`/v1/certificates/verify/GRAN-AVO-ABC12345?issued=${issued}&sig=bad`)
+      .expect(200);
+    expect(bad.body.signatureValid).toBe(false);
+
+    const wrongDate = await request(app)
+      .get(`/v1/certificates/verify/GRAN-AVO-ABC12345?issued=2026-07-13&sig=${sig}`)
+      .expect(200);
+    expect(wrongDate.body.signatureValid).toBe(false);
   });
 });
 
@@ -156,6 +206,9 @@ describe("POST /v1/certificates/generate (S6-07)", () => {
         create: vi.fn().mockResolvedValue(outboxRow),
         findUnique: vi.fn().mockResolvedValue(outboxRow),
         update: vi.fn().mockResolvedValue({ ...outboxRow, status: "sent" }),
+      },
+      auditEvent: {
+        create: vi.fn().mockResolvedValue({ id: "evt-1" }),
       },
     } as unknown as PrismaClient;
 

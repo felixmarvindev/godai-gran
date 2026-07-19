@@ -166,6 +166,15 @@ export {
   type CertificatePdfInput,
 } from "./certificate-pdf.js";
 export {
+  buildSignedVerifyUrl,
+  canonicalCertificatePayload,
+  issuedDateFrom,
+  signCertificatePayload,
+  verifyCertificateSignature,
+  CERT_VERIFY_SIG_VERSION,
+  type CertificateSignPayload,
+} from "./certificate-verify-sign.js";
+export {
   LocalCertificateStorage,
   S3CertificateStorage,
   createCertificateStorage,
@@ -174,6 +183,7 @@ export {
 } from "./certificate-storage.js";
 export {
   CertificateIssueService,
+  type CertificateVerifyUrlOptions,
   type IssueCertificateInput,
   type IssueCertificateResult,
 } from "./certificate-issue-service.js";

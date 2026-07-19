@@ -97,7 +97,22 @@ export async function issueCertificateAndNotify(
       AWS_REGION: process.env.AWS_REGION,
     });
 
-  const issueService = new CertificateIssueService(eligibility, certificates, storage);
+  const verifySecret = process.env.CERT_VERIFY_SECRET?.trim();
+  const verifyPublicBase =
+    process.env.CERT_VERIFY_PUBLIC_BASE?.trim() ||
+    process.env.CERT_PUBLIC_BASE_URL?.trim() ||
+    "http://localhost:3001";
+  const verifyUrlOptions =
+    verifySecret && verifyPublicBase
+      ? { secret: verifySecret, publicBaseUrl: verifyPublicBase }
+      : undefined;
+
+  const issueService = new CertificateIssueService(
+    eligibility,
+    certificates,
+    storage,
+    verifyUrlOptions
+  );
   const issue = await issueService.issue({
     userId: input.userId,
     courseId: input.courseId,

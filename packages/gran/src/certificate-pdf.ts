@@ -1,3 +1,5 @@
+import QRCode from "qrcode";
+
 /** KDPA / GA-051 — must appear on PDF and USSD My Certificates. */
 export const CERTIFICATE_DISCLAIMER =
   "GRAN platform-issued training completion — not a government or HCDA regulatory license." as const;
@@ -7,11 +9,13 @@ export type CertificatePdfInput = {
   courseTitle: string;
   certificateCode: string;
   issuedAt: Date;
+  /** When set, embeds a QR pointing at the signed public verifier URL (S9-07). */
+  verifyUrl?: string;
 };
 
 /**
  * Build a minimal PDF 1.4 certificate (no external PDF deps).
- * Content: title, name, course, date, code, disclaimer.
+ * Content: title, name, course, date, code, disclaimer, optional QR.
  */
 export function generateCertificatePdf(input: CertificatePdfInput): Buffer {
   const issued = input.issuedAt.toISOString().slice(0, 10);
@@ -36,6 +40,18 @@ export function generateCertificatePdf(input: CertificatePdfInput): Buffer {
     }
   }
   contentLines.push("ET");
+
+  if (input.verifyUrl) {
+    contentLines.push(...buildQrDrawingOps(input.verifyUrl, 400, 520, 140));
+    contentLines.push(
+      "BT",
+      "/F1 8 Tf",
+      "400 500 Td",
+      `(${escapePdfString("Scan to verify")}) Tj`,
+      "ET"
+    );
+  }
+
   const stream = contentLines.join("\n");
   const streamBytes = Buffer.from(stream, "utf8");
 
@@ -66,6 +82,29 @@ export function generateCertificatePdf(input: CertificatePdfInput): Buffer {
   pdf += `startxref\n${xrefStart}\n%%EOF\n`;
 
   return Buffer.from(pdf, "utf8");
+}
+
+/** Draw QR modules as filled rectangles (no image XObject). */
+export function buildQrDrawingOps(
+  text: string,
+  originX: number,
+  originY: number,
+  sizePts: number
+): string[] {
+  const qr = QRCode.create(text, { errorCorrectionLevel: "M" });
+  const n = qr.modules.size;
+  const module = sizePts / n;
+  const ops: string[] = ["q", "0 0 0 rg"];
+  for (let row = 0; row < n; row += 1) {
+    for (let col = 0; col < n; col += 1) {
+      if (!qr.modules.get(row, col)) continue;
+      const x = originX + col * module;
+      const y = originY - (row + 1) * module;
+      ops.push(`${x.toFixed(2)} ${y.toFixed(2)} ${module.toFixed(2)} ${module.toFixed(2)} re f`);
+    }
+  }
+  ops.push("Q");
+  return ops;
 }
 
 function sanitizePdfText(value: string): string {

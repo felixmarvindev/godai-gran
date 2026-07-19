@@ -4,7 +4,12 @@ import type { PrismaClient } from "@prisma/client";
 import type { JwtService } from "@godai/platform-kernel";
 import { NotFoundError, UnauthorizedError, ValidationError } from "@godai/platform-kernel";
 import type { SmsAdapter, WhatsAppSender } from "@godai/channels";
-import { CertificateRepository, CERTIFICATE_DISCLAIMER } from "@godai/gran";
+import {
+  CertificateRepository,
+  CERTIFICATE_DISCLAIMER,
+  issuedDateFrom,
+  verifyCertificateSignature,
+} from "@godai/gran";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
 import { issueCertificateAndNotify } from "../notifications/certificate-delivery.js";
@@ -13,8 +18,16 @@ const generateSchema = z.object({
   courseId: z.string().uuid().optional(),
 });
 
+const verifyQuerySchema = z.object({
+  sig: z.string().min(1).max(200).optional(),
+  issued: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+});
+
 /**
- * Certificates API (S6-06 / S6-07).
+ * Certificates API (S6-06 / S6-07 / S9-07).
  * Public verify first; authenticated list + generate.
  */
 export function createCertificatesRouter(deps: {
@@ -23,18 +36,23 @@ export function createCertificatesRouter(deps: {
   smsAdapter: SmsAdapter | null;
   allowlistPolicy: SmsAllowlistPolicy;
   whatsappSender?: WhatsAppSender | null;
+  /** HMAC secret for QR signature check (S9-07). */
+  certVerifySecret?: string;
 }): Router {
   const router = Router();
   const auth = createAuthMiddleware(deps.jwtService);
   const certificates = new CertificateRepository(deps.prisma);
+  const verifySecret =
+    deps.certVerifySecret?.trim() || process.env.CERT_VERIFY_SECRET?.trim() || "";
 
-  /** GET /v1/certificates/verify/:code — public (OQ-17). */
+  /** GET /v1/certificates/verify/:code — public (OQ-17 / OQ-23). */
   router.get("/verify/:code", async (req, res, next) => {
     try {
       const code = String(req.params.code ?? "").trim();
       if (!code) {
         throw new ValidationError("Certificate code required");
       }
+      const query = verifyQuerySchema.parse(req.query);
 
       const cert = await certificates.findByCode(code);
       if (!cert) {
@@ -56,6 +74,24 @@ export function createCertificatesRouter(deps: {
         throw new NotFoundError("Certificate not found");
       }
 
+      const recordIssuedDate = issuedDateFrom(cert.issuedAt);
+      let signatureValid: boolean | null = null;
+      if (query.sig) {
+        if (!verifySecret) {
+          signatureValid = null;
+        } else {
+          const claimedIssued = query.issued ?? recordIssuedDate;
+          signatureValid = verifyCertificateSignature(
+            { certificateCode: cert.certificateCode, issuedDate: claimedIssued },
+            query.sig,
+            verifySecret
+          );
+          if (query.issued && query.issued !== recordIssuedDate) {
+            signatureValid = false;
+          }
+        }
+      }
+
       res.json({
         valid: true,
         holderName: user.fullName,
@@ -63,6 +99,7 @@ export function createCertificatesRouter(deps: {
         issuedAt: cert.issuedAt.toISOString(),
         certificateCode: cert.certificateCode,
         disclaimer: CERTIFICATE_DISCLAIMER,
+        signatureValid,
       });
     } catch (error) {
       next(error);

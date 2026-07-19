@@ -10,6 +10,10 @@
   },
   "dependencies": {
     "@godai/platform-kernel": "*",
-    "@prisma/client": "^6.19.3"
+    "@prisma/client": "^6.19.3",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6"
   }
 }

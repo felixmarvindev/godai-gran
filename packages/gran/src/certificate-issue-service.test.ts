@@ -32,6 +32,19 @@ describe("generateCertificatePdf (S6-04)", () => {
     expect(CERTIFICATE_DISCLAIMER.length).toBeGreaterThan(20);
     expect(text).toContain("platform-issued");
   });
+
+  it("embeds QR drawing ops when verifyUrl set (S9-07)", () => {
+    const pdf = generateCertificatePdf({
+      fullName: "Jane Farmer",
+      courseTitle: "Commercial Avocado Farming",
+      certificateCode: "GRAN-AVO-TESTCODE",
+      issuedAt: new Date("2026-07-12T12:00:00.000Z"),
+      verifyUrl: "http://localhost:3001/verify/GRAN-AVO-TESTCODE?issued=2026-07-12&sig=abc",
+    });
+    const text = pdf.toString("latin1");
+    expect(text).toContain("Scan to verify");
+    expect(text).toMatch(/\bre f\b/);
+  });
 });
 
 describe("LocalCertificateStorage", () => {
@@ -103,6 +116,36 @@ describe("CertificateIssueService (S6-05)", () => {
     expect(result.certificate.pdfUrl).toBe("file:///tmp/cert.pdf");
     expect(storage.put).toHaveBeenCalled();
     expect(certificates.create).toHaveBeenCalled();
+  });
+
+  it("embeds signed verify QR when options provided (S9-07)", async () => {
+    const certificates = {
+      findByUserCourse: vi.fn().mockResolvedValue(null),
+      create: vi.fn().mockImplementation(async (input) => ({
+        id: "cert-1",
+        ...input,
+        createdAt: new Date(),
+      })),
+    } as unknown as CertificateRepository;
+    const storage = {
+      put: vi.fn().mockResolvedValue({ url: "file:///tmp/cert.pdf" }),
+    };
+
+    const service = new CertificateIssueService(eligibilityOk, certificates, storage, {
+      secret: "test-cert-verify-secret-32chars!!",
+      publicBaseUrl: "http://localhost:3001",
+    });
+    await service.issue({
+      userId: "user-1",
+      courseId: "course-1",
+      fullName: "Jane Farmer",
+      courseTitle: "Commercial Avocado Farming",
+      issuedAt: new Date("2026-07-12T12:00:00.000Z"),
+    });
+
+    expect(storage.put).toHaveBeenCalled();
+    const body = (storage.put as ReturnType<typeof vi.fn>).mock.calls[0][0].body as Buffer;
+    expect(body.toString("latin1")).toContain("Scan to verify");
   });
 
   it("returns not_eligible without creating (AS-09b)", async () => {
