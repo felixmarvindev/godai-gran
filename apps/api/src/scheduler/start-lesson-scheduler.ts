@@ -8,7 +8,10 @@ import {
   LessonLogRepository,
   LessonRepository,
   lessonReminderCutoff,
+  listReengagementTargets,
   parseEngagementRiskThresholds,
+  REENGAGEMENT_INACTIVE_DAYS,
+  reengagementCutoff,
 } from "@godai/gran";
 import type { JobQueue, JobWorkerHandle } from "@godai/platform-kernel";
 import {
@@ -29,6 +32,7 @@ import {
   createListEligibleQuizReminders,
   remindQuizToUser,
 } from "../notifications/quiz-reminder.js";
+import { reengageLearner } from "../notifications/reengagement.js";
 import type { Env } from "../env.js";
 
 export type LessonSchedulerHandles = {
@@ -115,6 +119,16 @@ export function startLessonScheduler(options: {
       },
       listEligibleQuizReminders,
       scoreAllEngagementRisk: () => riskService.scoreAllActive(),
+      listReengagementTargets: async () => {
+        const targets = await listReengagementTargets(options.prisma, {
+          inactiveDays: REENGAGEMENT_INACTIVE_DAYS,
+        });
+        return targets.map((t) => ({
+          userId: t.userId,
+          enrolmentId: t.enrolmentId,
+          episodeKey: t.episodeKey,
+        }));
+      },
     }),
     startLessonPushWorker(
       queue,
@@ -147,6 +161,23 @@ export function startLessonScheduler(options: {
             options.smsAdapter,
             options.allowlistPolicy,
             { userId, courseId, weekNumber },
+            { whatsappSender: options.whatsappSender ?? null }
+          );
+        },
+        reengage: async (userId, enrolmentId, episodeKey) => {
+          const targets = await listReengagementTargets(options.prisma, {
+            inactiveDays: REENGAGEMENT_INACTIVE_DAYS,
+          });
+          const target = targets.find(
+            (t) =>
+              t.userId === userId && t.enrolmentId === enrolmentId && t.episodeKey === episodeKey
+          );
+          if (!target) return;
+          await reengageLearner(
+            options.prisma,
+            options.smsAdapter,
+            options.allowlistPolicy,
+            target,
             { whatsappSender: options.whatsappSender ?? null }
           );
         },
@@ -191,10 +222,12 @@ export function startLessonScheduler(options: {
           console.info(
             JSON.stringify({
               level: "info",
-              message: "Engagement risk cron enqueued score job",
-              jobId: result.jobId,
+              message: "Engagement cron enqueued risk score + re-engagement scan",
+              riskJobId: result.riskJobId,
+              reengagementJobId: result.reengagementJobId,
               dateKey: result.dateKey,
               timeZone: riskCronConfig.timeZone,
+              reengagementCutoffExample: reengagementCutoff(new Date()).toISOString(),
             })
           );
         },

@@ -3,6 +3,7 @@ import type { JobQueue } from "@godai/platform-kernel";
 import { LESSON_SCHEDULE_TZ } from "@godai/gran";
 import { QUEUE_SCHEDULER_LESSONS, JOB_TYPE_SCORE_ENGAGEMENT_RISK } from "./queue-names.js";
 import { formatDateKeyInTimeZone } from "./lesson-dispatch.js";
+import { enqueueReengagementScan } from "./reengagement-jobs.js";
 
 /** Default: 02:00 Africa/Nairobi daily */
 export const DEFAULT_ENGAGEMENT_RISK_CRON = "0 2 * * *" as const;
@@ -20,6 +21,12 @@ export type EngagementRiskCronHandle = {
 export type ScoreEngagementRiskPayload = {
   dateKey: string;
   triggeredAt: string;
+};
+
+export type EngagementRiskCronTickResult = {
+  riskJobId: string;
+  reengagementJobId: string;
+  dateKey: string;
 };
 
 export function parseEngagementRiskCronConfig(env: {
@@ -58,13 +65,13 @@ export async function enqueueEngagementRiskScoreJob(
 }
 
 /**
- * Nightly engagement risk scoring cron (S9-02).
+ * Nightly engagement risk score + 14-day re-engagement scan (S9-02 / S9-03).
  */
 export function startEngagementRiskCron(
   queue: JobQueue,
   config: EngagementRiskCronConfig,
   hooks?: {
-    onTick?: (result: { jobId: string; dateKey: string }) => void;
+    onTick?: (result: EngagementRiskCronTickResult) => void;
     onError?: (error: unknown) => void;
   }
 ): EngagementRiskCronHandle | null {
@@ -75,10 +82,17 @@ export function startEngagementRiskCron(
     () => {
       void (async () => {
         try {
-          const result = await enqueueEngagementRiskScoreJob(queue, {
+          const risk = await enqueueEngagementRiskScoreJob(queue, {
             timeZone: config.timeZone,
           });
-          hooks?.onTick?.(result);
+          const reengagement = await enqueueReengagementScan(queue, {
+            timeZone: config.timeZone,
+          });
+          hooks?.onTick?.({
+            riskJobId: risk.jobId,
+            reengagementJobId: reengagement.jobId,
+            dateKey: risk.dateKey,
+          });
         } catch (error) {
           hooks?.onError?.(error);
         }

@@ -7,6 +7,8 @@ import {
   JOB_TYPE_SCAN_LESSON_REMINDERS,
   JOB_TYPE_SCAN_QUIZ_REMINDERS,
   JOB_TYPE_SCORE_ENGAGEMENT_RISK,
+  JOB_TYPE_SCAN_REENGAGEMENT,
+  JOB_TYPE_REENGAGE_USER,
   QUEUE_NOTIFICATIONS_BULK,
   QUEUE_SCHEDULER_LESSONS,
 } from "./queue-names.js";
@@ -26,6 +28,12 @@ import {
   type RemindQuizUserPayload,
   type ScanQuizRemindersPayload,
 } from "./quiz-reminders.js";
+import {
+  enqueueReengagementJobs,
+  type ReengageUserPayload,
+  type ReengagementJobTarget,
+  type ScanReengagementPayload,
+} from "./reengagement-jobs.js";
 
 export type ListActiveEnrolmentUserIds = () => Promise<string[]>;
 
@@ -49,10 +57,19 @@ export type ScoreAllEngagementRisk = () => Promise<{
   byLevel: Record<string, number>;
 }>;
 
+export type ListReengagementTargets = (cutoff: Date) => Promise<ReengagementJobTarget[]>;
+
+export type ReengageForEnrolment = (
+  userId: string,
+  enrolmentId: string,
+  episodeKey: string,
+  dateKey: string
+) => Promise<void>;
+
 /**
  * Worker: dispatch_lessons → fan-out push; scan_*_reminders → fan-out remind;
- * score_engagement_risk → persist nightly risk scores (S9-02).
- * Single handler per queue (MemoryJobQueue / BullMQ).
+ * score_engagement_risk → persist nightly risk scores (S9-02);
+ * scan_reengagement → fan-out reengage_user (S9-03).
  */
 export function startLessonDispatchWorker(
   queue: JobQueue,
@@ -62,6 +79,7 @@ export function startLessonDispatchWorker(
     listUnconfirmedLessonLogIds?: ListUnconfirmedLessonLogIds;
     listEligibleQuizReminders?: ListEligibleQuizReminders;
     scoreAllEngagementRisk?: ScoreAllEngagementRisk;
+    listReengagementTargets?: ListReengagementTargets;
   }
 ): JobWorkerHandle {
   return queue.process(
@@ -102,6 +120,14 @@ export function startLessonDispatchWorker(
             correlationId: job.correlationId,
           })
         );
+        return;
+      }
+      if (job.jobType === JOB_TYPE_SCAN_REENGAGEMENT) {
+        const list = options?.listReengagementTargets;
+        if (!list) return;
+        const payload = job.payload as ScanReengagementPayload;
+        const targets = await list(new Date(payload.cutoffIso));
+        await enqueueReengagementJobs(queue, targets, payload.dateKey, job.correlationId);
       }
     },
     { concurrency: options?.concurrency ?? 2 }
@@ -109,7 +135,7 @@ export function startLessonDispatchWorker(
 }
 
 /**
- * Worker: push_lesson_user + remind_lesson_user + remind_quiz_user on notifications:bulk.
+ * Worker: push_lesson_user + remind_* + reengage_user on notifications:bulk.
  */
 export function startLessonPushWorker(
   queue: JobQueue,
@@ -118,6 +144,7 @@ export function startLessonPushWorker(
     concurrency?: number;
     remindLesson?: RemindLessonForLog;
     remindQuiz?: RemindQuizForUser;
+    reengage?: ReengageForEnrolment;
   }
 ): JobWorkerHandle {
   return queue.process(
@@ -140,6 +167,13 @@ export function startLessonPushWorker(
         if (!remind) return;
         const payload = job.payload as RemindQuizUserPayload;
         await remind(payload.userId, payload.courseId, payload.weekNumber, payload.dateKey);
+        return;
+      }
+      if (job.jobType === JOB_TYPE_REENGAGE_USER) {
+        const reengage = options?.reengage;
+        if (!reengage) return;
+        const payload = job.payload as ReengageUserPayload;
+        await reengage(payload.userId, payload.enrolmentId, payload.episodeKey, payload.dateKey);
       }
     },
     { concurrency: options?.concurrency ?? 5 }

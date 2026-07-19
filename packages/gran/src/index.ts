@@ -219,3 +219,12 @@ export {
   type EngagementRiskScoreDto,
 } from "./engagement-risk-repository.js";
 export { EngagementRiskService, type ScoreEnrolmentResult } from "./engagement-risk-service.js";
+export {
+  REENGAGEMENT_INACTIVE_DAYS,
+  REENGAGEMENT_TEMPLATE_ID,
+  buildReengagementMessage,
+  reengagementCutoff,
+  reengagementEpisodeKey,
+  reengagementIdempotencyKey,
+} from "./reengagement.js";
+export { listReengagementTargets, type ReengagementTarget } from "./reengagement-eligibility.js";

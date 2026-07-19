@@ -37,3 +37,7 @@ REDIS_URL=redis://localhost:6379
 ```
 
 Apply migration: `npx prisma migrate deploy` (adds `engagement_risk_scores`).
+
+## FR-08 re-engagement (S9-03)
+
+When `RISK_CRON_ENABLED=true`, the same nightly tick also enqueues `scan_reengagement`. Eligible learners (active enrolment, not STOP/paused, inactive ≥14 days) receive `gran_reengagement_v1` once per inactivity episode (`reengagement:{userId}:{enrolmentId}:{episodeDate}:{channel}`).

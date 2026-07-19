@@ -69,7 +69,7 @@ S9-01 INDEX + exit stub
 ### S9-03 — 14-day re-engagement job (FR-08)
 
 - **Epic:** E-28
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -77,6 +77,7 @@ S9-01 INDEX + exit stub
 - **Depends on:** S9-02
 - **Spec refs:** FR-08; `gran_reengagement_v1` template (exists, never sent); scan/fan-out pattern from S4-10/S5-09
 - **Done when:** Learners inactive ≥14 days receive `gran_reengagement_v1` via WA/SMS router once per inactivity episode (idempotency key); paused/STOP users skipped; job covered by unit tests and wired into the cron
+- **Signed:** 2026-07-19
 
 ### S9-04 — Risk triage queue in admin
 

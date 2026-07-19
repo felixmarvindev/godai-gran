@@ -15,6 +15,8 @@ export {
   JOB_TYPE_SCAN_QUIZ_REMINDERS,
   JOB_TYPE_REMIND_QUIZ_USER,
   JOB_TYPE_SCORE_ENGAGEMENT_RISK,
+  JOB_TYPE_SCAN_REENGAGEMENT,
+  JOB_TYPE_REENGAGE_USER,
   type SchedulerQueueName,
 } from "./queue-names.js";
 
@@ -60,6 +62,8 @@ export {
   type RemindLessonForLog,
   type RemindQuizForUser,
   type ScoreAllEngagementRisk,
+  type ListReengagementTargets,
+  type ReengageForEnrolment,
 } from "./lesson-workers.js";
 export {
   DEFAULT_ENGAGEMENT_RISK_CRON,
@@ -68,5 +72,13 @@ export {
   startEngagementRiskCron,
   type EngagementRiskCronConfig,
   type EngagementRiskCronHandle,
+  type EngagementRiskCronTickResult,
   type ScoreEngagementRiskPayload,
 } from "./engagement-risk-cron.js";
+export {
+  enqueueReengagementScan,
+  enqueueReengagementJobs,
+  type ScanReengagementPayload,
+  type ReengageUserPayload,
+  type ReengagementJobTarget,
+} from "./reengagement-jobs.js";
