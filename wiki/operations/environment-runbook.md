@@ -9,19 +9,20 @@ Use this when onboarding, deploying, or recovering an environment.
 
 ## Parity matrix
 
-| Step                | Local                                  | Staging                     | Production                          |
-| ------------------- | -------------------------------------- | --------------------------- | ----------------------------------- |
-| **Secrets**         | `.env` from `.env.example`             | AWS Secrets Manager         | AWS Secrets Manager                 |
-| **Postgres**        | `docker compose up -d` (port **5433**) | VPS Docker Compose          | AWS RDS PostgreSQL 16 (at go-live)  |
-| **Redis**           | `docker compose up -d` (port 6379)     | VPS Docker Compose          | ElastiCache Redis 7                 |
-| **Install deps**    | `npm install`                          | CI / Docker build           | CI / Docker build                   |
-| **Generate client** | `npm run db:generate`                  | in Docker build             | in Docker build                     |
-| **Migrations**      | `npx prisma migrate dev --name <desc>` | `npx prisma migrate deploy` | `npx prisma migrate deploy`         |
-| **Reference seed**  | `npm run db:seed`                      | one-off after migrate       | reference data only (no demo users) |
-| **Run API**         | `npm run dev`                          | VPS `docker compose`        | AWS ECS (at go-live)                |
-| **Public dev URL**  | SSH tunnel + VPS nginx (see below)     | —                           | —                                   |
-| **Smoke test**      | `GET /health` → 200                    | `GET /health` → 200         | `GET /health` → 200 + alarms        |
-| **CI gates**        | run before push                        | PR required checks          | merge to `main` + approval          |
+| Step                | Local                                                | Staging                     | Production                          |
+| ------------------- | ---------------------------------------------------- | --------------------------- | ----------------------------------- |
+| **Secrets**         | `.env` from `.env.example`                           | AWS Secrets Manager         | AWS Secrets Manager                 |
+| **Postgres**        | `docker compose up -d` (port **5433**)               | VPS Docker Compose          | AWS RDS PostgreSQL 16 (at go-live)  |
+| **Redis**           | `docker compose up -d` (port 6379)                   | VPS Docker Compose          | ElastiCache Redis 7                 |
+| **Cert PDFs (S3)**  | `docker compose --profile certs up -d` (MinIO :9000) | S3-compatible / AWS S3      | AWS S3                              |
+| **Install deps**    | `npm install`                                        | CI / Docker build           | CI / Docker build                   |
+| **Generate client** | `npm run db:generate`                                | in Docker build             | in Docker build                     |
+| **Migrations**      | `npx prisma migrate dev --name <desc>`               | `npx prisma migrate deploy` | `npx prisma migrate deploy`         |
+| **Reference seed**  | `npm run db:seed`                                    | one-off after migrate       | reference data only (no demo users) |
+| **Run API**         | `npm run dev`                                        | VPS `docker compose`        | AWS ECS (at go-live)                |
+| **Public dev URL**  | SSH tunnel + VPS nginx (see below)                   | —                           | —                                   |
+| **Smoke test**      | `GET /health` → 200                                  | `GET /health` → 200         | `GET /health` → 200 + alarms        |
+| **CI gates**        | run before push                                      | PR required checks          | merge to `main` + approval          |
 
 See also: [cicd.md](./cicd.md), [infrastructure.md](./infrastructure.md), [observability.md](./observability.md).
 
@@ -37,6 +38,11 @@ npm install
 npm run db:generate
 npx prisma migrate dev --name <change>   # or apply existing: npx prisma migrate deploy
 npm run db:seed
+# Optional certificate object store (S9-08):
+# docker compose --profile certs up -d
+# CERT_STORAGE=s3 CERT_S3_BUCKET=gran-certs CERT_S3_ENDPOINT=http://127.0.0.1:9000 \
+#   AWS_ACCESS_KEY_ID=minioadmin AWS_SECRET_ACCESS_KEY=minioadmin
+# Migrate local PDFs: npx tsx scripts/migrate-certs-to-s3.ts
 npm run dev
 ```
 

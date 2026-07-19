@@ -131,7 +131,7 @@ S9-01 INDEX + exit stub
 ### S9-08 — S3 certificate storage (replace stub)
 
 - **Epic:** E-29
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend / DevOps
 - **Size:** S
 - **Priority:** P1
@@ -139,6 +139,7 @@ S9-01 INDEX + exit stub
 - **Depends on:** S9-07, S0-11
 - **Spec refs:** `packages/gran/src/certificate-storage.ts` (put throws); infrastructure.md; CERT_STORAGE env
 - **Done when:** `S3CertificateStorage` implemented (S3/compatible; local fallback for dev); existing local certs migratable; issue + fetch integration test green against MinIO or staging bucket
+- **Signed:** 2026-07-20 — S3/MinIO put+get; migrate script; docker compose `--profile certs`
 
 ### S9-09 — Certificate verification analytics
 

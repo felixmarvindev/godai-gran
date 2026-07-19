@@ -178,7 +178,14 @@ export {
   LocalCertificateStorage,
   S3CertificateStorage,
   createCertificateStorage,
+  createS3ClientFromEnv,
+  ensureCertificateBucket,
+  listLocalCertificateFiles,
+  migrateLocalCertificatesToS3,
   type CertificateStorage,
+  type CertificateStorageEnv,
+  type LocalCertFile,
+  type S3CertificateStorageOptions,
   type StoredCertificate,
 } from "./certificate-storage.js";
 export {

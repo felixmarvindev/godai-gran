@@ -94,7 +94,12 @@ export async function issueCertificateAndNotify(
       CERT_STORAGE_DIR: process.env.CERT_STORAGE_DIR,
       CERT_PUBLIC_BASE_URL: process.env.CERT_PUBLIC_BASE_URL,
       CERT_S3_BUCKET: process.env.CERT_S3_BUCKET,
+      CERT_S3_ENDPOINT: process.env.CERT_S3_ENDPOINT,
+      CERT_S3_PREFIX: process.env.CERT_S3_PREFIX,
+      CERT_S3_FORCE_PATH_STYLE: process.env.CERT_S3_FORCE_PATH_STYLE,
       AWS_REGION: process.env.AWS_REGION,
+      AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
+      AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
     });
 
   const verifySecret = process.env.CERT_VERIFY_SECRET?.trim();

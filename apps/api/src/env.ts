@@ -83,6 +83,17 @@ const envSchema = z.object({
   CERT_VERIFY_SECRET: z.string().min(16).optional(),
   /** Public origin for verify links embedded in QR (e.g. http://localhost:3001). */
   CERT_VERIFY_PUBLIC_BASE: z.string().optional(),
+  /** Certificate PDF storage: local (default) | s3 (S9-08). */
+  CERT_STORAGE: z.string().optional(),
+  CERT_STORAGE_DIR: z.string().optional(),
+  CERT_PUBLIC_BASE_URL: z.string().optional(),
+  CERT_S3_BUCKET: z.string().optional(),
+  CERT_S3_ENDPOINT: z.string().optional(),
+  CERT_S3_PREFIX: z.string().optional(),
+  CERT_S3_FORCE_PATH_STYLE: z.string().optional(),
+  AWS_REGION: z.string().optional(),
+  AWS_ACCESS_KEY_ID: z.string().optional(),
+  AWS_SECRET_ACCESS_KEY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

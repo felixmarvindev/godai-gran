@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprint 8 **exited**; Sprint 9 Intelligence & Credential)
 - **Active sprint:** Sprint 9 — Intelligence & Credential (`wiki/sprints/sprint-9/tasks.md`)
 - **Last updated:** 2026-07-20
-- **Last agent:** Cursor — S9-07 signed QR cert + verifier
+- **Last agent:** Cursor — S9-08 S3 cert storage + S9-07 QR verifier
 
 ## Completed
 
@@ -153,11 +153,12 @@
 - [x] **S9-05** — Remediation recap → supervised retest; `remediation_plans`; admin unlock
 - [x] **S9-06** — Unit-economics dashboard + `wiki/commercial/messaging-cost-model.md` (EA-021)
 - [x] **S9-07** — Signed QR certificate + public verifier (OQ-23)
+- [x] **S9-08** — S3/MinIO certificate storage + migrate script
 - [x] **Ops** — `prisma migrate deploy` + `db:seed` + W1–2 lesson import/publish (Docker Postgres)
 
 ## In Progress
 
-- **Sprint 9** — Intelligence & Credential (S9-08 next)
+- **Sprint 9** — Intelligence & Credential (S9-09 next)
 - **S7** parallel — Meta templates / soft-launch content (S7-06+)
 
 ## Blockers
@@ -167,11 +168,11 @@
 
 ## Next Actions (ordered)
 
-1. **S9-08** S3 certificate storage (replace stub)
+1. **S9-09** Certificate verification analytics
 2. **Wasender smoke** + field agronomist re-review W1–2
 3. **S7-06** Meta template tracking (parallel)
 4. Fill Economics snapshot after live traffic
-5. **S9-09** Certificate verification analytics
+5. **S9-10** Content completion (Weeks 3–10)
 
 ## Decisions Log
 
@@ -245,6 +246,26 @@
 | 2026-07-19 | **Sprint 8 exited** — Foundations & Trust; carryovers in `sprint-8-exit.md` (DB import, cert unit flake, field agronomist, Wasender smoke) | Unlocks Sprint 9 |
 | 2026-07-19 | **S9-02 risk thresholds** — defaults Day 3/14/21; env-overridable; inactive ≥14d forces high (FR-08) | Documented in engagement-risk.md |
 | 2026-07-19 | **S9-03 re-engagement** — once per inactivity episode via outbox idempotency; STOP/paused skipped | FR-08 wired on RISK_CRON |
+
+### Session 2026-07-20 (S9-08 S3 storage)
+
+**Agent:** Cursor
+
+**Worked on:** S9-08 S3 certificate storage
+
+**Completed:**
+
+- [x] `S3CertificateStorage` put/get via `@aws-sdk/client-s3` (MinIO endpoint)
+- [x] Local→S3 migrate helper + `scripts/migrate-certs-to-s3.ts`
+- [x] docker compose `--profile certs` MinIO; integration test green
+
+**In progress:**
+
+- [ ] S9-09 certificate verification analytics
+
+**Next actions:**
+
+1. S9-09
 
 ### Session 2026-07-20 (S9-07 signed QR)
 

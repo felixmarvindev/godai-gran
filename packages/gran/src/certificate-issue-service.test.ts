@@ -4,7 +4,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { generateCertificateCode } from "./certificate-code.js";
 import { CERTIFICATE_DISCLAIMER, generateCertificatePdf } from "./certificate-pdf.js";
-import { createCertificateStorage, LocalCertificateStorage } from "./certificate-storage.js";
+import {
+  createCertificateStorage,
+  LocalCertificateStorage,
+  migrateLocalCertificatesToS3,
+  S3CertificateStorage,
+} from "./certificate-storage.js";
 import { CertificateIssueService } from "./certificate-issue-service.js";
 import type { CertificateRepository } from "./certificate-repository.js";
 import type { CertificationEligibilityService } from "./certification-eligibility-service.js";
@@ -63,6 +68,11 @@ describe("LocalCertificateStorage", () => {
       expect(stored.absolutePath).toBeTruthy();
       const written = await readFile(stored.absolutePath!);
       expect(written.equals(body)).toBe(true);
+      const fetched = await storage.get({
+        userId: "user-1",
+        certificateCode: "GRAN-AVO-LOCAL01",
+      });
+      expect(fetched?.equals(body)).toBe(true);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -71,6 +81,94 @@ describe("LocalCertificateStorage", () => {
   it("createCertificateStorage defaults to local", () => {
     const storage = createCertificateStorage({ CERT_STORAGE: "local" });
     expect(storage).toBeInstanceOf(LocalCertificateStorage);
+  });
+});
+
+describe("S3CertificateStorage (S9-08)", () => {
+  it("puts and gets via injected S3 client", async () => {
+    const store = new Map<string, Buffer>();
+    const client = {
+      send: vi.fn(async (command: { input?: { Key?: string; Body?: Buffer } }) => {
+        const name = command.constructor.name;
+        const key = command.input?.Key ?? "";
+        if (name === "PutObjectCommand") {
+          store.set(key, Buffer.from(command.input?.Body ?? []));
+          return {};
+        }
+        if (name === "GetObjectCommand") {
+          const body = store.get(key);
+          if (!body) {
+            const err = new Error("NoSuchKey") as Error & { name: string };
+            err.name = "NoSuchKey";
+            throw err;
+          }
+          return {
+            Body: {
+              transformToByteArray: async () => new Uint8Array(body),
+            },
+          };
+        }
+        throw new Error(`unexpected command ${name}`);
+      }),
+    };
+
+    const storage = new S3CertificateStorage({
+      client: client as never,
+      bucket: "gran-certs",
+      publicBaseUrl: "https://cdn.example.com/certs",
+      keyPrefix: "pilot",
+    });
+
+    const body = Buffer.from("%PDF-1.4 s3");
+    const stored = await storage.put({
+      userId: "user-1",
+      courseId: "course-1",
+      certificateCode: "GRAN-AVO-S3TEST1",
+      body,
+    });
+    expect(stored.url).toBe("https://cdn.example.com/certs/pilot/user-1/GRAN-AVO-S3TEST1.pdf");
+    expect(stored.objectKey).toBe("pilot/user-1/GRAN-AVO-S3TEST1.pdf");
+
+    const fetched = await storage.get({
+      userId: "user-1",
+      certificateCode: "GRAN-AVO-S3TEST1",
+    });
+    expect(fetched?.equals(body)).toBe(true);
+  });
+
+  it("migrates local files into S3", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "gran-cert-mig-"));
+    try {
+      const local = new LocalCertificateStorage(dir);
+      await local.put({
+        userId: "user-9",
+        courseId: "course-1",
+        certificateCode: "GRAN-AVO-MIG0001",
+        body: Buffer.from("%PDF-1.4 migrate"),
+      });
+
+      const uploaded: string[] = [];
+      const client = {
+        send: vi.fn(async (command: { input?: { Key?: string; Body?: Buffer } }) => {
+          if (command.constructor.name === "PutObjectCommand") {
+            uploaded.push(command.input?.Key ?? "");
+            return {};
+          }
+          return {};
+        }),
+      };
+      const s3 = new S3CertificateStorage({
+        client: client as never,
+        bucket: "gran-certs",
+        publicBaseUrl: "http://localhost:9000/gran-certs",
+      });
+      const migrated = await migrateLocalCertificatesToS3(dir, s3);
+      expect(migrated).toHaveLength(1);
+      expect(migrated[0]?.certificateCode).toBe("GRAN-AVO-MIG0001");
+      expect(uploaded).toContain("user-9/GRAN-AVO-MIG0001.pdf");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -100,6 +198,7 @@ describe("CertificateIssueService (S6-05)", () => {
     } as unknown as CertificateRepository;
     const storage = {
       put: vi.fn().mockResolvedValue({ url: "file:///tmp/cert.pdf" }),
+      get: vi.fn().mockResolvedValue(null),
     };
 
     const service = new CertificateIssueService(eligibilityOk, certificates, storage);
@@ -129,6 +228,7 @@ describe("CertificateIssueService (S6-05)", () => {
     } as unknown as CertificateRepository;
     const storage = {
       put: vi.fn().mockResolvedValue({ url: "file:///tmp/cert.pdf" }),
+      get: vi.fn().mockResolvedValue(null),
     };
 
     const service = new CertificateIssueService(eligibilityOk, certificates, storage, {
@@ -166,7 +266,7 @@ describe("CertificateIssueService (S6-05)", () => {
       findByUserCourse: vi.fn().mockResolvedValue(null),
       create: vi.fn(),
     } as unknown as CertificateRepository;
-    const storage = { put: vi.fn() };
+    const storage = { put: vi.fn(), get: vi.fn() };
 
     const service = new CertificateIssueService(eligibility, certificates, storage);
     const result = await service.issue({
@@ -194,7 +294,7 @@ describe("CertificateIssueService (S6-05)", () => {
       }),
       create: vi.fn(),
     } as unknown as CertificateRepository;
-    const storage = { put: vi.fn() };
+    const storage = { put: vi.fn(), get: vi.fn() };
     const service = new CertificateIssueService(eligibilityOk, certificates, storage);
     const result = await service.issue({
       userId: "user-1",
