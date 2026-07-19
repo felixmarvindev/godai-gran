@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { UnauthorizedError } from "@godai/platform-kernel";
+import { ForbiddenError, UnauthorizedError, isAdminRole } from "@godai/platform-kernel";
 
 /**
  * Production gate used by admin/manual ops (S4-07 / S6-10+).
@@ -24,4 +24,20 @@ export function requireAdminDispatchKey(deps: {
     }
     next();
   };
+}
+
+/**
+ * S8-02 — require access JWT with `role=admin` (from `users.user_type`).
+ * Use after `createAuthMiddleware` + `requireAccessToken` on `/v1/admin/*`.
+ */
+export function requireAdminRole(req: Request, _res: Response, next: NextFunction): void {
+  if (!req.auth || req.auth.purpose !== "access") {
+    next(new UnauthorizedError("Access token required"));
+    return;
+  }
+  if (!isAdminRole(req.auth.role)) {
+    next(new ForbiddenError("Admin role required"));
+    return;
+  }
+  next();
 }

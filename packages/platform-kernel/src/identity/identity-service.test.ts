@@ -22,7 +22,25 @@ describe("IdentityService", () => {
     const send = await identity.sendOtp("+254712345678");
     const token = await identity.verifyOtp("+254712345678", send.devOtp!);
     expect(token.token).toBeTruthy();
+    expect(token.purpose).toBe("registration");
     expect(token.expiresIn).toBeGreaterThan(0);
+  });
+
+  it("verifyOtp returns access token with role from userType", async () => {
+    const prisma = {
+      user: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "admin-1",
+          msisdn: "+254712345678",
+          userType: "admin",
+        }),
+      },
+    };
+    const identity = createIdentityService(prisma);
+    const send = await identity.sendOtp("+254712345678");
+    const token = await identity.verifyOtp("+254712345678", send.devOtp!);
+    expect(token.purpose).toBe("access");
+    expect(token.role).toBe("admin");
   });
 
   it("register creates user when MSISDN matches token", async () => {

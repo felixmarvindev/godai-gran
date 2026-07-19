@@ -14,7 +14,7 @@ import {
 import type { JwtService } from "@godai/platform-kernel";
 import { NotFoundError, ValidationError } from "@godai/platform-kernel";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
-import { requireAdminDispatchKey } from "../middleware/admin-access.js";
+import { requireAdminDispatchKey, requireAdminRole } from "../middleware/admin-access.js";
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
 import { pushLessonToUser, type LessonPushResult } from "../notifications/lesson-push.js";
 
@@ -64,8 +64,7 @@ function summarizePush(result: LessonPushResult) {
 
 /**
  * Admin lessons: dispatch (S4-07) + PATCH/publish content (S6-12).
- * Non-production: access JWT.
- * Production: access JWT + `x-lesson-dispatch-key` matching LESSON_DISPATCH_KEY.
+ * Access JWT with role=admin; production also requires `x-lesson-dispatch-key`.
  */
 export function createAdminLessonsRouter(deps: LessonDispatchDeps): Router {
   const router = Router();
@@ -74,6 +73,7 @@ export function createAdminLessonsRouter(deps: LessonDispatchDeps): Router {
     nodeEnv: deps.nodeEnv,
     dispatchKey: deps.dispatchKey,
   });
+  const admin = [auth, requireAccessToken, requireAdminRole, gate] as const;
   const enrolmentRepo = new EnrolmentRepository(deps.prisma);
   const lessonRepo = new LessonRepository(deps.prisma);
   const deliveryService = new LessonDeliveryService(
@@ -83,7 +83,7 @@ export function createAdminLessonsRouter(deps: LessonDispatchDeps): Router {
     new LessonLogRepository(deps.prisma)
   );
 
-  router.post("/dispatch", auth, requireAccessToken, gate, async (req, res, next) => {
+  router.post("/dispatch", ...admin, async (req, res, next) => {
     try {
       const body = dispatchBodySchema.parse(req.body ?? {});
       const started = Date.now();
@@ -122,7 +122,7 @@ export function createAdminLessonsRouter(deps: LessonDispatchDeps): Router {
     }
   });
 
-  router.patch("/:lessonId", auth, requireAccessToken, gate, async (req, res, next) => {
+  router.patch("/:lessonId", ...admin, async (req, res, next) => {
     try {
       const lessonId = String(req.params.lessonId);
       const body = patchLessonSchema.parse(req.body ?? {});
@@ -147,7 +147,7 @@ export function createAdminLessonsRouter(deps: LessonDispatchDeps): Router {
     }
   });
 
-  router.post("/:lessonId/publish", auth, requireAccessToken, gate, async (req, res, next) => {
+  router.post("/:lessonId/publish", ...admin, async (req, res, next) => {
     try {
       const lessonId = String(req.params.lessonId);
       const body = publishBodySchema.parse(req.body ?? {});

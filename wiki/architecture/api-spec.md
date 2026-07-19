@@ -66,24 +66,25 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 
 ## Admin (JWT required)
 
-| Method | Endpoint                         | Description                                                        |
-| ------ | -------------------------------- | ------------------------------------------------------------------ |
-| CRUD   | `/admin/courses`                 | Course management                                                  |
-| CRUD   | `/admin/lessons`                 | Lesson content & schedule                                          |
-| PATCH  | `/admin/lessons/:id`             | Patch title/body (body change → draft)                             |
-| POST   | `/admin/lessons/:id/publish`     | Publish draft → runtime delivery (word-count validation)           |
-| POST   | `/admin/lessons/:id/preview`     | Preview USSD/WA render                                             |
-| CRUD   | `/admin/channel-providers`       | Provider config & failover                                         |
-| CRUD   | `/admin/message-templates`       | Logical → provider template map                                    |
-| CRUD   | `/admin/quizzes`                 | Quiz questions                                                     |
-| PATCH  | `/admin/quizzes/questions/:id`   | Patch quiz question prompt/options                                 |
-| GET    | `/admin/quizzes/blocked`         | Learners blocked after 2 quiz fails (TC-09)                        |
-| POST   | `/admin/quizzes/blocked/notify`  | Stub remediation notify → outbox                                   |
-| GET    | `/admin/assignments`             | Submitted DONE assignments (filter course/week)                    |
-| GET    | `/admin/users`                   | Search/filter users                                                |
-| GET    | `/admin/reports/progress`        | Exportable progress report                                         |
-| POST   | `/admin/notifications/broadcast` | Bulk WhatsApp/SMS                                                  |
-| POST   | `/admin/lessons/dispatch`        | Manual lesson push (Gate 2; prod requires `x-lesson-dispatch-key`) |
+| Method | Endpoint                         | Description                                                                                   |
+| ------ | -------------------------------- | --------------------------------------------------------------------------------------------- |
+| CRUD   | `/admin/courses`                 | Course management                                                                             |
+| CRUD   | `/admin/lessons`                 | Lesson content & schedule                                                                     |
+| PATCH  | `/admin/lessons/:id`             | Patch title/body (body change → draft)                                                        |
+| POST   | `/admin/lessons/:id/publish`     | Publish draft → runtime delivery (word-count validation)                                      |
+| POST   | `/admin/lessons/:id/preview`     | Preview USSD/WA render                                                                        |
+| CRUD   | `/admin/channel-providers`       | Provider config & failover                                                                    |
+| CRUD   | `/admin/message-templates`       | Logical → provider template map                                                               |
+| CRUD   | `/admin/quizzes`                 | Quiz questions                                                                                |
+| PATCH  | `/admin/quizzes/questions/:id`   | Patch quiz question prompt/options                                                            |
+| GET    | `/admin/quizzes/blocked`         | Learners blocked after 2 quiz fails (TC-09)                                                   |
+| POST   | `/admin/quizzes/blocked/notify`  | Stub remediation notify → outbox                                                              |
+| GET    | `/admin/assignments`             | Submitted DONE assignments (filter course/week)                                               |
+| GET    | `/admin/users`                   | Search/filter users                                                                           |
+| GET    | `/admin/reports/progress`        | Exportable progress report                                                                    |
+| POST   | `/admin/notifications/broadcast` | Bulk WhatsApp/SMS                                                                             |
+| POST   | `/admin/lessons/dispatch`        | Manual lesson push (Gate 2; prod requires `x-lesson-dispatch-key`)                            |
+| —      | `/admin/*` (all)                 | **S8-02:** Bearer access JWT with `role=admin` (from `users.user_type`); learner tokens → 403 |
 
 ## Health
 

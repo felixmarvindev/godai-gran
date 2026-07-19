@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { setAccessToken, setDispatchKey } from "@/lib/session";
+import { assertAdminAccessToken, setAccessToken, setDispatchKey } from "@/lib/session";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -38,10 +38,18 @@ export default function LoginPage() {
     setError(null);
     setBusy(true);
     try {
-      const res = await apiFetch<{ token: string }>("/v1/auth/verify-otp", {
+      const res = await apiFetch<{
+        token: string;
+        purpose?: string;
+        role?: string;
+      }>("/v1/auth/verify-otp", {
         method: "POST",
         body: JSON.stringify({ msisdn, otp }),
       });
+      if (res.purpose !== "access" || res.role !== "admin") {
+        throw new Error("Admin role required. Sign in with an admin userType account.");
+      }
+      assertAdminAccessToken(res.token);
       setAccessToken(res.token);
       setDispatchKey(dispatchKey);
       router.push("/");
@@ -58,6 +66,12 @@ export default function LoginPage() {
       setError("Paste an access JWT");
       return;
     }
+    try {
+      assertAdminAccessToken(pasteToken.trim());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Invalid admin token");
+      return;
+    }
     setAccessToken(pasteToken.trim());
     setDispatchKey(dispatchKey);
     router.push("/");
@@ -68,7 +82,8 @@ export default function LoginPage() {
       <div className="w-full max-w-md border border-stone-200 bg-white p-8 shadow-sm">
         <h1 className="text-2xl font-semibold tracking-tight text-emerald-900">GRAN Admin</h1>
         <p className="mt-1 text-sm text-stone-500">
-          Sign in with a registered MSISDN (dev OTP) or paste an access token.
+          Sign in with an <span className="font-medium text-stone-700">admin</span> MSISDN (dev OTP)
+          or paste an admin access token.
         </p>
 
         <div className="mt-6 space-y-3">

@@ -59,7 +59,7 @@ S8-01 INDEX + exit stub
 ### S8-02 — Admin role + RBAC middleware (OQ-21)
 
 - **Epic:** E-23
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -67,6 +67,7 @@ S8-01 INDEX + exit stub
 - **Depends on:** S1-04, S1-09
 - **Spec refs:** OQ-21; `middleware/admin-access.ts`; `users.user_type` enum (admin already present)
 - **Done when:** Access JWTs carry a role claim derived from `users.user_type`; new `requireAdminRole` middleware guards all `/v1/admin/*` routes (dispatch key remains as second factor in prod); admin-web login rejects non-admin users; integration test proves a learner token gets 403
+- **Signed:** 2026-07-19
 
 ### S8-03 — Lock down `GET /v1/users/:msisdn`
 

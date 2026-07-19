@@ -47,7 +47,12 @@ describe("GET /v1/admin/assignments (S6-10)", () => {
     } as unknown as PrismaClient;
 
     const jwtService = {
-      verifyToken: vi.fn().mockResolvedValue({ sub: "admin-1", purpose: "access" }),
+      verifyToken: vi.fn().mockResolvedValue({
+        sub: "admin-1",
+        purpose: "access",
+        msisdn: "+254700000099",
+        role: "admin",
+      }),
     } as unknown as JwtService;
 
     const res = await request(buildApp(prisma, jwtService))

@@ -77,6 +77,8 @@ curl -X POST http://localhost:3000/v1/admin/lessons/dispatch \
 # Production also: -H "x-lesson-dispatch-key: $LESSON_DISPATCH_KEY"
 ```
 
+**S8-02 admin RBAC:** `$ACCESS_JWT` must be an **access** token with `role=admin` (set `users.user_type = admin` for that MSISDN, then re-verify OTP). Learner tokens receive **403**. Tokens issued before S8-02 lack `role` and must be re-issued (re-login). Admin-web login rejects non-admin accounts.
+
 **Automated Gate 2 / TC-03–05 / TC-19** (Postgres seeded):
 
 ```bash

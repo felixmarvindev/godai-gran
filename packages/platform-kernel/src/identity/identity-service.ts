@@ -45,7 +45,7 @@ export class IdentityService {
 
     const user = await this.prisma.user.findUnique({ where: { msisdn } });
     if (user) {
-      return this.jwtService.issueAccessToken(user.id, msisdn);
+      return this.jwtService.issueAccessToken(user.id, msisdn, user.userType);
     }
     return this.jwtService.issueRegistrationToken(msisdn);
   }

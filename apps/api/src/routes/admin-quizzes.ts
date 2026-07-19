@@ -5,7 +5,7 @@ import { QuizAttemptRepository, QuizRepository } from "@godai/gran";
 import type { JwtService } from "@godai/platform-kernel";
 import { NotFoundError, ValidationError } from "@godai/platform-kernel";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
-import { requireAdminDispatchKey } from "../middleware/admin-access.js";
+import { requireAdminDispatchKey, requireAdminRole } from "../middleware/admin-access.js";
 import {
   buildWeekBlockedStubMessage,
   notifyWeekBlockedStub,
@@ -50,10 +50,11 @@ export function createAdminQuizzesRouter(deps: {
     nodeEnv: deps.nodeEnv,
     dispatchKey: deps.dispatchKey,
   });
+  const admin = [auth, requireAccessToken, requireAdminRole, gate] as const;
   const attempts = new QuizAttemptRepository(deps.prisma);
   const quizzes = new QuizRepository(deps.prisma);
 
-  router.get("/blocked", auth, requireAccessToken, gate, async (req, res, next) => {
+  router.get("/blocked", ...admin, async (req, res, next) => {
     try {
       const query = listQuerySchema.parse(req.query);
       const blocked = await attempts.listBlockedLearners({
@@ -87,7 +88,7 @@ export function createAdminQuizzesRouter(deps: {
     }
   });
 
-  router.post("/blocked/notify", auth, requireAccessToken, gate, async (req, res, next) => {
+  router.post("/blocked/notify", ...admin, async (req, res, next) => {
     try {
       const body = notifyBodySchema.parse(req.body ?? {});
       if (!body.all && !body.userId) {
@@ -122,7 +123,7 @@ export function createAdminQuizzesRouter(deps: {
     }
   });
 
-  router.patch("/questions/:questionId", auth, requireAccessToken, gate, async (req, res, next) => {
+  router.patch("/questions/:questionId", ...admin, async (req, res, next) => {
     try {
       const questionId = String(req.params.questionId);
       const body = patchQuestionSchema.parse(req.body ?? {});

@@ -31,3 +31,26 @@ export function clearSession(): void {
   clearAccessToken();
   window.localStorage.removeItem(DISPATCH_KEY);
 }
+
+/** Decode JWT payload (no verify — API enforces). Used for login UX gate. */
+export function readTokenClaims(token: string): {
+  purpose?: string;
+  role?: string;
+} | null {
+  const parts = token.split(".");
+  if (parts.length < 2 || !parts[1]) return null;
+  try {
+    const json = atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"));
+    return JSON.parse(json) as { purpose?: string; role?: string };
+  } catch {
+    return null;
+  }
+}
+
+/** Admin console accepts only access JWTs with role=admin. */
+export function assertAdminAccessToken(token: string): void {
+  const claims = readTokenClaims(token);
+  if (!claims || claims.purpose !== "access" || claims.role !== "admin") {
+    throw new Error("Admin role required. Sign in with an admin userType account.");
+  }
+}

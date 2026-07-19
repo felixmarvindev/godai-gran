@@ -3,15 +3,40 @@ import { UnauthorizedError } from "../errors.js";
 
 export type TokenPurpose = "access" | "registration";
 
+/** Mirrors Prisma `UserType` — carried on access JWTs as `role`. */
+export type UserRole = "smallholder" | "commercial" | "agri_youth" | "field_agent" | "admin";
+
+export const ADMIN_ROLE: UserRole = "admin";
+
+const USER_ROLES: readonly UserRole[] = [
+  "smallholder",
+  "commercial",
+  "agri_youth",
+  "field_agent",
+  "admin",
+] as const;
+
+export function isUserRole(value: unknown): value is UserRole {
+  return typeof value === "string" && (USER_ROLES as readonly string[]).includes(value);
+}
+
+export function isAdminRole(role: UserRole | undefined): boolean {
+  return role === ADMIN_ROLE;
+}
+
 export interface AuthTokenPayload {
   sub: string;
   msisdn: string;
   purpose: TokenPurpose;
+  /** Present on access tokens; derived from `users.user_type`. */
+  role?: UserRole;
 }
 
 export interface AuthTokenResult {
   token: string;
   expiresIn: number;
+  purpose: TokenPurpose;
+  role?: UserRole;
 }
 
 const ACCESS_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -24,12 +49,20 @@ export class JwtService {
     this.secret = new TextEncoder().encode(jwtSecret);
   }
 
-  async issueAccessToken(userId: string, msisdn: string): Promise<AuthTokenResult> {
-    return this.sign({ sub: userId, msisdn, purpose: "access" }, ACCESS_TTL_SECONDS);
+  async issueAccessToken(userId: string, msisdn: string, role: UserRole): Promise<AuthTokenResult> {
+    const result = await this.sign(
+      { sub: userId, msisdn, purpose: "access", role },
+      ACCESS_TTL_SECONDS
+    );
+    return { ...result, purpose: "access", role };
   }
 
   async issueRegistrationToken(msisdn: string): Promise<AuthTokenResult> {
-    return this.sign({ sub: msisdn, msisdn, purpose: "registration" }, REGISTRATION_TTL_SECONDS);
+    const result = await this.sign(
+      { sub: msisdn, msisdn, purpose: "registration" },
+      REGISTRATION_TTL_SECONDS
+    );
+    return { ...result, purpose: "registration" };
   }
 
   async verifyToken(token: string): Promise<AuthTokenPayload> {
@@ -46,6 +79,13 @@ export class JwtService {
         throw new UnauthorizedError("Invalid token purpose");
       }
 
+      if (purpose === "access") {
+        if (!isUserRole(payload.role)) {
+          throw new UnauthorizedError("Invalid token claims");
+        }
+        return { sub, msisdn, purpose, role: payload.role };
+      }
+
       return { sub, msisdn, purpose };
     } catch (error) {
       if (error instanceof UnauthorizedError) {
@@ -58,11 +98,16 @@ export class JwtService {
   private async sign(
     payload: AuthTokenPayload,
     expiresInSeconds: number
-  ): Promise<AuthTokenResult> {
-    const token = await new SignJWT({
+  ): Promise<{ token: string; expiresIn: number }> {
+    const claims: Record<string, string> = {
       msisdn: payload.msisdn,
       purpose: payload.purpose,
-    })
+    };
+    if (payload.role !== undefined) {
+      claims.role = payload.role;
+    }
+
+    const token = await new SignJWT(claims)
       .setProtectedHeader({ alg: "HS256" })
       .setSubject(payload.sub)
       .setIssuedAt()

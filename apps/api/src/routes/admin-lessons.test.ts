@@ -38,6 +38,7 @@ describe("createAdminLessonsRouter production gate", () => {
         sub: "user-1",
         purpose: "access",
         msisdn: "+254700000001",
+        role: "admin",
       }),
     } as unknown as JwtService;
 
@@ -98,7 +99,12 @@ describe("admin lesson patch + publish (S6-12)", () => {
     } as unknown as PrismaClient;
 
     const jwtService = {
-      verifyToken: vi.fn().mockResolvedValue({ sub: "admin-1", purpose: "access" }),
+      verifyToken: vi.fn().mockResolvedValue({
+        sub: "admin-1",
+        purpose: "access",
+        msisdn: "+254700000099",
+        role: "admin",
+      }),
     } as unknown as JwtService;
 
     const app = express();

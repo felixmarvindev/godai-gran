@@ -28,7 +28,12 @@ describe("admin quizzes blocked + question patch (S6-11/S6-12)", () => {
   const questionId = "44444444-4444-4444-4444-444444444444";
 
   const jwtService = {
-    verifyToken: vi.fn().mockResolvedValue({ sub: "admin-1", purpose: "access" }),
+    verifyToken: vi.fn().mockResolvedValue({
+      sub: "admin-1",
+      purpose: "access",
+      msisdn: "+254700000099",
+      role: "admin",
+    }),
   } as unknown as JwtService;
 
   it("lists blocked learners", async () => {

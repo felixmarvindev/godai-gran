@@ -4,7 +4,7 @@ import type { PrismaClient } from "@prisma/client";
 import { AssignmentRepository } from "@godai/gran";
 import type { JwtService } from "@godai/platform-kernel";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
-import { requireAdminDispatchKey } from "../middleware/admin-access.js";
+import { requireAdminDispatchKey, requireAdminRole } from "../middleware/admin-access.js";
 
 const querySchema = z.object({
   courseId: z.string().uuid().optional(),
@@ -27,9 +27,10 @@ export function createAdminAssignmentsRouter(deps: {
     nodeEnv: deps.nodeEnv,
     dispatchKey: deps.dispatchKey,
   });
+  const admin = [auth, requireAccessToken, requireAdminRole, gate] as const;
   const assignments = new AssignmentRepository(deps.prisma);
 
-  router.get("/", auth, requireAccessToken, gate, async (req, res, next) => {
+  router.get("/", ...admin, async (req, res, next) => {
     try {
       const query = querySchema.parse(req.query);
       const rows = await assignments.listSubmitted({

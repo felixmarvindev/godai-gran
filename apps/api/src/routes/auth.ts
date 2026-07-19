@@ -22,7 +22,12 @@ export function createAuthRouter(identity: IdentityService): Router {
     try {
       const body = verifyOtpSchema.parse(req.body);
       const token = await identity.verifyOtp(body.msisdn, body.otp);
-      res.json({ token: token.token, expiresIn: token.expiresIn });
+      res.json({
+        token: token.token,
+        expiresIn: token.expiresIn,
+        purpose: token.purpose,
+        ...(token.role !== undefined ? { role: token.role } : {}),
+      });
     } catch (error) {
       next(error);
     }
