@@ -26,15 +26,17 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 
 ## Auth & users
 
-| Method | Endpoint                    | Description                                                          |
-| ------ | --------------------------- | -------------------------------------------------------------------- |
-| POST   | `/auth/send-otp`            | Send OTP to MSISDN                                                   |
-| POST   | `/auth/verify-otp`          | Verify OTP; return JWT                                               |
-| POST   | `/users/register`           | Complete registration                                                |
-| GET    | `/users/:msisdn`            | Profile by MSISDN — **S8-03:** access JWT; self or `role=admin` only |
-| GET    | `/admin/users/:id/consents` | Consent ledger — **S8-05:** admin role                               |
-| PATCH  | `/users/:id`                | Update profile (progressive profiling)                               |
-| PATCH  | `/users/:id/msisdn`         | Admin — MSISDN change after agent vouch (see ADR-002)                |
+| Method | Endpoint                    | Description                                                                     |
+| ------ | --------------------------- | ------------------------------------------------------------------------------- |
+| POST   | `/auth/send-otp`            | Send OTP to MSISDN                                                              |
+| POST   | `/auth/verify-otp`          | Verify OTP; return JWT                                                          |
+| POST   | `/users/register`           | Complete registration                                                           |
+| GET    | `/users/:msisdn`            | Profile by MSISDN — **S8-03:** access JWT; self or `role=admin` only            |
+| GET    | `/admin/users`              | Paginated learners list — **S8-09:** admin role; filter county/status/enrolment |
+| GET    | `/admin/users/:id`          | Learner drill-in (enrolment, progress, consents) — **S8-09**                    |
+| GET    | `/admin/users/:id/consents` | Consent ledger — **S8-05:** admin role                                          |
+| PATCH  | `/users/:id`                | Update profile (progressive profiling)                                          |
+| PATCH  | `/users/:id/msisdn`         | Admin — MSISDN change after agent vouch (see ADR-002)                           |
 
 ## Courses & lessons
 
@@ -81,7 +83,8 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 | GET    | `/admin/quizzes/blocked`         | Learners blocked after 2 quiz fails (TC-09)                                                   |
 | POST   | `/admin/quizzes/blocked/notify`  | Stub remediation notify → outbox                                                              |
 | GET    | `/admin/assignments`             | Submitted DONE assignments (filter course/week)                                               |
-| GET    | `/admin/users`                   | Search/filter users                                                                           |
+| GET    | `/admin/users`                   | Paginated learners (filter county/status/enrolment) — **S8-09**                               |
+| GET    | `/admin/users/:id`               | Learner detail (enrolments, progress, consents) — **S8-09**                                   |
 | GET    | `/admin/reports/progress`        | Exportable progress report                                                                    |
 | POST   | `/admin/notifications/broadcast` | Bulk WhatsApp/SMS                                                                             |
 | POST   | `/admin/lessons/dispatch`        | Manual lesson push (Gate 2; prod requires `x-lesson-dispatch-key`)                            |

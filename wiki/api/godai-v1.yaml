@@ -295,6 +295,106 @@ paths:
         "200":
           description: Acknowledged
 
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: List learners (paginated)
+      description: |
+        Admin-only paginated learner list (excludes userType=admin).
+        Filters: q (name/msisdn), countyId, status, enrolmentStatus.
+      operationId: adminListUsers
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: countyId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, paused, suspended]
+        - name: enrolmentStatus
+          in: query
+          schema:
+            type: string
+            enum: [active, paused, completed, failed, none]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+        - name: x-lesson-dispatch-key
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated learners
+        "401":
+          description: Unauthorized
+        "403":
+          description: Admin role required
+
+  /admin/users/{userId}:
+    get:
+      tags: [Admin]
+      summary: Learner detail (enrolment, progress, consents)
+      operationId: adminGetUser
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: x-lesson-dispatch-key
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Learner detail
+        "404":
+          description: User not found
+
+  /admin/users/{userId}/consents:
+    get:
+      tags: [Admin]
+      summary: Consent ledger for a learner
+      operationId: adminGetUserConsents
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Consent rows
+        "404":
+          description: User not found
+
   /admin/courses:
     get:
       tags: [Admin]

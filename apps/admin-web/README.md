@@ -33,14 +33,14 @@ Browser calls `/backend/*`, which Next rewrites to `GRAN_API_URL` (avoids CORS).
 
 ## Modules
 
-| Area         | Status                             |
-| ------------ | ---------------------------------- |
-| Assignments  | Live — `GET /v1/admin/assignments` |
-| Lessons      | Stub UI (API exists)               |
-| Quizzes      | Stub UI (API exists)               |
-| Learners     | Stub — needs `GET /v1/admin/users` |
-| Certificates | Stub UI                            |
-| Outbox       | Stub — needs outbox list API       |
+| Area         | Status                                  |
+| ------------ | --------------------------------------- |
+| Assignments  | Live — `GET /v1/admin/assignments`      |
+| Lessons      | Stub UI (API exists)                    |
+| Quizzes      | Stub UI (API exists)                    |
+| Learners     | Live — `GET /v1/admin/users` (+ detail) |
+| Certificates | Stub UI                                 |
+| Outbox       | Stub — needs outbox list API            |
 
 ## Build
 

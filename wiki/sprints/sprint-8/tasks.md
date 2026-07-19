@@ -155,7 +155,7 @@ S8-01 INDEX + exit stub
 ### S8-09 — `GET /v1/admin/users` + Learners UI
 
 - **Epic:** E-25
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend + Frontend
 - **Size:** M
 - **Priority:** P1
@@ -163,6 +163,8 @@ S8-01 INDEX + exit stub
 - **Depends on:** S8-02
 - **Spec refs:** B-10; STATE next actions; admin-web `/learners` stub
 - **Done when:** Paginated learners list API (filter by county, status, enrolment) behind admin role; `/learners` page renders live data with per-learner drill-in (enrolment, progress, consents); OpenAPI updated
+- **Signed:** 2026-07-19
+- **Notes:** `GET /v1/admin/users` + `GET /v1/admin/users/:id`; admin-web Learners page live
 
 ### S8-10 — Outbox / DLQ admin API + triage UI
 

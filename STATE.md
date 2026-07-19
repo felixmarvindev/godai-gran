@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprints 8–10 scoped)
 - **Active sprint:** Sprint 8 — Foundations & Trust (`wiki/sprints/sprint-8/tasks.md`); Sprint 7 content/Meta workstreams continue in parallel
 - **Last updated:** 2026-07-19
-- **Last agent:** Cursor — S8-08 domain event persistence
+- **Last agent:** Cursor — S8-09 Learners admin list + UI
 
 ## Completed
 
@@ -141,6 +141,7 @@
 - [x] **S8-06** — Keyword replies via WA outbox (`wa-keyword:…` idempotency) + flush; `test:keywords` includes outbound
 - [x] **S8-07** — Week-blocked real WA/SMS notify (`notifyWeekBlocked`) + flush; stub channel removed
 - [x] **S8-08** — Domain events persisted to `audit_events` (catalog envelope + correlation id)
+- [x] **S8-09** — `GET /v1/admin/users` (+ detail) and admin-web Learners page
 
 ## In Progress
 
@@ -229,6 +230,36 @@
 | 2026-07-19 | **Next-evolution track adopted** — Sprints 8–10 scoped from innovation analysis; deferred S7-07–S7-13 resume in Sprint 10; B-11–B-15 added | Innovation analysis (canvas 2026-07-19); enablers (RBAC, consent, PII encryption, event spine) sequenced before features |
 | 2026-07-19 | **Phase 1 WhatsApp = WasenderAPI** (`WHATSAPP_PROVIDER=wasender` default); Meta stays behind `WhatsAppSender` for later cutover | Free-form text unblocks pilot without Meta template gate; no vendor lock-in |
 | 2026-07-19 | **OQ-21 closed** — custom JWT with `role` claim for admin CMS (Clerk deferred) | Phase 1 simplicity; `users.user_type=admin` is source of truth |
+
+### Session 2026-07-19 (S8-09 Learners admin)
+
+**Agent:** Cursor
+
+**Worked on:** S8-09 GET /v1/admin/users + Learners UI
+
+**Completed:**
+
+- [x] Paginated list + detail APIs (county/status/enrolment filters)
+- [x] admin-web `/learners` live list + drill-in
+- [x] OpenAPI + api-spec updated
+
+**In progress:**
+
+- [ ] S8-10 Outbox/DLQ admin
+
+**Blockers:**
+
+- None
+
+**Next actions:**
+
+1. S8-10
+
+**Decisions (if any):**
+
+| Date       | Decision                                    | Rationale                |
+| ---------- | ------------------------------------------- | ------------------------ |
+| 2026-07-19 | Exclude `userType=admin` from learners list | Keep ops console focused |
 
 ### Session 2026-07-19 (S8-08 domain events)
 

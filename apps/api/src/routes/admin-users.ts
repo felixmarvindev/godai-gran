@@ -1,12 +1,24 @@
 import { Router } from "express";
-import type { PrismaClient } from "@prisma/client";
+import { z } from "zod";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import type { JwtService } from "@godai/platform-kernel";
 import { NotFoundError } from "@godai/platform-kernel";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
 import { requireAdminDispatchKey, requireAdminRole } from "../middleware/admin-access.js";
 
+const listQuerySchema = z.object({
+  q: z.string().trim().min(1).max(100).optional(),
+  countyId: z.coerce.number().int().positive().optional(),
+  status: z.enum(["active", "paused", "suspended"]).optional(),
+  enrolmentStatus: z.enum(["active", "paused", "completed", "failed", "none"]).optional(),
+  page: z.coerce.number().int().min(1).optional().default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).optional().default(25),
+});
+
 /**
- * Admin user consent ledger (S8-05).
+ * Admin learners: list + detail + consent ledger (S8-05 / S8-09).
+ * GET /v1/admin/users
+ * GET /v1/admin/users/:userId
  * GET /v1/admin/users/:userId/consents
  */
 export function createAdminUsersRouter(deps: {
@@ -23,9 +35,105 @@ export function createAdminUsersRouter(deps: {
   });
   const admin = [auth, requireAccessToken, requireAdminRole, gate] as const;
 
+  router.get("/", ...admin, async (req, res, next) => {
+    try {
+      const query = listQuerySchema.parse(req.query);
+      const where: Prisma.UserWhereInput = {
+        userType: { not: "admin" },
+      };
+
+      if (query.status) {
+        where.status = query.status;
+      }
+      if (query.countyId) {
+        where.countyId = query.countyId;
+      }
+      if (query.q) {
+        where.OR = [
+          { fullName: { contains: query.q, mode: "insensitive" } },
+          { msisdn: { contains: query.q } },
+        ];
+      }
+      if (query.enrolmentStatus === "none") {
+        where.enrolments = { none: {} };
+      } else if (query.enrolmentStatus) {
+        where.enrolments = { some: { status: query.enrolmentStatus } };
+      }
+
+      const skip = (query.page - 1) * query.pageSize;
+      const [total, users] = await Promise.all([
+        deps.prisma.user.count({ where }),
+        deps.prisma.user.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          skip,
+          take: query.pageSize,
+          select: {
+            id: true,
+            msisdn: true,
+            fullName: true,
+            userType: true,
+            status: true,
+            whatsappOptedIn: true,
+            registrationChannel: true,
+            countyId: true,
+            createdAt: true,
+            county: { select: { id: true, name: true } },
+            enrolments: {
+              where: { status: "active" },
+              take: 1,
+              orderBy: { createdAt: "desc" },
+              select: {
+                id: true,
+                status: true,
+                courseId: true,
+                currentWeek: true,
+                currentLesson: true,
+                course: { select: { title: true } },
+              },
+            },
+          },
+        }),
+      ]);
+
+      res.json({
+        page: query.page,
+        pageSize: query.pageSize,
+        total,
+        users: users.map((u) => {
+          const enrolment = u.enrolments[0] ?? null;
+          return {
+            id: u.id,
+            msisdn: u.msisdn,
+            fullName: u.fullName,
+            userType: u.userType,
+            status: u.status,
+            whatsappOptedIn: u.whatsappOptedIn,
+            registrationChannel: u.registrationChannel,
+            countyId: u.countyId,
+            countyName: u.county?.name ?? null,
+            createdAt: u.createdAt.toISOString(),
+            activeEnrolment: enrolment
+              ? {
+                  id: enrolment.id,
+                  status: enrolment.status,
+                  courseId: enrolment.courseId,
+                  courseTitle: enrolment.course.title,
+                  currentWeek: enrolment.currentWeek,
+                  currentLesson: enrolment.currentLesson,
+                }
+              : null,
+          };
+        }),
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   router.get("/:userId/consents", ...admin, async (req, res, next) => {
     try {
-      const userId = req.params.userId;
+      const userId = String(req.params.userId);
       const user = await deps.prisma.user.findUnique({
         where: { id: userId },
         select: { id: true },
@@ -54,6 +162,130 @@ export function createAdminUsersRouter(deps: {
           policyVersion: c.policyVersion,
           channel: c.channel,
           grantedAt: c.grantedAt.toISOString(),
+        })),
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get("/:userId", ...admin, async (req, res, next) => {
+    try {
+      const userId = String(req.params.userId);
+      const user = await deps.prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+          id: true,
+          msisdn: true,
+          fullName: true,
+          userType: true,
+          status: true,
+          whatsappOptedIn: true,
+          isVerified: true,
+          registrationChannel: true,
+          countyId: true,
+          subcountyId: true,
+          wardId: true,
+          createdAt: true,
+          county: { select: { id: true, name: true } },
+          subcounty: { select: { id: true, name: true } },
+          ward: { select: { id: true, name: true } },
+          enrolments: {
+            orderBy: { createdAt: "desc" },
+            select: {
+              id: true,
+              status: true,
+              courseId: true,
+              currentWeek: true,
+              currentLesson: true,
+              createdAt: true,
+              updatedAt: true,
+              course: { select: { id: true, title: true, slug: true } },
+            },
+          },
+          consentLogs: {
+            orderBy: { grantedAt: "asc" },
+            select: {
+              id: true,
+              consentType: true,
+              policyVersion: true,
+              channel: true,
+              grantedAt: true,
+            },
+          },
+        },
+      });
+      if (!user) {
+        throw new NotFoundError("User not found");
+      }
+
+      const [lessonsDelivered, lessonsConfirmed, quizAttempts, certificates] = await Promise.all([
+        deps.prisma.lessonLog.count({
+          where: { userId, deliveredAt: { not: null } },
+        }),
+        deps.prisma.lessonLog.count({
+          where: { userId, readConfirmedAt: { not: null } },
+        }),
+        deps.prisma.quizAttempt.count({ where: { userId } }),
+        deps.prisma.certificate.findMany({
+          where: { userId },
+          select: {
+            id: true,
+            certificateCode: true,
+            courseId: true,
+            issuedAt: true,
+            course: { select: { title: true } },
+          },
+        }),
+      ]);
+
+      res.json({
+        user: {
+          id: user.id,
+          msisdn: user.msisdn,
+          fullName: user.fullName,
+          userType: user.userType,
+          status: user.status,
+          whatsappOptedIn: user.whatsappOptedIn,
+          isVerified: user.isVerified,
+          registrationChannel: user.registrationChannel,
+          countyId: user.countyId,
+          countyName: user.county?.name ?? null,
+          subcountyId: user.subcountyId,
+          subcountyName: user.subcounty?.name ?? null,
+          wardId: user.wardId,
+          wardName: user.ward?.name ?? null,
+          createdAt: user.createdAt.toISOString(),
+        },
+        enrolments: user.enrolments.map((e) => ({
+          id: e.id,
+          status: e.status,
+          courseId: e.courseId,
+          courseTitle: e.course.title,
+          courseSlug: e.course.slug,
+          currentWeek: e.currentWeek,
+          currentLesson: e.currentLesson,
+          createdAt: e.createdAt.toISOString(),
+          updatedAt: e.updatedAt.toISOString(),
+        })),
+        progress: {
+          lessonsDelivered,
+          lessonsConfirmed,
+          quizAttempts,
+        },
+        consents: user.consentLogs.map((c) => ({
+          id: c.id,
+          consentType: c.consentType,
+          policyVersion: c.policyVersion,
+          channel: c.channel,
+          grantedAt: c.grantedAt.toISOString(),
+        })),
+        certificates: certificates.map((c) => ({
+          id: c.id,
+          certificateCode: c.certificateCode,
+          courseId: c.courseId,
+          courseTitle: c.course.title,
+          issuedAt: c.issuedAt.toISOString(),
         })),
       });
     } catch (error) {
