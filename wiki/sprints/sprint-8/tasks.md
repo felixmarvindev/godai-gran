@@ -169,7 +169,7 @@ S8-01 INDEX + exit stub
 ### S8-10 — Outbox / DLQ admin API + triage UI
 
 - **Epic:** E-25
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend + Frontend
 - **Size:** M
 - **Priority:** P1
@@ -177,6 +177,8 @@ S8-01 INDEX + exit stub
 - **Depends on:** S8-02
 - **Spec refs:** `notification_outbox` (status/attempts); `notification_dlq` (write-only today); observability.md DLQ metric
 - **Done when:** List/filter APIs for outbox + DLQ; retry action re-enqueues a DLQ row idempotently; `/outbox` page live with status counts; failed sends no longer invisible
+- **Signed:** 2026-07-19
+- **Notes:** `dlq-retry:{dlqId}` idempotency; status counts on list response
 
 ### S8-11 — Admin Lessons + Quizzes pages wired
 

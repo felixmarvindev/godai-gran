@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprints 8–10 scoped)
 - **Active sprint:** Sprint 8 — Foundations & Trust (`wiki/sprints/sprint-8/tasks.md`); Sprint 7 content/Meta workstreams continue in parallel
 - **Last updated:** 2026-07-19
-- **Last agent:** Cursor — S8-09 Learners admin list + UI
+- **Last agent:** Cursor — S8-10 Outbox/DLQ admin triage
 
 ## Completed
 
@@ -142,6 +142,7 @@
 - [x] **S8-07** — Week-blocked real WA/SMS notify (`notifyWeekBlocked`) + flush; stub channel removed
 - [x] **S8-08** — Domain events persisted to `audit_events` (catalog envelope + correlation id)
 - [x] **S8-09** — `GET /v1/admin/users` (+ detail) and admin-web Learners page
+- [x] **S8-10** — Outbox/DLQ list + idempotent retry; `/outbox` triage UI
 
 ## In Progress
 
@@ -230,6 +231,36 @@
 | 2026-07-19 | **Next-evolution track adopted** — Sprints 8–10 scoped from innovation analysis; deferred S7-07–S7-13 resume in Sprint 10; B-11–B-15 added | Innovation analysis (canvas 2026-07-19); enablers (RBAC, consent, PII encryption, event spine) sequenced before features |
 | 2026-07-19 | **Phase 1 WhatsApp = WasenderAPI** (`WHATSAPP_PROVIDER=wasender` default); Meta stays behind `WhatsAppSender` for later cutover | Free-form text unblocks pilot without Meta template gate; no vendor lock-in |
 | 2026-07-19 | **OQ-21 closed** — custom JWT with `role` claim for admin CMS (Clerk deferred) | Phase 1 simplicity; `users.user_type=admin` is source of truth |
+
+### Session 2026-07-19 (S8-10 Outbox/DLQ)
+
+**Agent:** Cursor
+
+**Worked on:** S8-10 Outbox / DLQ admin API + triage UI
+
+**Completed:**
+
+- [x] `GET /v1/admin/outbox` (+ counts), `GET …/dlq`, `POST …/dlq/:id/retry`
+- [x] admin-web `/outbox` live with status counts + Retry
+- [x] OpenAPI + api-spec updated
+
+**In progress:**
+
+- [ ] S8-11 Lessons + Quizzes admin pages
+
+**Blockers:**
+
+- None
+
+**Next actions:**
+
+1. S8-11
+
+**Decisions (if any):**
+
+| Date       | Decision                                 | Rationale                         |
+| ---------- | ---------------------------------------- | --------------------------------- |
+| 2026-07-19 | Retry via new outbox `dlq-retry:{dlqId}` | Idempotent; preserves DLQ history |
 
 ### Session 2026-07-19 (S8-09 Learners admin)
 

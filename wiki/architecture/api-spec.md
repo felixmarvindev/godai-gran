@@ -85,6 +85,9 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 | GET    | `/admin/assignments`             | Submitted DONE assignments (filter course/week)                                               |
 | GET    | `/admin/users`                   | Paginated learners (filter county/status/enrolment) — **S8-09**                               |
 | GET    | `/admin/users/:id`               | Learner detail (enrolments, progress, consents) — **S8-09**                                   |
+| GET    | `/admin/outbox`                  | Notification outbox list + status counts — **S8-10**                                          |
+| GET    | `/admin/outbox/dlq`              | DLQ list — **S8-10**                                                                          |
+| POST   | `/admin/outbox/dlq/:id/retry`    | Idempotent DLQ retry (`dlq-retry:{id}`) — **S8-10**                                           |
 | GET    | `/admin/reports/progress`        | Exportable progress report                                                                    |
 | POST   | `/admin/notifications/broadcast` | Bulk WhatsApp/SMS                                                                             |
 | POST   | `/admin/lessons/dispatch`        | Manual lesson push (Gate 2; prod requires `x-lesson-dispatch-key`)                            |

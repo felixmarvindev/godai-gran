@@ -395,6 +395,89 @@ paths:
         "404":
           description: User not found
 
+  /admin/outbox:
+    get:
+      tags: [Admin]
+      summary: List notification outbox (paginated) with status counts
+      description: |
+        Admin-only outbox browser. Returns global status counts plus filtered page.
+      operationId: adminListOutbox
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, sent, failed]
+        - name: channel
+          in: query
+          schema:
+            type: string
+            enum: [sms, whatsapp, ussd]
+        - name: msisdn
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 25
+      responses:
+        "200":
+          description: Outbox page + counts
+
+  /admin/outbox/dlq:
+    get:
+      tags: [Admin]
+      summary: List notification DLQ
+      operationId: adminListDlq
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 25
+      responses:
+        "200":
+          description: DLQ page
+
+  /admin/outbox/dlq/{dlqId}/retry:
+    post:
+      tags: [Admin]
+      summary: Retry a DLQ entry (idempotent re-enqueue)
+      description: |
+        Creates outbox row with idempotency key `dlq-retry:{dlqId}` and flushes immediately.
+        Repeat calls return already_retried.
+      operationId: adminRetryDlq
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: dlqId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Retry result
+        "404":
+          description: DLQ entry not found
+
   /admin/courses:
     get:
       tags: [Admin]
