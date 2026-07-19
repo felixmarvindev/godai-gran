@@ -6,6 +6,7 @@ import {
   JOB_TYPE_REMIND_QUIZ_USER,
   JOB_TYPE_SCAN_LESSON_REMINDERS,
   JOB_TYPE_SCAN_QUIZ_REMINDERS,
+  JOB_TYPE_SCORE_ENGAGEMENT_RISK,
   QUEUE_NOTIFICATIONS_BULK,
   QUEUE_SCHEDULER_LESSONS,
 } from "./queue-names.js";
@@ -43,8 +44,14 @@ export type RemindQuizForUser = (
   dateKey: string
 ) => Promise<void>;
 
+export type ScoreAllEngagementRisk = () => Promise<{
+  scored: number;
+  byLevel: Record<string, number>;
+}>;
+
 /**
- * Worker: dispatch_lessons → fan-out push; scan_*_reminders → fan-out remind.
+ * Worker: dispatch_lessons → fan-out push; scan_*_reminders → fan-out remind;
+ * score_engagement_risk → persist nightly risk scores (S9-02).
  * Single handler per queue (MemoryJobQueue / BullMQ).
  */
 export function startLessonDispatchWorker(
@@ -54,6 +61,7 @@ export function startLessonDispatchWorker(
     concurrency?: number;
     listUnconfirmedLessonLogIds?: ListUnconfirmedLessonLogIds;
     listEligibleQuizReminders?: ListEligibleQuizReminders;
+    scoreAllEngagementRisk?: ScoreAllEngagementRisk;
   }
 ): JobWorkerHandle {
   return queue.process(
@@ -79,6 +87,21 @@ export function startLessonDispatchWorker(
         if (!list) return;
         const targets = await list(new Date(payload.cutoffIso));
         await enqueueQuizReminderJobs(queue, targets, payload.dateKey, job.correlationId);
+        return;
+      }
+      if (job.jobType === JOB_TYPE_SCORE_ENGAGEMENT_RISK) {
+        const scoreAll = options?.scoreAllEngagementRisk;
+        if (!scoreAll) return;
+        const result = await scoreAll();
+        console.info(
+          JSON.stringify({
+            level: "info",
+            message: "Engagement risk scores updated",
+            scored: result.scored,
+            byLevel: result.byLevel,
+            correlationId: job.correlationId,
+          })
+        );
       }
     },
     { concurrency: options?.concurrency ?? 2 }

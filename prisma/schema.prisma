@@ -71,6 +71,12 @@ enum EnrolmentStatus {
   failed
 }
 
+enum EngagementRiskLevel {
+  low
+  medium
+  high
+}
+
 enum QuizChannel {
   ussd
   whatsapp
@@ -153,6 +159,7 @@ model User {
   identityRecoveryLogs  IdentityRecoveryLog[] @relation("IdentityRecoveryUser")
   identityRecoveryAgent IdentityRecoveryLog[] @relation("IdentityRecoveryAgent")
   auditEvents           AuditEvent[] @relation("AuditActor")
+  engagementRiskScores  EngagementRiskScore[]
 
   @@map("users")
 }
@@ -296,6 +303,7 @@ model Enrolment {
 
   user   User   @relation(fields: [userId], references: [id])
   course Course @relation(fields: [courseId], references: [id])
+  engagementRiskScore EngagementRiskScore?
 
   @@unique([userId, courseId])
   @@index([userId])
@@ -545,4 +553,26 @@ model AuditEvent {
   @@index([resourceType])
   @@index([resourceId])
   @@map("audit_events")
+}
+
+/** Latest engagement risk score per enrolment (S9-02). */
+model EngagementRiskScore {
+  id           String               @id @default(uuid())
+  enrolmentId  String               @unique @map("enrolment_id")
+  userId       String               @map("user_id")
+  level        EngagementRiskLevel
+  score        Int
+  factorsJson  Json                 @map("factors_json")
+  signalsJson  Json                 @map("signals_json")
+  scoredAt     DateTime             @map("scored_at")
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+
+  enrolment Enrolment @relation(fields: [enrolmentId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([level])
+  @@index([scoredAt])
+  @@map("engagement_risk_scores")
 }

@@ -56,7 +56,7 @@ S9-01 INDEX + exit stub
 ### S9-02 — Engagement risk score service + nightly job
 
 - **Epic:** E-28
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -64,6 +64,7 @@ S9-01 INDEX + exit stub
 - **Depends on:** S8-08, S4-05
 - **Spec refs:** FR-08; lesson_logs confirmation lag; quiz_attempts fails; enrolments pause events; pilot-runbook targets (week-4 retention >50%)
 - **Done when:** Rules-based `EngagementRiskService` scores every active enrolment (confirmation lag, quiz fails, days inactive, pause history) into low/medium/high; nightly scheduler job persists scores; thresholds documented and configurable; unit tests per rule
+- **Signed:** 2026-07-19
 
 ### S9-03 — 14-day re-engagement job (FR-08)
 

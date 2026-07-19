@@ -227,9 +227,13 @@ pdf_url (S3), certificate_code (unique verifiable), issued_at.
 | correlation_id | UUID      |                                         |
 | created_at     | TIMESTAMP | no UPDATE/DELETE                        |
 
-## Table count (Sprint 0 migrations)
+### engagement_risk_scores (S9-02)
 
-**23 tables:** users, locations, verticals, business_profiles, courses, lessons, quizzes, quiz_questions, enrolments, lesson_logs, quiz_attempts, assignments, certificates, channel_providers, message_templates, delivery_attempts, consent_logs, msisdn_history, identity_recovery_logs, webhook_events, notification_outbox, notification_dlq, audit_events.
+Latest risk score per enrolment (`low` \| `medium` \| `high`), numeric `score`, `factors_json`, `signals_json`, `scored_at`. Unique on `enrolment_id`. See [engagement-risk.md](./engagement-risk.md).
+
+## Table count
+
+**24 tables:** users, locations, verticals, business_profiles, courses, lessons, quizzes, quiz_questions, enrolments, lesson_logs, quiz_attempts, assignments, certificates, channel_providers, message_templates, delivery_attempts, consent_logs, msisdn_history, identity_recovery_logs, webhook_events, notification_outbox, notification_dlq, audit_events, engagement_risk_scores.
 
 ## Indexes
 

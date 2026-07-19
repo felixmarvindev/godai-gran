@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprint 8 **exited**; Sprint 9 Intelligence & Credential)
 - **Active sprint:** Sprint 9 — Intelligence & Credential (`wiki/sprints/sprint-9/tasks.md`)
 - **Last updated:** 2026-07-19
-- **Last agent:** Cursor — S8-14 Sprint 8 exit
+- **Last agent:** Cursor — S9-02 Engagement risk score
 
 ## Completed
 
@@ -147,10 +147,11 @@
 - [x] **S8-12** — Content studio expand (`POST …/expand` + `/lessons` Expand with AI); Weeks 1–2 markdown expanded to 160–300 words
 - [x] **S8-13** — MCQ generate (`POST …/weeks/:n/generate`) + edit-rate audit; Weeks 1–2 five reviewed questions (seed + wiki)
 - [x] **S8-14** — Sprint 8 exit checklist signed; carryovers → Sprint 9
+- [x] **S9-02** — `EngagementRiskService` + `engagement_risk_scores` + nightly `RISK_CRON` job
 
 ## In Progress
 
-- **Sprint 9** — Intelligence & Credential (`wiki/sprints/sprint-9/tasks.md`)
+- **Sprint 9** — Intelligence & Credential (S9-03 next)
 - **S7** parallel — Meta templates / soft-launch content (S7-06+)
 
 ## Blockers
@@ -160,8 +161,8 @@
 
 ## Next Actions (ordered)
 
-1. **Start Sprint 9** — S9-02 engagement risk score (or S9-10 content in parallel)
-2. **Ops:** Docker up → `import:lessons --weeks=1-2 --publish` + `db:seed`; national-id migrate/backfill
+1. **S9-03** 14-day re-engagement job (FR-08)
+2. **Ops:** `db:migrate` (engagement_risk_scores) + Docker import Weeks 1–2
 3. **Fix** `certificates.test.ts` not-eligible 422 regression (carryover)
 4. **Wasender smoke** + field agronomist re-review W1–2
 5. **S7-06** Meta template tracking (parallel)
@@ -236,6 +237,32 @@
 | 2026-07-19 | **S8-12 agronomist sign-off (studio v1)** — Weeks 1–2 lesson bodies expanded to 160–300 words via deterministic studio expander (LLM path available with `LLM_API_KEY`); content lead reviewed as interim agronomist gate for Sprint 8. Field agronomist re-review before soft launch (OQ-07). | Closes studio Done-when for W1–2; GA-003 partially reduced |
 | 2026-07-19 | **S8-13 expert edit rate** — `admin.quiz.mcq_generated` / `admin.quiz.mcq_reviewed` audit actions; `GET …/edit-rate` aggregates edited/reviewed for Weeks 1–2 reviewed banks | Studio quality metric for LLM assist |
 | 2026-07-19 | **Sprint 8 exited** — Foundations & Trust; carryovers in `sprint-8-exit.md` (DB import, cert unit flake, field agronomist, Wasender smoke) | Unlocks Sprint 9 |
+| 2026-07-19 | **S9-02 risk thresholds** — defaults Day 3/14/21; env-overridable; inactive ≥14d forces high (FR-08) | Documented in engagement-risk.md |
+
+### Session 2026-07-19 (S9-02 Engagement risk)
+
+**Agent:** Cursor
+
+**Worked on:** S9-02 Engagement risk score service + nightly job
+
+**Completed:**
+
+- [x] Pure `scoreEngagementRisk` rules + unit tests
+- [x] `EngagementRiskService` + `engagement_risk_scores` migration
+- [x] `RISK_CRON` nightly enqueue + worker hook; STOP writes `enrolment.paused` audit
+- [x] Threshold docs (`wiki/architecture/engagement-risk.md`)
+
+**In progress:**
+
+- [ ] S9-03 14-day re-engagement
+
+**Blockers:**
+
+- Migrate when Postgres up
+
+**Next actions:**
+
+1. S9-03
 
 ### Session 2026-07-19 (S8-14 Sprint 8 exit)
 

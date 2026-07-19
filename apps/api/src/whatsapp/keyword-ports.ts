@@ -42,18 +42,52 @@ export function createPrismaLessonLogPort(prisma: PrismaClient): LessonLogPort {
 export function createPrismaEnrolmentPausePort(prisma: PrismaClient): EnrolmentPausePort {
   return {
     async pauseActive(userId) {
-      const result = await prisma.enrolment.updateMany({
+      const active = await prisma.enrolment.findMany({
+        where: { userId, status: "active" },
+        select: { id: true },
+      });
+      if (active.length === 0) return false;
+      await prisma.enrolment.updateMany({
         where: { userId, status: "active" },
         data: { status: "paused" },
       });
-      return result.count > 0;
+      for (const e of active) {
+        await prisma.auditEvent.create({
+          data: {
+            actorType: "user",
+            actorId: userId,
+            action: "enrolment.paused",
+            resourceType: "enrolment",
+            resourceId: e.id,
+            payloadJson: { reason: "STOP_keyword" },
+          },
+        });
+      }
+      return true;
     },
     async resumePaused(userId) {
-      const result = await prisma.enrolment.updateMany({
+      const paused = await prisma.enrolment.findMany({
+        where: { userId, status: "paused" },
+        select: { id: true },
+      });
+      if (paused.length === 0) return false;
+      await prisma.enrolment.updateMany({
         where: { userId, status: "paused" },
         data: { status: "active" },
       });
-      return result.count > 0;
+      for (const e of paused) {
+        await prisma.auditEvent.create({
+          data: {
+            actorType: "user",
+            actorId: userId,
+            action: "enrolment.resumed",
+            resourceType: "enrolment",
+            resourceId: e.id,
+            payloadJson: { reason: "RESUME_keyword" },
+          },
+        });
+      }
+      return true;
     },
   };
 }

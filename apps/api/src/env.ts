@@ -61,6 +61,20 @@ const envSchema = z.object({
   LLM_BASE_URL: z.string().optional(),
   LLM_MODEL: z.string().optional(),
   LLM_PROVIDER: z.string().optional(),
+  /** Nightly engagement risk scoring (S9-02). */
+  RISK_CRON_ENABLED: z.string().optional(),
+  RISK_CRON: z.string().optional(),
+  RISK_TZ: z.string().optional(),
+  RISK_CONFIRMATION_LAG_MEDIUM_DAYS: z.string().optional(),
+  RISK_CONFIRMATION_LAG_HIGH_DAYS: z.string().optional(),
+  RISK_INACTIVE_MEDIUM_DAYS: z.string().optional(),
+  RISK_INACTIVE_HIGH_DAYS: z.string().optional(),
+  RISK_INACTIVE_CRITICAL_DAYS: z.string().optional(),
+  RISK_QUIZ_FAIL_MEDIUM: z.string().optional(),
+  RISK_QUIZ_FAIL_HIGH: z.string().optional(),
+  RISK_PAUSE_MEDIUM: z.string().optional(),
+  RISK_SCORE_MEDIUM_MIN: z.string().optional(),
+  RISK_SCORE_HIGH_MIN: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

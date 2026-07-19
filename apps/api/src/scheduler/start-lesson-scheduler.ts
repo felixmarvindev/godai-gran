@@ -2,19 +2,24 @@ import type { PrismaClient } from "@prisma/client";
 import type { WhatsAppSender, SmsAdapter } from "@godai/channels";
 import {
   CourseRepository,
+  EngagementRiskService,
   EnrolmentRepository,
   LessonDeliveryService,
   LessonLogRepository,
   LessonRepository,
   lessonReminderCutoff,
+  parseEngagementRiskThresholds,
 } from "@godai/gran";
 import type { JobQueue, JobWorkerHandle } from "@godai/platform-kernel";
 import {
   createJobQueue,
+  parseEngagementRiskCronConfig,
   parseLessonCronConfig,
+  startEngagementRiskCron,
   startLessonCron,
   startLessonDispatchWorker,
   startLessonPushWorker,
+  type EngagementRiskCronHandle,
   type LessonCronHandle,
 } from "@godai/scheduler";
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
@@ -29,13 +34,14 @@ import type { Env } from "../env.js";
 export type LessonSchedulerHandles = {
   queue: JobQueue;
   cron: LessonCronHandle | null;
+  riskCron: EngagementRiskCronHandle | null;
   workers: JobWorkerHandle[];
   stop(): Promise<void>;
 };
 
 /**
- * Boot lesson cron + queue workers when LESSON_CRON_ENABLED.
- * Cron enqueues daily dispatch + lesson/quiz reminder scans; workers fan-out and push/remind.
+ * Boot lesson cron + engagement risk cron + queue workers.
+ * Starts when LESSON_CRON_ENABLED and/or RISK_CRON_ENABLED.
  */
 export function startLessonScheduler(options: {
   env: Env;
@@ -49,8 +55,14 @@ export function startLessonScheduler(options: {
     LESSON_CRON: options.env.LESSON_CRON,
     LESSON_TZ: options.env.LESSON_TZ,
   });
+  const riskCronConfig = parseEngagementRiskCronConfig({
+    RISK_CRON_ENABLED: options.env.RISK_CRON_ENABLED,
+    RISK_CRON: options.env.RISK_CRON,
+    RISK_TZ: options.env.RISK_TZ,
+    LESSON_TZ: options.env.LESSON_TZ,
+  });
 
-  if (!cronConfig.enabled) {
+  if (!cronConfig.enabled && !riskCronConfig.enabled) {
     return null;
   }
 
@@ -60,7 +72,7 @@ export function startLessonScheduler(options: {
       JSON.stringify({
         level: "warn",
         message:
-          "Lesson cron enabled with QUEUE_BACKEND=memory — jobs enqueue but do not auto-process; use redis + REDIS_URL on staging/prod",
+          "Scheduler enabled with QUEUE_BACKEND=memory — jobs enqueue but do not auto-process; use redis + REDIS_URL on staging/prod",
       })
     );
   }
@@ -79,6 +91,20 @@ export function startLessonScheduler(options: {
     lessonLogRepo
   );
 
+  const { thresholds } = parseEngagementRiskThresholds({
+    RISK_CONFIRMATION_LAG_MEDIUM_DAYS: options.env.RISK_CONFIRMATION_LAG_MEDIUM_DAYS,
+    RISK_CONFIRMATION_LAG_HIGH_DAYS: options.env.RISK_CONFIRMATION_LAG_HIGH_DAYS,
+    RISK_INACTIVE_MEDIUM_DAYS: options.env.RISK_INACTIVE_MEDIUM_DAYS,
+    RISK_INACTIVE_HIGH_DAYS: options.env.RISK_INACTIVE_HIGH_DAYS,
+    RISK_INACTIVE_CRITICAL_DAYS: options.env.RISK_INACTIVE_CRITICAL_DAYS,
+    RISK_QUIZ_FAIL_MEDIUM: options.env.RISK_QUIZ_FAIL_MEDIUM,
+    RISK_QUIZ_FAIL_HIGH: options.env.RISK_QUIZ_FAIL_HIGH,
+    RISK_PAUSE_MEDIUM: options.env.RISK_PAUSE_MEDIUM,
+    RISK_SCORE_MEDIUM_MIN: options.env.RISK_SCORE_MEDIUM_MIN,
+    RISK_SCORE_HIGH_MIN: options.env.RISK_SCORE_HIGH_MIN,
+  });
+  const riskService = new EngagementRiskService(options.prisma, thresholds);
+
   const listEligibleQuizReminders = createListEligibleQuizReminders(options.prisma);
 
   const workers: JobWorkerHandle[] = [
@@ -88,6 +114,7 @@ export function startLessonScheduler(options: {
         return logs.map((l) => l.id);
       },
       listEligibleQuizReminders,
+      scoreAllEngagementRisk: () => riskService.scoreAllActive(),
     }),
     startLessonPushWorker(
       queue,
@@ -127,41 +154,72 @@ export function startLessonScheduler(options: {
     ),
   ];
 
-  const cron = startLessonCron(queue, cronConfig, {
-    onTick: (result) => {
-      console.info(
-        JSON.stringify({
-          level: "info",
-          message: result.dispatch.skippedWeekend
-            ? "Lesson cron: weekend (dispatch skipped); reminder scans enqueued"
-            : "Lesson cron enqueued daily dispatch + lesson/quiz reminder scans",
-          dateKey: result.dispatch.dateKey,
-          dispatchJobId: result.dispatch.jobId || null,
-          reminderJobId: result.reminders.jobId,
-          reminderCutoff: result.reminders.cutoff.toISOString(),
-          quizReminderJobId: result.quizReminders.jobId,
-          quizReminderCutoff: result.quizReminders.cutoff.toISOString(),
-          timeZone: cronConfig.timeZone,
-        })
-      );
-    },
-    onError: (error) => {
-      console.error(
-        JSON.stringify({
-          level: "error",
-          message: "Lesson cron tick failed",
-          error: error instanceof Error ? error.message : String(error),
-        })
-      );
-    },
-  });
+  const cron = cronConfig.enabled
+    ? startLessonCron(queue, cronConfig, {
+        onTick: (result) => {
+          console.info(
+            JSON.stringify({
+              level: "info",
+              message: result.dispatch.skippedWeekend
+                ? "Lesson cron: weekend (dispatch skipped); reminder scans enqueued"
+                : "Lesson cron enqueued daily dispatch + lesson/quiz reminder scans",
+              dateKey: result.dispatch.dateKey,
+              dispatchJobId: result.dispatch.jobId || null,
+              reminderJobId: result.reminders.jobId,
+              reminderCutoff: result.reminders.cutoff.toISOString(),
+              quizReminderJobId: result.quizReminders.jobId,
+              quizReminderCutoff: result.quizReminders.cutoff.toISOString(),
+              timeZone: cronConfig.timeZone,
+            })
+          );
+        },
+        onError: (error) => {
+          console.error(
+            JSON.stringify({
+              level: "error",
+              message: "Lesson cron tick failed",
+              error: error instanceof Error ? error.message : String(error),
+            })
+          );
+        },
+      })
+    : null;
+
+  const riskCron = riskCronConfig.enabled
+    ? startEngagementRiskCron(queue, riskCronConfig, {
+        onTick: (result) => {
+          console.info(
+            JSON.stringify({
+              level: "info",
+              message: "Engagement risk cron enqueued score job",
+              jobId: result.jobId,
+              dateKey: result.dateKey,
+              timeZone: riskCronConfig.timeZone,
+            })
+          );
+        },
+        onError: (error) => {
+          console.error(
+            JSON.stringify({
+              level: "error",
+              message: "Engagement risk cron tick failed",
+              error: error instanceof Error ? error.message : String(error),
+            })
+          );
+        },
+      })
+    : null;
 
   console.info(
     JSON.stringify({
       level: "info",
-      message: "Lesson scheduler started",
-      expression: cronConfig.expression,
-      timeZone: cronConfig.timeZone,
+      message: "Scheduler started",
+      lessonCron: cronConfig.enabled
+        ? { expression: cronConfig.expression, timeZone: cronConfig.timeZone }
+        : null,
+      riskCron: riskCronConfig.enabled
+        ? { expression: riskCronConfig.expression, timeZone: riskCronConfig.timeZone }
+        : null,
       queueBackend: backend,
       reminderDays: 3,
       reminderCutoffExample: lessonReminderCutoff(new Date()).toISOString(),
@@ -171,9 +229,11 @@ export function startLessonScheduler(options: {
   return {
     queue,
     cron,
+    riskCron,
     workers,
     async stop() {
       cron?.stop();
+      riskCron?.stop();
       await Promise.all(workers.map((w) => w.close()));
       await queue.close();
     },

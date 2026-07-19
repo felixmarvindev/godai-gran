@@ -202,3 +202,20 @@ export {
   type ProgressKeywordStatus,
 } from "./inbound-keyword-handler.js";
 export { cancelPendingLessonReminder, type ReadConfirmedEvent } from "./lesson-reminder-hooks.js";
+export {
+  DEFAULT_ENGAGEMENT_RISK_THRESHOLDS,
+  computeConfirmationLagDays,
+  computeInactiveDays,
+  parseEngagementRiskThresholds,
+  scoreEngagementRisk,
+  type EngagementRiskFactor,
+  type EngagementRiskLevel,
+  type EngagementRiskResult,
+  type EngagementRiskSignals,
+  type EngagementRiskThresholds,
+} from "./engagement-risk.js";
+export {
+  EngagementRiskRepository,
+  type EngagementRiskScoreDto,
+} from "./engagement-risk-repository.js";
+export { EngagementRiskService, type ScoreEnrolmentResult } from "./engagement-risk-service.js";

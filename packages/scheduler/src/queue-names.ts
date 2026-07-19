@@ -21,3 +21,4 @@ export const JOB_TYPE_SCAN_LESSON_REMINDERS = "scan_lesson_reminders" as const;
 export const JOB_TYPE_REMIND_LESSON_USER = "remind_lesson_user" as const;
 export const JOB_TYPE_SCAN_QUIZ_REMINDERS = "scan_quiz_reminders" as const;
 export const JOB_TYPE_REMIND_QUIZ_USER = "remind_quiz_user" as const;
+export const JOB_TYPE_SCORE_ENGAGEMENT_RISK = "score_engagement_risk" as const;

@@ -14,6 +14,7 @@ export {
   JOB_TYPE_REMIND_LESSON_USER,
   JOB_TYPE_SCAN_QUIZ_REMINDERS,
   JOB_TYPE_REMIND_QUIZ_USER,
+  JOB_TYPE_SCORE_ENGAGEMENT_RISK,
   type SchedulerQueueName,
 } from "./queue-names.js";
 
@@ -58,4 +59,14 @@ export {
   type PushLessonForUser,
   type RemindLessonForLog,
   type RemindQuizForUser,
+  type ScoreAllEngagementRisk,
 } from "./lesson-workers.js";
+export {
+  DEFAULT_ENGAGEMENT_RISK_CRON,
+  enqueueEngagementRiskScoreJob,
+  parseEngagementRiskCronConfig,
+  startEngagementRiskCron,
+  type EngagementRiskCronConfig,
+  type EngagementRiskCronHandle,
+  type ScoreEngagementRiskPayload,
+} from "./engagement-risk-cron.js";
