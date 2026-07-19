@@ -7,6 +7,7 @@ import type { AuthTokenResult } from "../auth/jwt-service.js";
 import type { OtpSendResult } from "../otp/otp-service.js";
 import type { RegisterUserInput, UserDto } from "./schemas.js";
 import type { NationalIdCrypto } from "../pii/national-id-crypto.js";
+import { CONSENT_POLICY_VERSION } from "../consent/policy-version.js";
 
 function toUserDto(user: User, nationalIdCrypto: NationalIdCrypto): UserDto {
   return {
@@ -30,7 +31,8 @@ export class IdentityService {
     private readonly otpService: OtpService,
     private readonly jwtService: JwtService,
     private readonly nationalIdCrypto: NationalIdCrypto,
-    private readonly onUserRegistered?: UserRegisteredHandler
+    private readonly onUserRegistered?: UserRegisteredHandler,
+    private readonly consentPolicyVersion: string = CONSENT_POLICY_VERSION
   ) {}
 
   async sendOtp(rawMsisdn: string): Promise<OtpSendResult> {
@@ -68,20 +70,46 @@ export class IdentityService {
       throw new ConflictError("National ID already registered");
     }
 
-    const user = await this.prisma.user.create({
-      data: {
-        msisdn: input.msisdn,
-        fullName: input.fullName,
-        nationalId: this.nationalIdCrypto.encrypt(input.nationalId),
-        nationalIdHash,
-        countyId: input.countyId,
-        subcountyId: input.subcountyId,
-        wardId: input.wardId,
-        userType: input.userType,
-        registrationChannel: input.registrationChannel,
-        whatsappOptedIn: input.whatsappOptedIn ?? false,
-        isVerified: true,
-      },
+    const whatsappOptedIn = input.whatsappOptedIn ?? false;
+
+    const user = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.user.create({
+        data: {
+          msisdn: input.msisdn,
+          fullName: input.fullName,
+          nationalId: this.nationalIdCrypto.encrypt(input.nationalId),
+          nationalIdHash,
+          countyId: input.countyId,
+          subcountyId: input.subcountyId,
+          wardId: input.wardId,
+          userType: input.userType,
+          registrationChannel: input.registrationChannel,
+          whatsappOptedIn,
+          isVerified: true,
+        },
+      });
+
+      await tx.consentLog.create({
+        data: {
+          userId: created.id,
+          consentType: "registration",
+          policyVersion: this.consentPolicyVersion,
+          channel: input.registrationChannel,
+        },
+      });
+
+      if (whatsappOptedIn) {
+        await tx.consentLog.create({
+          data: {
+            userId: created.id,
+            consentType: "whatsapp",
+            policyVersion: this.consentPolicyVersion,
+            channel: input.registrationChannel,
+          },
+        });
+      }
+
+      return created;
     });
 
     const dto = toUserDto(user, this.nationalIdCrypto);

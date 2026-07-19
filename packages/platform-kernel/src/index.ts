@@ -28,6 +28,7 @@ export { OtpService, type OtpSendResult, type OtpIssuedHandler } from "./otp/otp
 export { MemoryOtpStore, RedisOtpStore, type OtpStore } from "./otp/otp-store.js";
 export { createOtpService } from "./otp/create-otp-service.js";
 export { IdentityService, type UserRegisteredHandler } from "./identity/identity-service.js";
+export { CONSENT_POLICY_VERSION } from "./consent/policy-version.js";
 export {
   createNationalIdCrypto,
   deriveNationalIdKey,

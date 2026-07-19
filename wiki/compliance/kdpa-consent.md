@@ -20,12 +20,14 @@ Godai collects your data to provide learning, jobs, farming and finance services
 
 On **Agree**, persist row in `consent_logs`:
 
-| Field            | Value                                         |
-| ---------------- | --------------------------------------------- |
-| `consent_type`   | `registration`                                |
-| `policy_version` | Current published version (e.g. `2026-07-01`) |
-| `channel`        | `ussd` \| `field_agent`                       |
-| `granted_at`     | Timestamp                                     |
+| Field            | Value                                                               |
+| ---------------- | ------------------------------------------------------------------- |
+| `consent_type`   | `registration`                                                      |
+| `policy_version` | Current published version (`CONSENT_POLICY_VERSION` = `2026-07-01`) |
+| `channel`        | `ussd` \| `web` \| `field_agent`                                    |
+| `granted_at`     | Timestamp                                                           |
+
+**Implemented (S8-05):** `IdentityService.register` writes `registration` consent in the same DB transaction as user create; when `whatsappOptedIn` is true, also writes `whatsapp` consent. Admin ledger: `GET /v1/admin/users/:id/consents`.
 
 ## PII collected
 

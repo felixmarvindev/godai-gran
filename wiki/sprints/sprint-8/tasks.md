@@ -99,7 +99,7 @@ S8-01 INDEX + exit stub
 ### S8-05 — Consent capture wiring (ConsentLog)
 
 - **Epic:** E-23
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** M
 - **Priority:** P1
@@ -107,6 +107,8 @@ S8-01 INDEX + exit stub
 - **Depends on:** S8-04
 - **Spec refs:** `kdpa-consent.md`; `consent_logs` table + `ConsentType` enum (migrated, zero writers); USSD reg screen 1; WA opt-in screen 8
 - **Done when:** `registration` consent row written on every successful registration (USSD + API) with policy version; `whatsapp` consent row on opt-in; `GET /v1/admin/users/:id/consents` returns the ledger; tests cover both channels
+- **Signed:** 2026-07-19
+- **Notes:** Policy version `CONSENT_POLICY_VERSION` = `2026-07-01`
 
 ### S8-06 — WhatsApp two-way keyword replies
 

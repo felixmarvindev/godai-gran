@@ -26,14 +26,15 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 
 ## Auth & users
 
-| Method | Endpoint            | Description                                                          |
-| ------ | ------------------- | -------------------------------------------------------------------- |
-| POST   | `/auth/send-otp`    | Send OTP to MSISDN                                                   |
-| POST   | `/auth/verify-otp`  | Verify OTP; return JWT                                               |
-| POST   | `/users/register`   | Complete registration                                                |
-| GET    | `/users/:msisdn`    | Profile by MSISDN — **S8-03:** access JWT; self or `role=admin` only |
-| PATCH  | `/users/:id`        | Update profile (progressive profiling)                               |
-| PATCH  | `/users/:id/msisdn` | Admin — MSISDN change after agent vouch (see ADR-002)                |
+| Method | Endpoint                    | Description                                                          |
+| ------ | --------------------------- | -------------------------------------------------------------------- |
+| POST   | `/auth/send-otp`            | Send OTP to MSISDN                                                   |
+| POST   | `/auth/verify-otp`          | Verify OTP; return JWT                                               |
+| POST   | `/users/register`           | Complete registration                                                |
+| GET    | `/users/:msisdn`            | Profile by MSISDN — **S8-03:** access JWT; self or `role=admin` only |
+| GET    | `/admin/users/:id/consents` | Consent ledger — **S8-05:** admin role                               |
+| PATCH  | `/users/:id`                | Update profile (progressive profiling)                               |
+| PATCH  | `/users/:id/msisdn`         | Admin — MSISDN change after agent vouch (see ADR-002)                |
 
 ## Courses & lessons
 

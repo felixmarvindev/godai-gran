@@ -48,6 +48,7 @@ import {
 import { createAdminLessonsRouter } from "./routes/admin-lessons.js";
 import { createAdminAssignmentsRouter } from "./routes/admin-assignments.js";
 import { createAdminQuizzesRouter } from "./routes/admin-quizzes.js";
+import { createAdminUsersRouter } from "./routes/admin-users.js";
 import { createCertificatesRouter } from "./routes/certificates.js";
 import { createSmsNotificationHooks } from "./notifications/sms-hooks.js";
 import { parseSmsAllowlist } from "./notifications/sms-allowlist.js";
@@ -240,6 +241,15 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
   v1.use(
     "/admin/quizzes",
     createAdminQuizzesRouter({
+      prisma,
+      jwtService,
+      nodeEnv: env.NODE_ENV,
+      dispatchKey: env.LESSON_DISPATCH_KEY,
+    })
+  );
+  v1.use(
+    "/admin/users",
+    createAdminUsersRouter({
       prisma,
       jwtService,
       nodeEnv: env.NODE_ENV,
