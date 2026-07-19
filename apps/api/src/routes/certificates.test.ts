@@ -35,9 +35,21 @@ function buildApp(
   return app;
 }
 
+function prismaWithAudit(base: Record<string, unknown>): PrismaClient {
+  return {
+    ...base,
+    auditEvent: {
+      create: vi.fn().mockResolvedValue({ id: "audit-1" }),
+      ...(typeof base.auditEvent === "object" && base.auditEvent !== null
+        ? (base.auditEvent as object)
+        : {}),
+    },
+  } as unknown as PrismaClient;
+}
+
 describe("GET /v1/certificates/verify/:code (S6-06)", () => {
   it("returns holder name, course, issuedAt for valid code", async () => {
-    const prisma = {
+    const prisma = prismaWithAudit({
       certificate: {
         findUnique: vi.fn().mockResolvedValue({
           id: "cert-1",
@@ -55,7 +67,7 @@ describe("GET /v1/certificates/verify/:code (S6-06)", () => {
       course: {
         findUnique: vi.fn().mockResolvedValue({ title: "Commercial Avocado Farming" }),
       },
-    } as unknown as PrismaClient;
+    });
 
     const jwtService = { verifyToken: vi.fn() } as unknown as JwtService;
     const app = buildApp(prisma, jwtService);
@@ -71,20 +83,22 @@ describe("GET /v1/certificates/verify/:code (S6-06)", () => {
     expect(res.body.issuedAt).toBe(now.toISOString());
     expect(res.body.disclaimer).toContain("platform-issued");
     expect(res.body.signatureValid).toBeNull();
+    expect(prisma.auditEvent.create).toHaveBeenCalled();
   });
 
   it("returns 404 for unknown code", async () => {
-    const prisma = {
+    const prisma = prismaWithAudit({
       certificate: { findUnique: vi.fn().mockResolvedValue(null) },
-    } as unknown as PrismaClient;
+    });
     const jwtService = { verifyToken: vi.fn() } as unknown as JwtService;
     const app = buildApp(prisma, jwtService);
 
     await request(app).get("/v1/certificates/verify/UNKNOWN").expect(404);
+    expect(prisma.auditEvent.create).toHaveBeenCalled();
   });
 
   it("validates HMAC query signature (S9-07)", async () => {
-    const prisma = {
+    const prisma = prismaWithAudit({
       certificate: {
         findUnique: vi.fn().mockResolvedValue({
           id: "cert-1",
@@ -102,7 +116,7 @@ describe("GET /v1/certificates/verify/:code (S6-06)", () => {
       course: {
         findUnique: vi.fn().mockResolvedValue({ title: "Commercial Avocado Farming" }),
       },
-    } as unknown as PrismaClient;
+    });
     const jwtService = { verifyToken: vi.fn() } as unknown as JwtService;
     const app = buildApp(prisma, jwtService, { certVerifySecret: VERIFY_SECRET });
 
@@ -126,6 +140,45 @@ describe("GET /v1/certificates/verify/:code (S6-06)", () => {
       .get(`/v1/certificates/verify/GRAN-AVO-ABC12345?issued=2026-07-13&sig=${sig}`)
       .expect(200);
     expect(wrongDate.body.signatureValid).toBe(false);
+  });
+
+  it("records source query for analytics (S9-09)", async () => {
+    const prisma = prismaWithAudit({
+      certificate: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "cert-1",
+          userId: "user-1",
+          courseId: "course-1",
+          pdfUrl: "file:///tmp/c.pdf",
+          certificateCode: "GRAN-AVO-ABC12345",
+          issuedAt: now,
+          createdAt: now,
+        }),
+      },
+      user: {
+        findUnique: vi.fn().mockResolvedValue({ fullName: "Jane Farmer" }),
+      },
+      course: {
+        findUnique: vi.fn().mockResolvedValue({ title: "Commercial Avocado Farming" }),
+      },
+    });
+    const jwtService = { verifyToken: vi.fn() } as unknown as JwtService;
+    const app = buildApp(prisma, jwtService);
+
+    await request(app).get("/v1/certificates/verify/GRAN-AVO-ABC12345?source=page").expect(200);
+
+    expect(prisma.auditEvent.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        action: "gran.certificate.verified",
+        payloadJson: expect.objectContaining({
+          payload: expect.objectContaining({
+            source: "page",
+            found: true,
+            certificateCode: "GRAN-AVO-ABC12345",
+          }),
+        }),
+      }),
+    });
   });
 });
 

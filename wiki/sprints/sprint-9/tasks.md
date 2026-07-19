@@ -144,7 +144,7 @@ S9-01 INDEX + exit stub
 ### S9-09 — Certificate verification analytics
 
 - **Epic:** E-29
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend Eng
 - **Size:** S
 - **Priority:** P2
@@ -152,6 +152,7 @@ S9-01 INDEX + exit stub
 - **Depends on:** S9-07, S8-08
 - **Spec refs:** domain-events.md; revenue-model cert economic value hypotheses
 - **Done when:** Every verify hit (API/page/QR) is persisted as an event with source; admin dashboard shows verification counts per cert/course over time — the demand signal for B2B verify (B-13)
+- **Signed:** 2026-07-20 — `gran.certificate.verified` + `/admin/certificate-verifications` + admin `/verifications`
 
 ### S9-10 — Content completion — 50 lessons + 50 MCQs via studio
 

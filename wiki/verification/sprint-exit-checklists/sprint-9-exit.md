@@ -28,7 +28,7 @@
 
 - [x] Cert PDF embeds signed QR; verifier page validates + detects tampering (S9-07); OQ-23 resolved
 - [x] S3 certificate storage live; local stub retired for staging/prod (S9-08)
-- [ ] Verification hits logged as events with source (S9-09)
+- [x] Verification hits logged as events with source (S9-09)
 
 ## Content (GA-003 closure)
 

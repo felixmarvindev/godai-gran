@@ -58,6 +58,7 @@ import { createAdminQuizzesRouter } from "./routes/admin-quizzes.js";
 import { createAdminUsersRouter } from "./routes/admin-users.js";
 import { createAdminRiskQueueRouter } from "./routes/admin-risk-queue.js";
 import { createAdminUnitEconomicsRouter } from "./routes/admin-unit-economics.js";
+import { createAdminCertificateVerificationsRouter } from "./routes/admin-certificate-verifications.js";
 import { parseChannelCostRates } from "./admin/unit-economics.js";
 import { createAdminOutboxRouter } from "./routes/admin-outbox.js";
 import { createCertificatesRouter } from "./routes/certificates.js";
@@ -343,6 +344,15 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
         COST_SMS_KES: env.COST_SMS_KES,
         COST_USSD_SESSION_KES: env.COST_USSD_SESSION_KES,
       }),
+    })
+  );
+  v1.use(
+    "/admin/certificate-verifications",
+    createAdminCertificateVerificationsRouter({
+      prisma,
+      jwtService,
+      nodeEnv: env.NODE_ENV,
+      dispatchKey: env.LESSON_DISPATCH_KEY,
     })
   );
   v1.use(

@@ -13,6 +13,8 @@ import {
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
 import type { SmsAllowlistPolicy } from "../notifications/sms-allowlist.js";
 import { issueCertificateAndNotify } from "../notifications/certificate-delivery.js";
+import { createDomainEventPublisher } from "../events/domain-event-publisher.js";
+import { resolveCertificateVerifySource } from "../admin/certificate-verify-analytics.js";
 
 const generateSchema = z.object({
   courseId: z.string().uuid().optional(),
@@ -24,10 +26,11 @@ const verifyQuerySchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
+  source: z.enum(["api", "page", "qr"]).optional(),
 });
 
 /**
- * Certificates API (S6-06 / S6-07 / S9-07).
+ * Certificates API (S6-06 / S6-07 / S9-07 / S9-09).
  * Public verify first; authenticated list + generate.
  */
 export function createCertificatesRouter(deps: {
@@ -44,8 +47,9 @@ export function createCertificatesRouter(deps: {
   const certificates = new CertificateRepository(deps.prisma);
   const verifySecret =
     deps.certVerifySecret?.trim() || process.env.CERT_VERIFY_SECRET?.trim() || "";
+  const events = createDomainEventPublisher(deps.prisma);
 
-  /** GET /v1/certificates/verify/:code — public (OQ-17 / OQ-23). */
+  /** GET /v1/certificates/verify/:code — public (OQ-17 / OQ-23 / S9-09). */
   router.get("/verify/:code", async (req, res, next) => {
     try {
       const code = String(req.params.code ?? "").trim();
@@ -53,9 +57,18 @@ export function createCertificatesRouter(deps: {
         throw new ValidationError("Certificate code required");
       }
       const query = verifyQuerySchema.parse(req.query);
+      const source = resolveCertificateVerifySource({
+        source: query.source,
+        hasSignature: Boolean(query.sig),
+      });
 
       const cert = await certificates.findByCode(code);
       if (!cert) {
+        await recordVerifyHit(events, {
+          certificateCode: code,
+          source,
+          found: false,
+        });
         throw new NotFoundError("Certificate not found");
       }
 
@@ -71,6 +84,14 @@ export function createCertificatesRouter(deps: {
       ]);
 
       if (!user || !course) {
+        await recordVerifyHit(events, {
+          certificateCode: cert.certificateCode,
+          source,
+          found: false,
+          certificateId: cert.id,
+          userId: cert.userId,
+          courseId: cert.courseId,
+        });
         throw new NotFoundError("Certificate not found");
       }
 
@@ -91,6 +112,16 @@ export function createCertificatesRouter(deps: {
           }
         }
       }
+
+      await recordVerifyHit(events, {
+        certificateCode: cert.certificateCode,
+        source,
+        found: true,
+        certificateId: cert.id,
+        userId: cert.userId,
+        courseId: cert.courseId,
+        signatureValid,
+      });
 
       res.json({
         valid: true,
@@ -202,4 +233,31 @@ export function createCertificatesRouter(deps: {
   });
 
   return router;
+}
+
+async function recordVerifyHit(
+  events: ReturnType<typeof createDomainEventPublisher>,
+  input: {
+    certificateCode: string;
+    source: "api" | "page" | "qr";
+    found: boolean;
+    certificateId?: string;
+    userId?: string;
+    courseId?: string;
+    signatureValid?: boolean | null;
+  }
+): Promise<void> {
+  try {
+    await events.certificateVerified(input);
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        level: "error",
+        message: "Failed to persist certificate verify event",
+        certificateCode: input.certificateCode,
+        source: input.source,
+        error: error instanceof Error ? error.message : "unknown",
+      })
+    );
+  }
 }

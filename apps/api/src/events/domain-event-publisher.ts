@@ -142,6 +142,37 @@ export function createDomainEventPublisher(prisma: PrismaClient) {
       });
     },
 
+    async certificateVerified(
+      event: {
+        certificateCode: string;
+        source: "api" | "page" | "qr";
+        found: boolean;
+        certificateId?: string;
+        userId?: string;
+        courseId?: string;
+        signatureValid?: boolean | null;
+      },
+      options?: { correlationId?: string }
+    ): Promise<DomainEventEnvelope> {
+      return publishDomainEvent(prisma, {
+        eventType: DOMAIN_EVENT_TYPES.CERTIFICATE_VERIFIED,
+        producer: "gran",
+        payload: {
+          certificateCode: event.certificateCode,
+          source: event.source,
+          found: event.found,
+          ...(event.certificateId ? { certificateId: event.certificateId } : {}),
+          ...(event.userId ? { userId: event.userId } : {}),
+          ...(event.courseId ? { courseId: event.courseId } : {}),
+          signatureValid: event.signatureValid ?? null,
+        },
+        correlationId: options?.correlationId,
+        actorType: "system",
+        resourceType: "certificate",
+        resourceId: event.certificateId ?? event.certificateCode,
+      });
+    },
+
     async messageDelivered(
       event: {
         outboxId: string;

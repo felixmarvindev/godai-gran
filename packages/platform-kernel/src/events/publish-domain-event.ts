@@ -9,6 +9,7 @@ export const DOMAIN_EVENT_TYPES = {
   LESSON_COMPLETED: "gran.lesson.completed",
   QUIZ_PASSED: "gran.quiz.passed",
   CERTIFICATE_ISSUED: "gran.certificate.issued",
+  CERTIFICATE_VERIFIED: "gran.certificate.verified",
   MESSAGE_DELIVERED: "channels.message.delivered",
 } as const;
 

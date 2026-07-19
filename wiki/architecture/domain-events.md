@@ -99,6 +99,22 @@
 
 **Consumers (Phase 2):** Cedric (credit signal), HIREDD (skills), SME Ops (badges).
 
+### gran.certificate.verified (v1) — S9-09
+
+```json
+{
+  "certificateCode": "GRAN-AVO-2026-XXXX",
+  "source": "qr",
+  "found": true,
+  "certificateId": "uuid",
+  "userId": "uuid",
+  "courseId": "uuid",
+  "signatureValid": true
+}
+```
+
+`source`: `api` | `page` | `qr`. Written on every public verify hit (including 404). Admin dashboard: `GET /admin/certificate-verifications`.
+
 ---
 
 ## Channel events

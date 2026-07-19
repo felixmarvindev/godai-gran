@@ -199,6 +199,13 @@ paths:
           schema:
             type: string
             pattern: '^\d{4}-\d{2}-\d{2}$'
+        - name: source
+          in: query
+          required: false
+          description: Verify hit source for analytics (S9-09); defaults to qr when sig present else api
+          schema:
+            type: string
+            enum: [api, page, qr]
       responses:
         "200":
           description: Valid certificate
@@ -407,6 +414,31 @@ paths:
           description: Consent rows
         "404":
           description: User not found
+
+  /admin/certificate-verifications:
+    get:
+      tags: [Admin]
+      summary: Certificate verification analytics
+      description: Aggregated gran.certificate.verified hits by source, course, certificate, and day (S9-09).
+      operationId: adminCertificateVerifications
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Verification analytics snapshot
+        "401":
+          description: Unauthorized
 
   /admin/outbox:
     get:

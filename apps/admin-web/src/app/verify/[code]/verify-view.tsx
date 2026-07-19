@@ -36,6 +36,7 @@ export function CertificateVerifyView() {
     const qs = new URLSearchParams();
     if (sig) qs.set("sig", sig);
     if (issued) qs.set("issued", issued);
+    qs.set("source", sig ? "qr" : "page");
     const query = qs.toString();
 
     void (async () => {

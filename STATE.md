@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprint 8 **exited**; Sprint 9 Intelligence & Credential)
 - **Active sprint:** Sprint 9 — Intelligence & Credential (`wiki/sprints/sprint-9/tasks.md`)
 - **Last updated:** 2026-07-20
-- **Last agent:** Cursor — S9-08 S3 cert storage + S9-07 QR verifier
+- **Last agent:** Cursor — S9-09 certificate verify analytics
 
 ## Completed
 
@@ -154,11 +154,12 @@
 - [x] **S9-06** — Unit-economics dashboard + `wiki/commercial/messaging-cost-model.md` (EA-021)
 - [x] **S9-07** — Signed QR certificate + public verifier (OQ-23)
 - [x] **S9-08** — S3/MinIO certificate storage + migrate script
+- [x] **S9-09** — Certificate verification analytics (`gran.certificate.verified` + admin UI)
 - [x] **Ops** — `prisma migrate deploy` + `db:seed` + W1–2 lesson import/publish (Docker Postgres)
 
 ## In Progress
 
-- **Sprint 9** — Intelligence & Credential (S9-09 next)
+- **Sprint 9** — Intelligence & Credential (S9-10 next)
 - **S7** parallel — Meta templates / soft-launch content (S7-06+)
 
 ## Blockers
@@ -168,11 +169,11 @@
 
 ## Next Actions (ordered)
 
-1. **S9-09** Certificate verification analytics
+1. **S9-10** Content completion (Weeks 3–10 lessons + MCQs via studio)
 2. **Wasender smoke** + field agronomist re-review W1–2
 3. **S7-06** Meta template tracking (parallel)
 4. Fill Economics snapshot after live traffic
-5. **S9-10** Content completion (Weeks 3–10)
+5. **S9-11** Gate 5 automated suite
 
 ## Decisions Log
 
@@ -246,6 +247,25 @@
 | 2026-07-19 | **Sprint 8 exited** — Foundations & Trust; carryovers in `sprint-8-exit.md` (DB import, cert unit flake, field agronomist, Wasender smoke) | Unlocks Sprint 9 |
 | 2026-07-19 | **S9-02 risk thresholds** — defaults Day 3/14/21; env-overridable; inactive ≥14d forces high (FR-08) | Documented in engagement-risk.md |
 | 2026-07-19 | **S9-03 re-engagement** — once per inactivity episode via outbox idempotency; STOP/paused skipped | FR-08 wired on RISK_CRON |
+
+### Session 2026-07-20 (S9-09 verify analytics)
+
+**Agent:** Cursor
+
+**Worked on:** S9-09 Certificate verification analytics
+
+**Completed:**
+
+- [x] `gran.certificate.verified` on every verify hit with `source`
+- [x] `GET /v1/admin/certificate-verifications` + admin `/verifications`
+
+**In progress:**
+
+- [ ] S9-10 content completion
+
+**Next actions:**
+
+1. S9-10
 
 ### Session 2026-07-20 (S9-08 S3 storage)
 

@@ -62,13 +62,13 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 
 ## Notifications & certificates
 
-| Method | Endpoint                     | Description                                                                                                                                                  |
-| ------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| POST   | `/notifications/send`        | Internal — trigger push                                                                                                                                      |
-| POST   | `/assignments/submit`        | Mark assignment DONE                                                                                                                                         |
-| POST   | `/certificates/generate`     | Generate if eligible                                                                                                                                         |
-| GET    | `/certificates/:userId`      | User certificates                                                                                                                                            |
-| GET    | `/certificates/verify/:code` | **Public** — verify cert by code; rate-limited; returns name, course, date (no PII beyond name). Optional `?sig=&issued=` (S9-07 / OQ-23) → `signatureValid` |
+| Method | Endpoint                     | Description                                                                                                                                                                         |
+| ------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/notifications/send`        | Internal — trigger push                                                                                                                                                             |
+| POST   | `/assignments/submit`        | Mark assignment DONE                                                                                                                                                                |
+| POST   | `/certificates/generate`     | Generate if eligible                                                                                                                                                                |
+| GET    | `/certificates/:userId`      | User certificates                                                                                                                                                                   |
+| GET    | `/certificates/verify/:code` | **Public** — verify cert by code; rate-limited; returns name, course, date (no PII beyond name). Optional `?sig=&issued=` (S9-07 / OQ-23) → `signatureValid`. Optional `?source=api | page | qr`logged as`gran.certificate.verified` (S9-09) |
 
 ## Admin (JWT required)
 
@@ -98,6 +98,7 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 | GET    | `/admin/risk-queue`                 | Ranked engagement risk triage (default medium+high) — **S9-04**                               |
 | GET    | `/admin/risk-queue/export`          | Risk queue CSV for field coordination — **S9-04**                                             |
 | GET    | `/admin/unit-economics`             | Messages/learner, SMS-fallback %, USSD sessions, cost/active+certified — **S9-06**            |
+| GET    | `/admin/certificate-verifications`  | Verify hit analytics by source/course/day (B-13 demand) — **S9-09**                           |
 | GET    | `/admin/outbox`                     | Notification outbox list + status counts — **S8-10**                                          |
 | GET    | `/admin/outbox/dlq`                 | DLQ list — **S8-10**                                                                          |
 | POST   | `/admin/outbox/dlq/:id/retry`       | Idempotent DLQ retry (`dlq-retry:{id}`) — **S8-10**                                           |
