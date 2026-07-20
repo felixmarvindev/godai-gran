@@ -26,20 +26,22 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 
 ## Auth & users
 
-| Method | Endpoint                    | Description                                                                     |
-| ------ | --------------------------- | ------------------------------------------------------------------------------- |
-| POST   | `/auth/send-otp`            | Send OTP to MSISDN                                                              |
-| POST   | `/auth/verify-otp`          | Verify OTP; return JWT                                                          |
-| POST   | `/users/register`           | Complete registration                                                           |
-| GET    | `/users/:msisdn`            | Profile by MSISDN — **S8-03:** access JWT; self or `role=admin` only            |
-| GET    | `/admin/users`              | Paginated learners list — **S8-09:** admin role; filter county/status/enrolment |
-| GET    | `/admin/users/:id`          | Learner drill-in (enrolment, progress, consents) — **S8-09**                    |
-| GET    | `/admin/users/:id/consents` | Consent ledger — **S8-05:** admin role                                          |
-| PATCH  | `/admin/users/:id/notes`    | Agent / admin outreach notes — **S9-04**                                        |
-| GET    | `/admin/risk-queue`         | Ranked engagement risk triage — **S9-04**                                       |
-| GET    | `/admin/risk-queue/export`  | Risk queue CSV export — **S9-04**                                               |
-| PATCH  | `/users/:id`                | Update profile (progressive profiling)                                          |
-| PATCH  | `/users/:id/msisdn`         | Admin — MSISDN change after agent vouch (see ADR-002)                           |
+| Method | Endpoint                               | Description                                                                     |
+| ------ | -------------------------------------- | ------------------------------------------------------------------------------- |
+| POST   | `/auth/send-otp`                       | Send OTP to MSISDN                                                              |
+| POST   | `/auth/verify-otp`                     | Verify OTP; return JWT                                                          |
+| POST   | `/users/register`                      | Complete registration                                                           |
+| GET    | `/users/:msisdn`                       | Profile by MSISDN — **S8-03:** access JWT; self or `role=admin` only            |
+| GET    | `/admin/users`                         | Paginated learners list — **S8-09:** admin role; filter county/status/enrolment |
+| GET    | `/admin/users/:id`                     | Learner drill-in (enrolment, progress, consents) — **S8-09**                    |
+| GET    | `/admin/users/:id/consents`            | Consent ledger — **S8-05:** admin role                                          |
+| POST   | `/admin/users/:id/consents/tutor-beta` | Opt learner into GRAN Tutor beta (≤10) — **S10-06**                             |
+| GET    | `/admin/tutor/qa`                      | Agronomist audit of Tutor Q/A — **S10-06**                                      |
+| PATCH  | `/admin/users/:id/notes`               | Agent / admin outreach notes — **S9-04**                                        |
+| GET    | `/admin/risk-queue`                    | Ranked engagement risk triage — **S9-04**                                       |
+| GET    | `/admin/risk-queue/export`             | Risk queue CSV export — **S9-04**                                               |
+| PATCH  | `/users/:id`                           | Update profile (progressive profiling)                                          |
+| PATCH  | `/users/:id/msisdn`                    | Admin — MSISDN change after agent vouch (see ADR-002)                           |
 
 ## Courses & lessons
 
@@ -72,40 +74,42 @@ All webhook handlers MUST be **idempotent**. Providers may retry on timeout or d
 
 ## Admin (JWT required)
 
-| Method | Endpoint                            | Description                                                                                   |
-| ------ | ----------------------------------- | --------------------------------------------------------------------------------------------- |
-| CRUD   | `/admin/courses`                    | Course management                                                                             |
-| CRUD   | `/admin/lessons`                    | Lesson content & schedule                                                                     |
-| GET    | `/admin/lessons`                    | List lessons (week/status filters) — **S8-11**                                                |
-| PATCH  | `/admin/lessons/:id`                | Patch title/body (body change → draft)                                                        |
-| POST   | `/admin/lessons/:id/publish`        | Publish draft → runtime delivery (word-count validation)                                      |
-| POST   | `/admin/lessons/:id/expand`         | Content studio: expand stub → 160–300 word draft (LLM or deterministic) — **S8-12**           |
-| GET    | `/admin/quizzes/questions`          | List quiz questions (week filter) — **S8-11**                                                 |
-| POST   | `/admin/lessons/:id/preview`        | Preview USSD/WA render                                                                        |
-| CRUD   | `/admin/channel-providers`          | Provider config & failover                                                                    |
-| CRUD   | `/admin/message-templates`          | Logical → provider template map                                                               |
-| CRUD   | `/admin/quizzes`                    | Quiz questions                                                                                |
-| PATCH  | `/admin/quizzes/questions/:id`      | Patch quiz question prompt/options                                                            |
-| POST   | `/admin/quizzes/weeks/:n/generate`  | Generate 5 MCQ candidates from week lessons (LLM/deterministic) — **S8-13**                   |
-| GET    | `/admin/quizzes/weeks/:n/edit-rate` | Expert edit rate for generated MCQs — **S8-13**                                               |
-| GET    | `/admin/quizzes/blocked`            | Learners blocked after 2 quiz fails (TC-09)                                                   |
-| POST   | `/admin/quizzes/blocked/notify`     | Re-send week-blocked / recap notify → outbox                                                  |
-| POST   | `/admin/quizzes/blocked/unlock`     | Admin unlock supervised retest (S9-05)                                                        |
-| GET    | `/admin/assignments`                | Submitted DONE assignments (filter course/week)                                               |
-| GET    | `/admin/users`                      | Paginated learners (filter county/status/enrolment) — **S8-09**                               |
-| GET    | `/admin/users/:id`                  | Learner detail (enrolments, progress, consents) — **S8-09**                                   |
-| PATCH  | `/admin/users/:id/notes`            | Agent / admin outreach notes — **S9-04**                                                      |
-| GET    | `/admin/risk-queue`                 | Ranked engagement risk triage (default medium+high) — **S9-04**                               |
-| GET    | `/admin/risk-queue/export`          | Risk queue CSV for field coordination — **S9-04**                                             |
-| GET    | `/admin/unit-economics`             | Messages/learner, SMS-fallback %, USSD sessions, cost/active+certified — **S9-06**            |
-| GET    | `/admin/certificate-verifications`  | Verify hit analytics by source/course/day (B-13 demand) — **S9-09**                           |
-| GET    | `/admin/outbox`                     | Notification outbox list + status counts — **S8-10**                                          |
-| GET    | `/admin/outbox/dlq`                 | DLQ list — **S8-10**                                                                          |
-| POST   | `/admin/outbox/dlq/:id/retry`       | Idempotent DLQ retry (`dlq-retry:{id}`) — **S8-10**                                           |
-| GET    | `/admin/reports/progress`           | Exportable progress report                                                                    |
-| POST   | `/admin/notifications/broadcast`    | Bulk WhatsApp/SMS                                                                             |
-| POST   | `/admin/lessons/dispatch`           | Manual lesson push (Gate 2; prod requires `x-lesson-dispatch-key`)                            |
-| —      | `/admin/*` (all)                    | **S8-02:** Bearer access JWT with `role=admin` (from `users.user_type`); learner tokens → 403 |
+| Method | Endpoint                               | Description                                                                                   |
+| ------ | -------------------------------------- | --------------------------------------------------------------------------------------------- |
+| CRUD   | `/admin/courses`                       | Course management                                                                             |
+| CRUD   | `/admin/lessons`                       | Lesson content & schedule                                                                     |
+| GET    | `/admin/lessons`                       | List lessons (week/status filters) — **S8-11**                                                |
+| PATCH  | `/admin/lessons/:id`                   | Patch title/body (body change → draft)                                                        |
+| POST   | `/admin/lessons/:id/publish`           | Publish draft → runtime delivery (word-count validation)                                      |
+| POST   | `/admin/lessons/:id/expand`            | Content studio: expand stub → 160–300 word draft (LLM or deterministic) — **S8-12**           |
+| GET    | `/admin/quizzes/questions`             | List quiz questions (week filter) — **S8-11**                                                 |
+| POST   | `/admin/lessons/:id/preview`           | Preview USSD/WA render                                                                        |
+| CRUD   | `/admin/channel-providers`             | Provider config & failover                                                                    |
+| CRUD   | `/admin/message-templates`             | Logical → provider template map                                                               |
+| CRUD   | `/admin/quizzes`                       | Quiz questions                                                                                |
+| PATCH  | `/admin/quizzes/questions/:id`         | Patch quiz question prompt/options                                                            |
+| POST   | `/admin/quizzes/weeks/:n/generate`     | Generate 5 MCQ candidates from week lessons (LLM/deterministic) — **S8-13**                   |
+| GET    | `/admin/quizzes/weeks/:n/edit-rate`    | Expert edit rate for generated MCQs — **S8-13**                                               |
+| GET    | `/admin/quizzes/blocked`               | Learners blocked after 2 quiz fails (TC-09)                                                   |
+| POST   | `/admin/quizzes/blocked/notify`        | Re-send week-blocked / recap notify → outbox                                                  |
+| POST   | `/admin/quizzes/blocked/unlock`        | Admin unlock supervised retest (S9-05)                                                        |
+| GET    | `/admin/assignments`                   | Submitted DONE assignments (filter course/week)                                               |
+| GET    | `/admin/users`                         | Paginated learners (filter county/status/enrolment) — **S8-09**                               |
+| GET    | `/admin/users/:id`                     | Learner detail (enrolments, progress, consents) — **S8-09**                                   |
+| POST   | `/admin/users/:id/consents/tutor-beta` | GRAN Tutor beta opt-in (`ConsentLog.tutor_beta`, ≤10) — **S10-06**                            |
+| GET    | `/admin/tutor/qa`                      | Tutor Q/A audit log for agronomist review — **S10-06**                                        |
+| PATCH  | `/admin/users/:id/notes`               | Agent / admin outreach notes — **S9-04**                                                      |
+| GET    | `/admin/risk-queue`                    | Ranked engagement risk triage (default medium+high) — **S9-04**                               |
+| GET    | `/admin/risk-queue/export`             | Risk queue CSV for field coordination — **S9-04**                                             |
+| GET    | `/admin/unit-economics`                | Messages/learner, SMS-fallback %, USSD sessions, cost/active+certified — **S9-06**            |
+| GET    | `/admin/certificate-verifications`     | Verify hit analytics by source/course/day (B-13 demand) — **S9-09**                           |
+| GET    | `/admin/outbox`                        | Notification outbox list + status counts — **S8-10**                                          |
+| GET    | `/admin/outbox/dlq`                    | DLQ list — **S8-10**                                                                          |
+| POST   | `/admin/outbox/dlq/:id/retry`          | Idempotent DLQ retry (`dlq-retry:{id}`) — **S8-10**                                           |
+| GET    | `/admin/reports/progress`              | Exportable progress report                                                                    |
+| POST   | `/admin/notifications/broadcast`       | Bulk WhatsApp/SMS                                                                             |
+| POST   | `/admin/lessons/dispatch`              | Manual lesson push (Gate 2; prod requires `x-lesson-dispatch-key`)                            |
+| —      | `/admin/*` (all)                       | **S8-02:** Bearer access JWT with `role=admin` (from `users.user_type`); learner tokens → 403 |
 
 ## Health
 

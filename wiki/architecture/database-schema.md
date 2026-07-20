@@ -148,14 +148,14 @@ pdf_url (S3), certificate_code (unique verifiable), issued_at.
 
 ### consent_logs
 
-| Column         | Type      | Notes                                         |
-| -------------- | --------- | --------------------------------------------- |
-| id             | UUID PK   |                                               |
-| user_id        | UUID FK   |                                               |
-| consent_type   | ENUM      | registration, whatsapp, credit_data (Phase 2) |
-| policy_version | VARCHAR   | e.g. 2026-07-01                               |
-| channel        | ENUM      | ussd, web, field_agent                        |
-| granted_at     | TIMESTAMP |                                               |
+| Column         | Type      | Notes                                                              |
+| -------------- | --------- | ------------------------------------------------------------------ |
+| id             | UUID PK   |                                                                    |
+| user_id        | UUID FK   |                                                                    |
+| consent_type   | ENUM      | registration, whatsapp, credit_data (Phase 2), tutor_beta (S10-06) |
+| policy_version | VARCHAR   | e.g. 2026-07-01                                                    |
+| channel        | ENUM      | ussd, web, field_agent                                             |
+| granted_at     | TIMESTAMP |                                                                    |
 
 ### msisdn_history
 

@@ -12,7 +12,8 @@ export type KeywordActionType =
   | "quiz"
   | "progress"
   | "cert"
-  | "unknown";
+  | "unknown"
+  | "tutor";
 
 export interface KeywordAction {
   type: KeywordActionType;

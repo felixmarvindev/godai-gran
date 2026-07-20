@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprint 9 **exited**; Sprint 10 Pilot Superpowers + prod resume)
 - **Active sprint:** Sprint 10 — Pilot Superpowers (`wiki/sprints/sprint-10/tasks.md`)
 - **Last updated:** 2026-07-20
-- **Last agent:** Cursor — S10-05 assisted registration
+- **Last agent:** Cursor — S10-06 GRAN Tutor beta
 
 ## Completed
 
@@ -163,11 +163,12 @@
 - [x] **S10-03** — Assignment media proof attach + admin approve/flag queue
 - [x] **S10-04** — Field-agent console role + `agent_learners` cohort scope
 - [x] **S10-05** — Assisted + batch registration; identity vouch + admin MSISDN patch
+- [x] **S10-06** — GRAN Tutor closed beta (corpus-grounded WA Q/A + kill switch)
 - [x] **Ops** — `prisma migrate deploy` + `db:seed` + W1–2 lesson import/publish (Docker Postgres)
 
 ## In Progress
 
-- **Sprint 10** — Pilot Superpowers + prod resume (**S10-06** Tutor beta next)
+- **Sprint 10** — Pilot Superpowers + prod resume (**S10-07** exit / prod track next)
 - **S9-10 / GA-003** — Agronomist field sign-off (carry)
 - **S7** parallel — Meta templates / soft-launch content (S7-06+)
 
@@ -178,7 +179,7 @@
 
 ## Next Actions (ordered)
 
-1. **S10-06** GRAN Tutor closed beta (RAG)
+1. **S10-07** Sprint 10 exit / pilot sign-off (or resume S7-07 production cutover)
 2. **Agronomist review** Weeks 1–10 lessons + MCQs (closes S9-10 / S7-04 / S7-05 / GA-003)
 3. **Wasender smoke** + field re-review
 4. **S7-06** Meta template tracking (parallel)
@@ -258,6 +259,27 @@
 | 2026-07-19 | **Sprint 8 exited** — Foundations & Trust; carryovers in `sprint-8-exit.md` (DB import, cert unit flake, field agronomist, Wasender smoke) | Unlocks Sprint 9 |
 | 2026-07-19 | **S9-02 risk thresholds** — defaults Day 3/14/21; env-overridable; inactive ≥14d forces high (FR-08) | Documented in engagement-risk.md |
 | 2026-07-19 | **S9-03 re-engagement** — once per inactivity episode via outbox idempotency; STOP/paused skipped | FR-08 wired on RISK_CRON |
+
+### Session 2026-07-20 (S10-06 GRAN Tutor)
+
+**Agent:** Cursor
+
+**Worked on:** S10-06 GRAN Tutor closed beta
+
+**Completed:**
+
+- [x] Unknown WA path → Tutor (progress-scoped published corpus + LLM)
+- [x] `TUTOR_BETA_ENABLED` kill switch + MSISDN allowlist + ≤10 consents
+- [x] `ConsentType.tutor_beta` + admin opt-in + `GET /admin/tutor/qa` audit
+
+**In progress:**
+
+- [ ] S10-07 / S7-07 production track
+- [ ] Agronomist sign-off (S9-10 / GA-003)
+
+**Next actions:**
+
+1. S10-07 or S7-07
 
 ### Session 2026-07-20 (S10-05 assisted reg)
 

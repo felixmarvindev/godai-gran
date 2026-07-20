@@ -104,6 +104,18 @@ const envSchema = z.object({
   MEDIA_S3_FORCE_PATH_STYLE: z.string().optional(),
   /** Max inbound media bytes (default 16 MiB). */
   MEDIA_MAX_BYTES: z.string().optional(),
+  /**
+   * GRAN Tutor closed beta kill switch (S10-06).
+   * Off unless `1` / `true`. Requires LLM_API_KEY for answers.
+   */
+  TUTOR_BETA_ENABLED: z.string().optional(),
+  /**
+   * Optional comma-separated MSISDNs allowed for Tutor (≤10).
+   * When set, only listed numbers get Tutor answers even with consent.
+   */
+  TUTOR_BETA_MSISDNS: z.string().optional(),
+  /** Max concurrent tutor_beta consents (default 10). */
+  TUTOR_BETA_MAX_USERS: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

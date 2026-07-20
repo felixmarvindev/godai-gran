@@ -262,6 +262,7 @@ export {
   type QuizKeywordStatus,
   type ProgressKeywordPort,
   type ProgressKeywordStatus,
+  type TutorKeywordPort,
 } from "./inbound-keyword-handler.js";
 export { cancelPendingLessonReminder, type ReadConfirmedEvent } from "./lesson-reminder-hooks.js";
 export {

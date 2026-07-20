@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import type { JwtService, IdentityService } from "@godai/platform-kernel";
-import { NotFoundError } from "@godai/platform-kernel";
+import { CONSENT_POLICY_VERSION, NotFoundError } from "@godai/platform-kernel";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
 import {
   requireAdminDispatchKey,
@@ -10,6 +10,8 @@ import {
   requireConsoleRole,
 } from "../middleware/admin-access.js";
 import { assertLearnerInCohort, resolveCohortLearnerIds } from "../middleware/cohort-scope.js";
+import { grantTutorBetaConsent } from "../tutor/grant-tutor-beta-consent.js";
+import type { TutorBetaConfig } from "../tutor/gran-tutor-service.js";
 
 const listQuerySchema = z.object({
   q: z.string().trim().min(1).max(100).optional(),
@@ -31,11 +33,16 @@ const msisdnBodySchema = z.object({
   method: z.enum(["field_agent_vouch", "admin_override"]).optional(),
 });
 
+const tutorBetaBodySchema = z.object({
+  channel: z.enum(["web", "field_agent", "ussd"]).optional().default("web"),
+});
+
 /**
  * Admin learners: list + detail + consent ledger (S8-05 / S8-09).
  * GET /v1/admin/users
  * GET /v1/admin/users/:userId
  * GET /v1/admin/users/:userId/consents
+ * POST /v1/admin/users/:userId/consents/tutor-beta — Tutor beta opt-in (S10-06)
  * PATCH /v1/admin/users/:userId/notes — agent notes (S9-04)
  */
 export function createAdminUsersRouter(deps: {
@@ -44,6 +51,7 @@ export function createAdminUsersRouter(deps: {
   nodeEnv: string;
   dispatchKey?: string;
   identity?: IdentityService;
+  tutorConfig?: TutorBetaConfig;
 }): Router {
   const router = Router();
   const auth = createAuthMiddleware(deps.jwtService);
@@ -187,6 +195,33 @@ export function createAdminUsersRouter(deps: {
           channel: c.channel,
           grantedAt: c.grantedAt.toISOString(),
         })),
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post("/:userId/consents/tutor-beta", ...fullAdmin, async (req, res, next) => {
+    try {
+      if (!deps.tutorConfig) {
+        res.status(501).json({ error: "tutor_beta_unavailable" });
+        return;
+      }
+      const userId = String(req.params.userId);
+      await assertLearnerInCohort(deps.prisma, req.auth, userId);
+      const body = tutorBetaBodySchema.parse(req.body ?? {});
+      const result = await grantTutorBetaConsent({
+        prisma: deps.prisma,
+        userId,
+        channel: body.channel,
+        config: deps.tutorConfig,
+      });
+      res.status(result.alreadyGranted ? 200 : 201).json({
+        userId,
+        consentType: "tutor_beta",
+        consentId: result.consentId,
+        alreadyGranted: result.alreadyGranted,
+        policyVersion: CONSENT_POLICY_VERSION,
       });
     } catch (error) {
       next(error);

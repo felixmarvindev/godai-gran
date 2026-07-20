@@ -94,6 +94,7 @@ enum ConsentType {
   registration
   whatsapp
   credit_data
+  tutor_beta
 }
 
 enum IdentityRecoveryMethod {

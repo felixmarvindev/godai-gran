@@ -107,7 +107,7 @@ S10-01 INDEX + exit stub
 ### S10-06 — GRAN Tutor closed beta (RAG on lesson corpus)
 
 - **Epic:** E-32
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend + Content
 - **Size:** L
 - **Priority:** P2
@@ -115,6 +115,7 @@ S10-01 INDEX + exit stub
 - **Depends on:** S8-06, S9-10
 - **Spec refs:** content-delivery.md (DB corpus); InboundKeywordHandler unknown-message path; kdpa-consent.md; learning-science tone rules
 - **Done when:** Free-form WA questions from ≤10 opted-in beta users get answers grounded strictly in the published course corpus + the learner's progress; out-of-scope → HELP fallback; every Q/A logged for agronomist audit; kill switch env flag; beta consent recorded via ConsentLog
+- **Signed:** 2026-07-20 — unknown→Tutor port; `TUTOR_BETA_*` kill switch; `tutor_beta` consent; `GET /admin/tutor/qa`
 
 ### Resumed Sprint 7 production track
 

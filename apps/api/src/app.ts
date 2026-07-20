@@ -57,6 +57,7 @@ import { DEFAULT_COURSE_OVERVIEW } from "./content/course-context.js";
 import { createAdminAssignmentsRouter } from "./routes/admin-assignments.js";
 import { createAdminQuizzesRouter } from "./routes/admin-quizzes.js";
 import { createAdminUsersRouter } from "./routes/admin-users.js";
+import { createAdminTutorRouter } from "./routes/admin-tutor.js";
 import { createAdminRiskQueueRouter } from "./routes/admin-risk-queue.js";
 import { createAdminAgentLearnersRouter } from "./routes/admin-agent-learners.js";
 import { createConsoleAssistedRegisterRouter } from "./routes/console-assisted-register.js";
@@ -68,6 +69,7 @@ import { createCertificatesRouter } from "./routes/certificates.js";
 import { createSmsNotificationHooks } from "./notifications/sms-hooks.js";
 import { parseSmsAllowlist } from "./notifications/sms-allowlist.js";
 import { startLessonScheduler } from "./scheduler/start-lesson-scheduler.js";
+import { createTutorBetaConfigFromEnv, GranTutorService } from "./tutor/gran-tutor-service.js";
 
 export interface CreateAppOptions {
   ussdEngine?: UssdEngine;
@@ -209,6 +211,16 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
 
   const pausePort = createPrismaEnrolmentPausePort(prisma);
   const remediationService = new RemediationService(prisma);
+  const llmClient = env.LLM_API_KEY
+    ? createOpenAiCompatibleLlmClient({
+        apiKey: env.LLM_API_KEY,
+        baseUrl: env.LLM_BASE_URL,
+        model: env.LLM_MODEL,
+        providerName: env.LLM_PROVIDER,
+      })
+    : null;
+  const tutorConfig = createTutorBetaConfigFromEnv(env);
+  const tutorService = new GranTutorService(prisma, llmClient, tutorConfig);
   const keywordHandler = new InboundKeywordHandler(
     createPrismaKeywordUserLookup(prisma),
     createPrismaLessonLogPort(prisma),
@@ -249,7 +261,10 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
     createPrismaQuizKeywordPort(prisma),
     createPrismaProgressKeywordPort(prisma),
     createPrismaAssignmentDonePort(prisma),
-    createPrismaCertKeywordPort(prisma)
+    createPrismaCertKeywordPort(prisma),
+    {
+      tryAnswer: (msisdn, question) => tutorService.tryAnswer(msisdn, question),
+    }
   );
 
   const v1 = express.Router();
@@ -276,14 +291,7 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
       nodeEnv: env.NODE_ENV,
       dispatchKey: env.LESSON_DISPATCH_KEY,
       whatsappSender,
-      llmClient: env.LLM_API_KEY
-        ? createOpenAiCompatibleLlmClient({
-            apiKey: env.LLM_API_KEY,
-            baseUrl: env.LLM_BASE_URL,
-            model: env.LLM_MODEL,
-            providerName: env.LLM_PROVIDER,
-          })
-        : null,
+      llmClient,
       courseOverview: DEFAULT_COURSE_OVERVIEW,
     })
   );
@@ -306,14 +314,7 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
       smsAdapter,
       allowlistPolicy,
       whatsappSender,
-      llmClient: env.LLM_API_KEY
-        ? createOpenAiCompatibleLlmClient({
-            apiKey: env.LLM_API_KEY,
-            baseUrl: env.LLM_BASE_URL,
-            model: env.LLM_MODEL,
-            providerName: env.LLM_PROVIDER,
-          })
-        : null,
+      llmClient,
       courseOverview: DEFAULT_COURSE_OVERVIEW,
     })
   );
@@ -325,6 +326,17 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
       identity,
       nodeEnv: env.NODE_ENV,
       dispatchKey: env.LESSON_DISPATCH_KEY,
+      tutorConfig,
+    })
+  );
+  v1.use(
+    "/admin/tutor",
+    createAdminTutorRouter({
+      prisma,
+      jwtService,
+      nodeEnv: env.NODE_ENV,
+      dispatchKey: env.LESSON_DISPATCH_KEY,
+      tutorConfig,
     })
   );
   v1.use(

@@ -150,4 +150,54 @@ describe("InboundKeywordHandler", () => {
     const result = await handler.handle({ msisdn: "+254700000000", text: "1" });
     expect(result.handled).toBe(false);
   });
+
+  it("delegates unknown free-form text to Tutor when port replies (S10-06)", async () => {
+    const tutor = {
+      tryAnswer: vi.fn(async () => ({ reply: "Plant 8–10 metres apart." })),
+    };
+    const withTutor = new InboundKeywordHandler(
+      users,
+      lessonLogs,
+      enrolments,
+      undefined,
+      quizStatus,
+      undefined,
+      assignments,
+      certStatus,
+      tutor
+    );
+    const result = await withTutor.handle({
+      msisdn: "+254712345678",
+      text: "How far should I plant avocado trees?",
+    });
+    expect(result).toMatchObject({
+      action: "tutor",
+      handled: true,
+      reply: "Plant 8–10 metres apart.",
+    });
+    expect(tutor.tryAnswer).toHaveBeenCalledWith(
+      "+254712345678",
+      "How far should I plant avocado trees?"
+    );
+  });
+
+  it("leaves unknown unhandled when Tutor skips", async () => {
+    const tutor = { tryAnswer: vi.fn(async () => null) };
+    const withTutor = new InboundKeywordHandler(
+      users,
+      lessonLogs,
+      enrolments,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      tutor
+    );
+    const result = await withTutor.handle({
+      msisdn: "+254712345678",
+      text: "random chatter",
+    });
+    expect(result).toMatchObject({ action: "unknown", handled: false, reply: null });
+  });
 });

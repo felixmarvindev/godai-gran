@@ -52,6 +52,11 @@ export interface AssignmentDonePort {
   markDone(userId: string): Promise<AssignmentDoneResult>;
 }
 
+/** Optional GRAN Tutor beta for free-form unknown messages (S10-06). */
+export interface TutorKeywordPort {
+  tryAnswer(msisdn: string, question: string): Promise<{ reply: string } | null>;
+}
+
 export function formatAssignmentKeywordReply(result: AssignmentDoneResult): string {
   if (result.status === "no_enrolment") {
     return "No active course. Dial *384# to enrol, then reply DONE after your Friday task.";
@@ -139,7 +144,8 @@ export class InboundKeywordHandler {
     private readonly quizStatus?: QuizKeywordPort,
     private readonly progressStatus?: ProgressKeywordPort,
     private readonly assignments?: AssignmentDonePort,
-    private readonly certStatus?: CertKeywordPort
+    private readonly certStatus?: CertKeywordPort,
+    private readonly tutor?: TutorKeywordPort
   ) {}
 
   async handle(input: { msisdn: string; text: string }): Promise<KeywordHandleResult> {
@@ -246,8 +252,19 @@ export class InboundKeywordHandler {
           handled: true,
         };
       }
-      case "unknown":
+      case "unknown": {
+        if (this.tutor && action.raw.trim()) {
+          const answered = await this.tutor.tryAnswer(msisdn, action.raw);
+          if (answered?.reply?.trim()) {
+            return {
+              action: "tutor",
+              reply: answered.reply.trim(),
+              handled: true,
+            };
+          }
+        }
         return { action: action.type, reply: null, handled: false };
+      }
     }
   }
 }

@@ -29,6 +29,8 @@ On **Agree**, persist row in `consent_logs`:
 
 **Implemented (S8-05):** `IdentityService.register` writes `registration` consent in the same DB transaction as user create; when `whatsappOptedIn` is true, also writes `whatsapp` consent. Admin ledger: `GET /v1/admin/users/:id/consents`.
 
+**GRAN Tutor beta (S10-06):** Separate explicit opt-in via `POST /v1/admin/users/:id/consents/tutor-beta` writes `consent_type = tutor_beta` (≤10 concurrent users; kill switch `TUTOR_BETA_ENABLED`). Not bundled with registration.
+
 ## PII collected
 
 | Field       | Purpose              | Retention                      |
