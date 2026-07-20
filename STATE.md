@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprint 9 **exited**; Sprint 10 Pilot Superpowers + prod resume)
 - **Active sprint:** Sprint 10 — Pilot Superpowers (`wiki/sprints/sprint-10/tasks.md`)
 - **Last updated:** 2026-07-20
-- **Last agent:** Cursor — S9-12 engineering exit → Sprint 10
+- **Last agent:** Cursor — S10-02 WA media ingest
 
 ## Completed
 
@@ -158,11 +158,13 @@
 - [x] **S9-10 (eng)** — Weeks 3–10 lessons expanded + published (160–300); W1–10 MCQ bank seeded (agronomist field sign-off still pending)
 - [x] **S9-11** — Gate 5 `npm run test:evolution` (risk / re-engage / remediation / QR)
 - [x] **S9-12** — Sprint 9 engineering exit signed; GA-003 agronomist carry to Sprint 10
+- [x] **S10-01** — Sprint 10 tasks registered
+- [x] **S10-02** — WA image/audio ingest + media_assets + ObjectStorage
 - [x] **Ops** — `prisma migrate deploy` + `db:seed` + W1–2 lesson import/publish (Docker Postgres)
 
 ## In Progress
 
-- **Sprint 10** — Pilot Superpowers + prod resume (**S10-02** next)
+- **Sprint 10** — Pilot Superpowers + prod resume (**S10-03** assignment proof next)
 - **S9-10 / GA-003** — Agronomist field sign-off (carry)
 - **S7** parallel — Meta templates / soft-launch content (S7-06+)
 
@@ -173,12 +175,13 @@
 
 ## Next Actions (ordered)
 
-1. **S10-02** WA media ingest (image/audio) + storage
+1. **S10-03** Assignment proof flow + admin review queue
 2. **Agronomist review** Weeks 1–10 lessons + MCQs (closes S9-10 / S7-04 / S7-05 / GA-003)
 3. **Wasender smoke** + field re-review
 4. **S7-06** Meta template tracking (parallel)
 5. Fill Economics snapshot after live traffic
 6. Re-run Gates 1–4 + `test:e2e` with Postgres
+7. Apply `media_assets` migration on each env (`prisma migrate deploy`)
 
 ## Decisions Log
 
@@ -252,6 +255,26 @@
 | 2026-07-19 | **Sprint 8 exited** — Foundations & Trust; carryovers in `sprint-8-exit.md` (DB import, cert unit flake, field agronomist, Wasender smoke) | Unlocks Sprint 9 |
 | 2026-07-19 | **S9-02 risk thresholds** — defaults Day 3/14/21; env-overridable; inactive ≥14d forces high (FR-08) | Documented in engagement-risk.md |
 | 2026-07-19 | **S9-03 re-engagement** — once per inactivity episode via outbox idempotency; STOP/paused skipped | FR-08 wired on RISK_CRON |
+
+### Session 2026-07-20 (S10-02 WA media)
+
+**Agent:** Cursor
+
+**Worked on:** S10-02 inbound WA image/audio ingest
+
+**Completed:**
+
+- [x] Meta + Wasender media parse; Meta Graph download; ObjectStorage; `media_assets`
+- [x] Size/mime + noop virus scan; webhook wiring; unit tests
+
+**In progress:**
+
+- [ ] S10-03 assignment proof
+- [ ] Agronomist sign-off (S9-10 / GA-003)
+
+**Next actions:**
+
+1. S10-03
 
 ### Session 2026-07-20 (S9-12 exit → Sprint 10)
 

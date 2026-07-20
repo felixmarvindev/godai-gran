@@ -94,6 +94,16 @@ const envSchema = z.object({
   AWS_REGION: z.string().optional(),
   AWS_ACCESS_KEY_ID: z.string().optional(),
   AWS_SECRET_ACCESS_KEY: z.string().optional(),
+  /** Inbound WA media storage: local (default) | s3 (S10-02). */
+  MEDIA_STORAGE: z.string().optional(),
+  MEDIA_STORAGE_DIR: z.string().optional(),
+  MEDIA_PUBLIC_BASE_URL: z.string().optional(),
+  MEDIA_S3_BUCKET: z.string().optional(),
+  MEDIA_S3_ENDPOINT: z.string().optional(),
+  MEDIA_S3_PREFIX: z.string().optional(),
+  MEDIA_S3_FORCE_PATH_STYLE: z.string().optional(),
+  /** Max inbound media bytes (default 16 MiB). */
+  MEDIA_MAX_BYTES: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -130,6 +130,7 @@ function parseMetaMessage(msg: unknown, correlationId?: string): InboundMessage 
   }
 
   let text = "";
+  let media: InboundMessage["media"];
   if (type === "text") {
     const textObj = record.text;
     if (typeof textObj === "object" && textObj !== null) {
@@ -144,8 +145,25 @@ function parseMetaMessage(msg: unknown, correlationId?: string): InboundMessage 
     }
   } else if (type === "interactive") {
     text = extractInteractiveText(record.interactive);
+  } else if (type === "image" || type === "audio") {
+    const mediaObj = record[type];
+    if (typeof mediaObj === "object" && mediaObj !== null) {
+      const m = mediaObj as Record<string, unknown>;
+      const mediaId = typeof m.id === "string" ? m.id : undefined;
+      const mimeType = typeof m.mime_type === "string" ? m.mime_type : undefined;
+      const caption = typeof m.caption === "string" ? m.caption : undefined;
+      if (mediaId) {
+        media = {
+          kind: type,
+          providerMediaId: mediaId,
+          ...(mimeType !== undefined ? { mimeType } : {}),
+          ...(caption !== undefined ? { caption } : {}),
+        };
+        text = caption ?? "";
+      }
+    }
   } else {
-    // Non-text types (image, audio, …) — still record idempotency key with empty text
+    // Other non-text types — still record idempotency key with empty text
     text = "";
   }
 
@@ -165,6 +183,7 @@ function parseMetaMessage(msg: unknown, correlationId?: string): InboundMessage 
     timestamp,
     ...(type !== undefined ? { rawType: type } : {}),
     ...(correlationId !== undefined ? { correlationId } : {}),
+    ...(media !== undefined ? { media } : {}),
   };
 }
 
@@ -221,6 +240,55 @@ export function sampleMetaTextWebhook(input: {
                   timestamp: input.timestamp ?? "1710000000",
                   type: "text",
                   text: { body: input.body },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/** Build a minimal Meta image/audio webhook body for tests (S10-02). */
+export function sampleMetaMediaWebhook(input: {
+  wamid: string;
+  from: string;
+  type: "image" | "audio";
+  mediaId: string;
+  mimeType?: string;
+  caption?: string;
+  timestamp?: string;
+}): Record<string, unknown> {
+  const mediaPayload: Record<string, unknown> = {
+    id: input.mediaId,
+    mime_type: input.mimeType ?? (input.type === "image" ? "image/jpeg" : "audio/ogg"),
+  };
+  if (input.caption !== undefined) {
+    mediaPayload.caption = input.caption;
+  }
+  return {
+    object: "whatsapp_business_account",
+    entry: [
+      {
+        id: "WABA_TEST",
+        changes: [
+          {
+            field: "messages",
+            value: {
+              messaging_product: "whatsapp",
+              metadata: {
+                display_phone_number: "15550000000",
+                phone_number_id: "PHONE_ID",
+              },
+              contacts: [{ wa_id: input.from, profile: { name: "Test" } }],
+              messages: [
+                {
+                  from: input.from,
+                  id: input.wamid,
+                  timestamp: input.timestamp ?? "1710000000",
+                  type: input.type,
+                  [input.type]: mediaPayload,
                 },
               ],
             },

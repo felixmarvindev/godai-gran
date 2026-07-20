@@ -44,6 +44,7 @@
 | Transit             | TLS 1.2+ (ALB, RDS, Redis in-transit)         |
 | National ID at rest | AES-256-GCM, key in AWS KMS `alias/godai-pii` |
 | S3 certificates     | SSE-S3 or SSE-KMS                             |
+| S3 inbound media    | SSE-S3 or SSE-KMS (S10-02 assignment proof)   |
 | Backups             | RDS encrypted snapshots                       |
 
 ---
@@ -69,6 +70,7 @@
 | Active user profile | While active                | —                     |
 | Inactive user       | 2 years after last activity | Anonymize             |
 | webhook_events      | 90 days                     | Hard delete           |
+| media_assets        | 2 years after last activity | Delete object + row   |
 | notification_dlq    | 30 days                     | Hard delete           |
 | audit_events        | 7 years                     | Archive to S3 Glacier |
 | lesson_logs         | 5 years                     | Anonymize user_id     |

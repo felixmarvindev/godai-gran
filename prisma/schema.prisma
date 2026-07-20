@@ -171,6 +171,7 @@ model User {
   auditEvents           AuditEvent[] @relation("AuditActor")
   engagementRiskScores  EngagementRiskScore[]
   remediationPlans      RemediationPlan[]
+  mediaAssets           MediaAsset[]
 
   @@map("users")
 }
@@ -408,6 +409,31 @@ model Assignment {
   @@index([userId])
   @@index([courseId])
   @@map("assignments")
+}
+
+/** Inbound WhatsApp image/audio stored for assignment proof (S10-02). */
+model MediaAsset {
+  id              String   @id @default(uuid())
+  userId          String?  @map("user_id")
+  msisdn          String
+  providerId      String   @map("provider_id")
+  providerEventId String   @unique @map("provider_event_id")
+  providerMediaId String?  @map("provider_media_id")
+  kind            String
+  mimeType        String   @map("mime_type")
+  byteSize        Int      @map("byte_size")
+  objectKey       String   @map("object_key")
+  url             String   @default("")
+  status          String
+  rejectReason    String?  @map("reject_reason")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([msisdn])
+  @@index([status])
+  @@map("media_assets")
 }
 
 model Certificate {

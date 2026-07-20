@@ -191,6 +191,26 @@ export {
   type StoredCertificate,
 } from "./certificate-storage.js";
 export {
+  LocalObjectStorage,
+  S3ObjectStorage,
+  createMediaStorage,
+  ensureMediaBucket,
+  type MediaStorageEnv,
+  type ObjectStorage,
+  type S3ObjectStorageOptions,
+  type StoredObject,
+} from "./object-storage.js";
+export {
+  DEFAULT_ALLOWED_MEDIA_MIME_TYPES,
+  DEFAULT_MEDIA_MAX_BYTES,
+  NoopVirusScanner,
+  validateMediaBytes,
+  type MediaValidationInput,
+  type MediaValidationResult,
+  type VirusScanResult,
+  type VirusScanner,
+} from "./media-validation.js";
+export {
   CertificateIssueService,
   type CertificateVerifyUrlOptions,
   type IssueCertificateInput,

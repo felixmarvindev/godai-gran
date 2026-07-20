@@ -1,3 +1,16 @@
+/** Inbound image/audio attached to a WhatsApp message (S10-02). */
+export type InboundMediaKind = "image" | "audio";
+
+export type InboundMedia = {
+  kind: InboundMediaKind;
+  /** Meta Cloud API media id (resolved via Graph). */
+  providerMediaId?: string;
+  /** Direct download URL when the provider supplies one (Wasender). */
+  url?: string;
+  mimeType?: string;
+  caption?: string;
+};
+
 /** Normalized inbound WhatsApp message (provider-agnostic). */
 export interface InboundMessage {
   providerEventId: string;
@@ -7,6 +20,8 @@ export interface InboundMessage {
   timestamp: Date;
   rawType?: string;
   correlationId?: string;
+  /** Present when the message carries image or audio (S10-02). */
+  media?: InboundMedia;
 }
 
 /** Canonical `channel_providers.id` for Meta Cloud API. */

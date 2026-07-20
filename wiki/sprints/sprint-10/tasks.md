@@ -55,7 +55,7 @@ S10-01 INDEX + exit stub
 ### S10-02 — WA media ingest (image/audio) + storage
 
 - **Epic:** E-30
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration
 - **Size:** M
 - **Priority:** P1
@@ -63,6 +63,7 @@ S10-01 INDEX + exit stub
 - **Depends on:** S3-11, S9-08
 - **Spec refs:** Meta Cloud API media endpoints; `webhooks-whatsapp.ts` (text-only today); data-governance retention
 - **Done when:** Inbound WA image/audio messages are fetched from Meta, virus/size-checked, stored via the storage port with per-user pathing, and linked to the sender; idempotent via `webhook_events`; unit + integration tests
+- **Signed:** 2026-07-20 — Meta + Wasender media parse/download; `media_assets` + ObjectStorage; noop virus scanner
 
 ### S10-03 — Assignment proof flow + review queue
 

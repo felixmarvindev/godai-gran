@@ -25,6 +25,7 @@ import {
   InboundKeywordHandler,
   RemediationService,
   cancelPendingLessonReminder,
+  createMediaStorage,
   type EnrolmentCreatedEvent,
 } from "@godai/gran";
 import { notifyRetestUnlocked } from "./notifications/week-blocked.js";
@@ -376,6 +377,11 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
       whatsappSender,
       prisma,
       keywordHandler,
+      mediaStorage: createMediaStorage(env),
+      metaAccessToken: env.META_WHATSAPP_TOKEN,
+      metaGraphApiVersion: env.META_GRAPH_API_VERSION,
+      wasenderApiKey: env.WASENDER_API_KEY,
+      mediaMaxBytes: env.MEDIA_MAX_BYTES ? Number.parseInt(env.MEDIA_MAX_BYTES, 10) : undefined,
     })
   );
   app.use("/v1", v1);

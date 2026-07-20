@@ -156,7 +156,7 @@ export {
   USSD_MAX_PROMPT_CHARS,
 } from "./ussd/registration/prompts.js";
 
-export type { InboundMessage } from "./whatsapp/inbound-message.js";
+export type { InboundMessage, InboundMedia, InboundMediaKind } from "./whatsapp/inbound-message.js";
 export {
   META_WHATSAPP_PROVIDER_ID,
   WASENDER_WHATSAPP_PROVIDER_ID,
@@ -171,7 +171,18 @@ export {
   MetaWhatsAppAdapter,
   createMetaWhatsAppAdapter,
   sampleMetaTextWebhook,
+  sampleMetaMediaWebhook,
 } from "./whatsapp/meta-adapter.js";
+export {
+  downloadMetaMedia,
+  type DownloadMetaMediaOptions,
+  type MetaMediaDownloadResult,
+} from "./whatsapp/meta-media.js";
+export {
+  downloadUrlMedia,
+  type DownloadUrlMediaOptions,
+  type UrlMediaDownloadResult,
+} from "./whatsapp/wasender-media.js";
 export type {
   MetaTemplateSendInput,
   MetaTemplateSendResult,
@@ -196,6 +207,7 @@ export {
   WasenderWhatsAppAdapter,
   createWasenderWhatsAppAdapter,
   extractTextFromMessageContent,
+  extractMediaFromMessageContent,
   inboundFromWasenderEvent,
   jidToMsisdn,
   mapWasenderMessageEntry,

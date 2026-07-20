@@ -1,8 +1,8 @@
 import { Router, type Request, type Response } from "express";
 import { ValidationError } from "@godai/platform-kernel";
 import type { MetaWhatsAppAdapter, WasenderWhatsAppAdapter, WhatsAppSender } from "@godai/channels";
-import { WASENDER_WHATSAPP_PROVIDER_ID } from "@godai/channels";
-import type { InboundKeywordHandler } from "@godai/gran";
+import { META_WHATSAPP_PROVIDER_ID, WASENDER_WHATSAPP_PROVIDER_ID } from "@godai/channels";
+import type { InboundKeywordHandler, ObjectStorage } from "@godai/gran";
 import type { PrismaClient } from "@prisma/client";
 import {
   ensureMetaWhatsAppProvider,
@@ -10,6 +10,7 @@ import {
   recordWhatsAppWebhookEvent,
 } from "../whatsapp/webhook-events.js";
 import { enqueueAndSendKeywordReply } from "../notifications/keyword-reply.js";
+import { ingestInboundMedia } from "../whatsapp/media-ingest.js";
 
 function correlationIdFrom(res: Response): string {
   return (res.getHeader("x-correlation-id") as string | undefined) ?? "unknown";
@@ -23,6 +24,12 @@ export type WhatsAppWebhooksDeps = {
   keywordHandler?: InboundKeywordHandler;
   wasenderAdapter?: WasenderWhatsAppAdapter | null;
   whatsappSender?: WhatsAppSender | null;
+  /** When set, inbound image/audio are downloaded and stored (S10-02). */
+  mediaStorage?: ObjectStorage | null;
+  metaAccessToken?: string;
+  metaGraphApiVersion?: string;
+  wasenderApiKey?: string;
+  mediaMaxBytes?: number;
 };
 
 /**
@@ -43,10 +50,56 @@ export function createWhatsAppWebhooksRouter(
           keywordHandler: keywordHandlerMaybe,
         };
 
-  const { metaAdapter, prisma, keywordHandler, wasenderAdapter, whatsappSender } = deps;
+  const { metaAdapter, prisma, keywordHandler, wasenderAdapter, whatsappSender, mediaStorage } =
+    deps;
   const router = Router();
   let metaProviderReady: Promise<void> | null = null;
   let wasenderProviderReady: Promise<void> | null = null;
+
+  async function maybeIngestMedia(
+    message: Parameters<typeof ingestInboundMedia>[0],
+    providerId: string,
+    correlationId: string,
+    provider: string
+  ): Promise<void> {
+    if (!mediaStorage || !message.media) {
+      return;
+    }
+    try {
+      const result = await ingestInboundMedia(message, {
+        prisma,
+        storage: mediaStorage,
+        providerId,
+        metaAccessToken: deps.metaAccessToken,
+        metaGraphApiVersion: deps.metaGraphApiVersion,
+        wasenderApiKey: deps.wasenderApiKey,
+        maxBytes: deps.mediaMaxBytes,
+      });
+      console.info(
+        JSON.stringify({
+          level: "info",
+          message: "whatsapp media ingest",
+          correlationId,
+          provider,
+          providerEventId: message.providerEventId,
+          msisdn: message.msisdn,
+          result,
+        })
+      );
+    } catch (error) {
+      const errMsg = error instanceof Error ? error.message : "Unknown error";
+      console.error(
+        JSON.stringify({
+          level: "error",
+          message: "whatsapp media ingest failed",
+          correlationId,
+          provider,
+          providerEventId: message.providerEventId,
+          error: errMsg,
+        })
+      );
+    }
+  }
 
   function ensureMetaProvider(): Promise<void> {
     if (!metaProviderReady) {
@@ -170,8 +223,11 @@ export function createWhatsAppWebhooksRouter(
               msisdn: message.msisdn,
               textPreview: message.text.slice(0, 40),
               rawType: message.rawType,
+              hasMedia: Boolean(message.media),
             })
           );
+
+          await maybeIngestMedia(message, META_WHATSAPP_PROVIDER_ID, correlationId, "meta");
 
           if (keywordHandler) {
             const handled = await keywordHandler.handle({
@@ -289,8 +345,11 @@ export function createWhatsAppWebhooksRouter(
               msisdn: message.msisdn,
               textPreview: message.text.slice(0, 40),
               rawType: message.rawType,
+              hasMedia: Boolean(message.media),
             })
           );
+
+          await maybeIngestMedia(message, WASENDER_WHATSAPP_PROVIDER_ID, correlationId, "wasender");
 
           if (keywordHandler) {
             const handled = await keywordHandler.handle({

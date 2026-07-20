@@ -145,6 +145,7 @@ export function mapWasenderMessageEntry(
   }
 
   const text = extractTextFromMessageContent(record.message);
+  const media = extractMediaFromMessageContent(record.message);
   let timestamp = new Date();
   if (typeof record.messageTimestamp === "number" && Number.isFinite(record.messageTimestamp)) {
     // Wasender may send seconds or ms
@@ -161,6 +162,7 @@ export function mapWasenderMessageEntry(
     timestamp,
     rawType: eventType ?? "messages.received",
     ...(correlationId !== undefined ? { correlationId } : {}),
+    ...(media !== undefined ? { media } : {}),
   };
 }
 
@@ -187,6 +189,37 @@ export function extractTextFromMessageContent(message: MessageContent | undefine
     return caption;
   }
   return "";
+}
+
+/** Extract image/audio media metadata from Wasender message content (S10-02). */
+export function extractMediaFromMessageContent(
+  message: MessageContent | undefined
+): InboundMessage["media"] | undefined {
+  if (!message) {
+    return undefined;
+  }
+  if (message.imageMessage?.url) {
+    return {
+      kind: "image",
+      url: message.imageMessage.url,
+      ...(typeof message.imageMessage.mimetype === "string"
+        ? { mimeType: message.imageMessage.mimetype }
+        : {}),
+      ...(typeof message.imageMessage.caption === "string"
+        ? { caption: message.imageMessage.caption }
+        : {}),
+    };
+  }
+  if (message.audioMessage?.url) {
+    return {
+      kind: "audio",
+      url: message.audioMessage.url,
+      ...(typeof message.audioMessage.mimetype === "string"
+        ? { mimeType: message.audioMessage.mimetype }
+        : {}),
+    };
+  }
+  return undefined;
 }
 
 /**
