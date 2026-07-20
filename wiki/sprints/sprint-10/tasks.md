@@ -121,13 +121,13 @@ S10-01 INDEX + exit stub
 
 These deferred tasks resume unchanged under their original IDs (see `wiki/sprints/sprint-7/tasks.md`); statuses tracked in INDEX:
 
-| ID    | Title                                | Sprint 10 note                                       |
-| ----- | ------------------------------------ | ---------------------------------------------------- |
-| S7-07 | Production channel cutover checklist | Unblocked — full admin (B-10 core) shipped in S8     |
-| S7-08 | Production deploy + smoke            | Includes S9-08 S3 bucket + QR signing key in secrets |
-| S7-09 | Observability for pilot              | Supplement admin dashboards (S8-10, S9-04, S9-06)    |
-| S7-11 | Execute 10-farmer UAT (Gate 4)       | Scorecard TC-01–26 + new TCs from S9-11 suite        |
-| S7-12 | Soft launch 50 users + Day-1 metrics | Agents use cohort console (S10-04) from Day 1        |
+| ID    | Title                                | Sprint 10 note                                                |
+| ----- | ------------------------------------ | ------------------------------------------------------------- |
+| S7-07 | Production channel cutover checklist | **done** — `production-channel-cutover.md` (execute at S7-08) |
+| S7-08 | Production deploy + smoke            | Includes S9-08 S3 bucket + QR signing key in secrets          |
+| S7-09 | Observability for pilot              | Supplement admin dashboards (S8-10, S9-04, S9-06)             |
+| S7-11 | Execute 10-farmer UAT (Gate 4)       | Scorecard TC-01–26 + new TCs from S9-11 suite                 |
+| S7-12 | Soft launch 50 users + Day-1 metrics | Agents use cohort console (S10-04) from Day 1                 |
 
 ### S10-07 — Sprint 10 exit / pilot sign-off (subsumes S7-13)
 

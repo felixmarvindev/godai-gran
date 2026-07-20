@@ -131,7 +131,7 @@ S7-01 INDEX + exit stub
 ### S7-07 — Production channel cutover checklist
 
 - **Epic:** E-21
-- **Status:** deferred
+- **Status:** done
 - **Owner:** DevOps / Integration
 - **Size:** M
 - **Priority:** P1
@@ -139,7 +139,7 @@ S7-01 INDEX + exit stub
 - **Depends on:** S2-13; S7-06 (in parallel OK)
 - **Spec refs:** environment-runbook; vps-dev-tunnel; AT/Meta prod apps
 - **Done when:** Checklist covers AT prod shortcode callback, Meta prod WABA/phone, SMS allowlist off in prod, webhook secrets; smoke commands documented
-- **Deferred:** 2026-07-12 — production cutover parked until after Phase 2 full admin; resume before soft launch
+- **Signed:** 2026-07-20 — `wiki/operations/production-channel-cutover.md` (execute at S7-08)
 
 ### S7-08 — Production deploy + smoke
 

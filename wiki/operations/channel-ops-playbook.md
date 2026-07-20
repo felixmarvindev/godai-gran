@@ -38,6 +38,8 @@ Manual smoke: [wasender-smoke-checklist.md](./wasender-smoke-checklist.md).
 | Escalation            | PM          | If >14 days delayed                      |
 | Switch                | DevOps      | `WHATSAPP_PROVIDER=meta` + Meta env vars |
 
+**Full production cutover checklist (S7-07):** [production-channel-cutover.md](./production-channel-cutover.md).
+
 ## SMS costs
 
 - Budget ~10,000 SMS/month (quotation)

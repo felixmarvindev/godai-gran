@@ -219,8 +219,9 @@ docker compose -f docker-compose.staging.yml --env-file .env.staging \
 2. `prisma migrate deploy` on production RDS (migration gate).
 3. Deploy ECS (blue/green or rolling per [cicd.md](./cicd.md)).
 4. Smoke: `GET https://api.godai.africa/health` → 200.
-5. Monitor Grafana/CloudWatch for 15 min ([observability.md](./observability.md)).
-6. **Do not** run full dev seed in production — only idempotent reference data (locations, verticals, published courses) via controlled migration/seed scripts.
+5. Execute **[production-channel-cutover.md](./production-channel-cutover.md)** (S7-07) for AT / WhatsApp / SMS webhooks + allowlist.
+6. Monitor Grafana/CloudWatch for 15 min ([observability.md](./observability.md)).
+7. **Do not** run full dev seed in production — only idempotent reference data (locations, verticals, published courses) via controlled migration/seed scripts.
 
 ---
 
@@ -270,6 +271,7 @@ Counties, sub-counties, and wards are vendored from [kmacharia/kenyanCounties](h
 
 | Date       | Change                                                                |
 | ---------- | --------------------------------------------------------------------- |
+| 2026-07-20 | S7-07 production channel cutover checklist linked                     |
 | 2026-07-12 | E2E critical path / `npm run test:e2e` documented (S7-03)             |
 | 2026-07-12 | Gate 4 cert / `npm run test:cert` documented (AS-09/AS-09b/TC-17)     |
 | 2026-07-12 | Gate 3 / `npm run test:quiz` documented (TC-06–08, TC-11)             |
