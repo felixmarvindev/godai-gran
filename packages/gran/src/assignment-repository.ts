@@ -1,5 +1,13 @@
 import type { Assignment, PrismaClient } from "@prisma/client";
 
+export const ASSIGNMENT_PROOF_STATUSES = ["none", "pending_review", "approved", "flagged"] as const;
+
+export type AssignmentProofStatus = (typeof ASSIGNMENT_PROOF_STATUSES)[number];
+
+export function isAssignmentProofStatus(value: string): value is AssignmentProofStatus {
+  return (ASSIGNMENT_PROOF_STATUSES as readonly string[]).includes(value);
+}
+
 export type AssignmentDto = {
   id: string;
   userId: string;
@@ -7,9 +15,25 @@ export type AssignmentDto = {
   weekNumber: number;
   submitted: boolean;
   submittedAt: Date | null;
+  proofStatus: AssignmentProofStatus;
+  proofReviewedAt: Date | null;
+  proofReviewedBy: string | null;
+  proofReviewNote: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
+
+function toProofStatus(value: string): AssignmentProofStatus {
+  if (
+    value === "none" ||
+    value === "pending_review" ||
+    value === "approved" ||
+    value === "flagged"
+  ) {
+    return value;
+  }
+  return "none";
+}
 
 function toDto(row: Assignment): AssignmentDto {
   return {
@@ -19,6 +43,10 @@ function toDto(row: Assignment): AssignmentDto {
     weekNumber: row.weekNumber,
     submitted: row.submitted,
     submittedAt: row.submittedAt,
+    proofStatus: toProofStatus(row.proofStatus),
+    proofReviewedAt: row.proofReviewedAt,
+    proofReviewedBy: row.proofReviewedBy,
+    proofReviewNote: row.proofReviewNote,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -26,6 +54,11 @@ function toDto(row: Assignment): AssignmentDto {
 
 export class AssignmentRepository {
   constructor(private readonly prisma: PrismaClient) {}
+
+  async findById(id: string): Promise<AssignmentDto | null> {
+    const row = await this.prisma.assignment.findUnique({ where: { id } });
+    return row ? toDto(row) : null;
+  }
 
   async findByUserCourseWeek(
     userId: string,
@@ -50,14 +83,21 @@ export class AssignmentRepository {
   async listSubmitted(filters?: {
     courseId?: string;
     weekNumber?: number;
+    proofStatus?: AssignmentProofStatus | AssignmentProofStatus[];
     take?: number;
   }): Promise<AssignmentDto[]> {
     const take = Math.min(Math.max(filters?.take ?? 100, 1), 500);
+    const proofFilter = filters?.proofStatus;
     const rows = await this.prisma.assignment.findMany({
       where: {
         submitted: true,
         ...(filters?.courseId ? { courseId: filters.courseId } : {}),
         ...(filters?.weekNumber !== undefined ? { weekNumber: filters.weekNumber } : {}),
+        ...(proofFilter
+          ? {
+              proofStatus: Array.isArray(proofFilter) ? { in: proofFilter } : proofFilter,
+            }
+          : {}),
       },
       orderBy: [{ submittedAt: "desc" }, { weekNumber: "asc" }],
       take,
@@ -67,6 +107,7 @@ export class AssignmentRepository {
 
   /**
    * Mark assignment submitted for user/course/week (create if missing). Idempotent.
+   * DONE keyword path — leaves proofStatus as none unless already pending/approved.
    */
   async markSubmitted(
     userId: string,
@@ -95,6 +136,7 @@ export class AssignmentRepository {
           weekNumber,
           submitted: true,
           submittedAt,
+          proofStatus: "none",
         },
       });
       return { assignment: toDto(created), alreadySubmitted: false };
@@ -114,6 +156,78 @@ export class AssignmentRepository {
       }
       throw error;
     }
+  }
+
+  /**
+   * Ensure assignment is submitted and proofStatus set for media attach (S10-03).
+   */
+  async ensureSubmittedWithProof(input: {
+    userId: string;
+    courseId: string;
+    weekNumber: number;
+    proofStatus: AssignmentProofStatus;
+    submittedAt?: Date;
+  }): Promise<{ assignment: AssignmentDto; alreadySubmitted: boolean }> {
+    const submittedAt = input.submittedAt ?? new Date();
+    const existing = await this.findByUserCourseWeek(
+      input.userId,
+      input.courseId,
+      input.weekNumber
+    );
+
+    if (existing) {
+      const alreadySubmitted = existing.submitted;
+      const nextProof =
+        existing.proofStatus === "approved" || existing.proofStatus === "flagged"
+          ? existing.proofStatus
+          : input.proofStatus;
+      const updated = await this.prisma.assignment.update({
+        where: { id: existing.id },
+        data: {
+          submitted: true,
+          submittedAt: existing.submittedAt ?? submittedAt,
+          proofStatus: nextProof,
+        },
+      });
+      return { assignment: toDto(updated), alreadySubmitted };
+    }
+
+    try {
+      const created = await this.prisma.assignment.create({
+        data: {
+          userId: input.userId,
+          courseId: input.courseId,
+          weekNumber: input.weekNumber,
+          submitted: true,
+          submittedAt,
+          proofStatus: input.proofStatus,
+        },
+      });
+      return { assignment: toDto(created), alreadySubmitted: false };
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        return this.ensureSubmittedWithProof(input);
+      }
+      throw error;
+    }
+  }
+
+  async setProofReview(input: {
+    assignmentId: string;
+    proofStatus: AssignmentProofStatus;
+    reviewedBy: string;
+    note?: string;
+  }): Promise<AssignmentDto> {
+    const updated = await this.prisma.assignment.update({
+      where: { id: input.assignmentId },
+      data: {
+        proofStatus: input.proofStatus,
+        proofReviewedAt: new Date(),
+        proofReviewedBy: input.reviewedBy,
+        proofReviewNote: input.note?.trim() || null,
+      },
+    });
+    return toDto(updated);
   }
 }
 

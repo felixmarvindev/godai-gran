@@ -393,25 +393,32 @@ model RemediationPlan {
 }
 
 model Assignment {
-  id          String   @id @default(uuid())
-  userId      String   @map("user_id")
-  courseId    String   @map("course_id")
-  weekNumber  Int      @map("week_number")
-  submitted   Boolean  @default(false)
-  submittedAt DateTime? @map("submitted_at")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  courseId         String    @map("course_id")
+  weekNumber       Int       @map("week_number")
+  submitted        Boolean   @default(false)
+  submittedAt      DateTime? @map("submitted_at")
+  /** none | pending_review | approved | flagged (S10-03). */
+  proofStatus      String    @default("none") @map("proof_status")
+  proofReviewedAt  DateTime? @map("proof_reviewed_at")
+  proofReviewedBy  String?   @map("proof_reviewed_by")
+  proofReviewNote  String?   @map("proof_review_note")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
 
-  user   User   @relation(fields: [userId], references: [id])
-  course Course @relation(fields: [courseId], references: [id])
+  user        User         @relation(fields: [userId], references: [id])
+  course      Course       @relation(fields: [courseId], references: [id])
+  mediaAssets MediaAsset[]
 
   @@unique([userId, courseId, weekNumber])
   @@index([userId])
   @@index([courseId])
+  @@index([proofStatus])
   @@map("assignments")
 }
 
-/** Inbound WhatsApp image/audio stored for assignment proof (S10-02). */
+/** Inbound WhatsApp image/audio stored for assignment proof (S10-02 / S10-03). */
 model MediaAsset {
   id              String   @id @default(uuid())
   userId          String?  @map("user_id")
@@ -426,13 +433,16 @@ model MediaAsset {
   url             String   @default("")
   status          String
   rejectReason    String?  @map("reject_reason")
+  assignmentId    String?  @map("assignment_id")
   createdAt       DateTime @default(now()) @map("created_at")
 
-  user User? @relation(fields: [userId], references: [id])
+  user       User?       @relation(fields: [userId], references: [id])
+  assignment Assignment? @relation(fields: [assignmentId], references: [id])
 
   @@index([userId])
   @@index([msisdn])
   @@index([status])
+  @@index([assignmentId])
   @@map("media_assets")
 }
 

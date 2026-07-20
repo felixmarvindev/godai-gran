@@ -100,6 +100,7 @@ describe("ingestInboundMedia (S10-02)", () => {
         metaAccessToken: "token",
         virusScanner: new NoopVirusScanner(),
         fetchImpl: fetchImpl as unknown as typeof fetch,
+        attachAssignmentProof: false,
       }
     );
 
@@ -148,6 +149,7 @@ describe("ingestInboundMedia (S10-02)", () => {
         providerId: "meta_whatsapp_primary",
         metaAccessToken: "token",
         fetchImpl: fetchImpl as unknown as typeof fetch,
+        attachAssignmentProof: false,
       }
     );
 

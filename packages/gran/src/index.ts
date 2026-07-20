@@ -54,10 +54,21 @@ export {
 } from "./progress-service.js";
 export { AssignmentRepository, type AssignmentDto } from "./assignment-repository.js";
 export {
+  ASSIGNMENT_PROOF_STATUSES,
+  isAssignmentProofStatus,
+  type AssignmentProofStatus,
+} from "./assignment-repository.js";
+export {
   AssignmentService,
   formatAssignmentDoneReply,
   type MarkAssignmentDoneResult,
 } from "./assignment-service.js";
+export {
+  AssignmentProofService,
+  resolveOpenAssignmentWeek,
+  type AttachProofResult,
+  type ReviewProofResult,
+} from "./assignment-proof-service.js";
 export {
   CertificateRepository,
   type CertificateDto,

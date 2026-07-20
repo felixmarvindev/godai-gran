@@ -8,6 +8,10 @@ import {
   DEFAULT_MEDIA_MAX_BYTES,
   NoopVirusScanner,
   validateMediaBytes,
+  AssignmentProofService,
+  AssignmentRepository,
+  EnrolmentRepository,
+  LessonLogRepository,
   type ObjectStorage,
   type VirusScanner,
 } from "@godai/gran";
@@ -15,7 +19,13 @@ import type { PrismaClient } from "@prisma/client";
 
 export type MediaIngestResult =
   | { status: "skipped"; reason: "no_media" }
-  | { status: "stored"; mediaAssetId: string }
+  | {
+      status: "stored";
+      mediaAssetId: string;
+      assignmentId?: string;
+      weekNumber?: number;
+      proofAttached?: boolean;
+    }
   | { status: "rejected"; mediaAssetId: string; reason: string }
   | { status: "error"; error: string };
 
@@ -31,6 +41,8 @@ export type MediaIngestDeps = {
   virusScanner?: VirusScanner;
   fetchImpl?: typeof fetch;
   providerId: string;
+  /** When false, skip linking stored media to an open assignment (tests). Default true. */
+  attachAssignmentProof?: boolean;
 };
 
 function extensionForMime(mimeType: string, kind: string): string {
@@ -187,7 +199,39 @@ export async function ingestInboundMedia(
       },
     });
 
-    return { status: "stored", mediaAssetId: row.id };
+    if (deps.attachAssignmentProof === false || !user?.id) {
+      return { status: "stored", mediaAssetId: row.id, proofAttached: false };
+    }
+
+    try {
+      const proof = new AssignmentProofService(
+        new EnrolmentRepository(deps.prisma),
+        new LessonLogRepository(deps.prisma),
+        new AssignmentRepository(deps.prisma),
+        async ({ mediaAssetId, assignmentId }) => {
+          await deps.prisma.mediaAsset.update({
+            where: { id: mediaAssetId },
+            data: { assignmentId },
+          });
+        }
+      );
+      const attached = await proof.attachMediaProof({
+        userId: user.id,
+        mediaAssetId: row.id,
+      });
+      if (attached.status === "attached") {
+        return {
+          status: "stored",
+          mediaAssetId: row.id,
+          assignmentId: attached.assignment.id,
+          weekNumber: attached.weekNumber,
+          proofAttached: true,
+        };
+      }
+      return { status: "stored", mediaAssetId: row.id, proofAttached: false };
+    } catch {
+      return { status: "stored", mediaAssetId: row.id, proofAttached: false };
+    }
   } catch (error) {
     const msg = error instanceof Error ? error.message : "storage_failed";
     return { status: "error", error: msg };

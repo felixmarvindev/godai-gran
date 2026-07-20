@@ -1,7 +1,7 @@
 import type { EnrolmentRepository } from "./enrolment-repository.js";
 import type { LessonLogRepository } from "./lesson-log-repository.js";
 import type { AssignmentRepository } from "./assignment-repository.js";
-import { QUIZ_LESSONS_PER_WEEK } from "./quiz-service.js";
+import { resolveOpenAssignmentWeek } from "./assignment-proof-service.js";
 
 export type MarkAssignmentDoneResult =
   | {
@@ -15,6 +15,7 @@ export type MarkAssignmentDoneResult =
  * Honor-system assignment DONE (AS-08 / S5-12).
  * Picks the latest week with ≥5 delivered lessons that is not yet submitted,
  * else falls back to enrolment.currentWeek.
+ * Media proof path is AssignmentProofService (S10-03); DONE remains feature-phone fallback.
  */
 export class AssignmentService {
   constructor(
@@ -29,7 +30,13 @@ export class AssignmentService {
       return { status: "no_enrolment" };
     }
 
-    const weekNumber = await this.resolveWeek(userId, enrolment.courseId, enrolment.currentWeek);
+    const weekNumber = await resolveOpenAssignmentWeek(
+      this.lessonLogs,
+      this.assignments,
+      userId,
+      enrolment.courseId,
+      enrolment.currentWeek
+    );
 
     const { alreadySubmitted } = await this.assignments.markSubmitted(
       userId,
@@ -38,20 +45,6 @@ export class AssignmentService {
     );
 
     return { status: "submitted", weekNumber, alreadySubmitted };
-  }
-
-  private async resolveWeek(userId: string, courseId: string, preferWeek: number): Promise<number> {
-    for (let week = preferWeek; week >= 1; week -= 1) {
-      const delivered = await this.lessonLogs.countDeliveredForWeek(userId, courseId, week);
-      if (delivered < QUIZ_LESSONS_PER_WEEK) {
-        continue;
-      }
-      const existing = await this.assignments.findByUserCourseWeek(userId, courseId, week);
-      if (!existing?.submitted) {
-        return week;
-      }
-    }
-    return Math.max(1, preferWeek);
   }
 }
 

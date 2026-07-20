@@ -4,7 +4,7 @@ const MODULES = [
   {
     href: "/assignments",
     title: "Assignments",
-    blurb: "Submitted DONE list — live against GET /v1/admin/assignments",
+    blurb: "DONE + media proof review — approve/flag against GET/PATCH /v1/admin/assignments",
     ready: true,
   },
   {

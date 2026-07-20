@@ -68,7 +68,7 @@ S10-01 INDEX + exit stub
 ### S10-03 — Assignment proof flow + review queue
 
 - **Epic:** E-30
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend + Frontend
 - **Size:** L
 - **Priority:** P1
@@ -76,6 +76,7 @@ S10-01 INDEX + exit stub
 - **Depends on:** S10-02, S8-09
 - **Spec refs:** OQ-16 (honor DONE accepted for pilot — this upgrades it); GA-004; `AssignmentService.markDone`; admin `/assignments`
 - **Done when:** Media received during an open assignment week attaches to that assignment as proof (DONE keyword remains the feature-phone fallback); admin review queue shows proof with approve/flag actions; `assignments` gains proof status; cert eligibility unchanged for pilot (proof recorded, not yet required); tests cover both paths
+- **Signed:** 2026-07-20 — media attach → pending_review; DONE fallback; admin approve/flag; cert still counts `submitted`
 
 ### S10-04 — Field-agent role + cohort console
 
