@@ -13,6 +13,7 @@ import {
   buildQuizUnlockSms,
   buildQuizUnlockTemplatePayload,
   buildRegistrationWelcomeSms,
+  buildReengagementTemplatePayload,
   firstNameFromFullName,
   parseWhatsAppOutboxBody,
   serializeWhatsAppOutboxBody,
@@ -135,6 +136,20 @@ describe("sms-copy", () => {
     expect(wa.bodyParameters).toEqual(["Jane", "2"]);
     expect(parseWhatsAppOutboxBody(serializeWhatsAppOutboxBody(wa))?.templateName).toBe(
       "gran_quiz_reminder_v1"
+    );
+  });
+
+  it("builds re-engagement WA template (S9-03)", () => {
+    const wa = buildReengagementTemplatePayload({
+      fullName: "Jane Muranga",
+      courseName: "Commercial Avocado Farming",
+      weekNumber: 3,
+      lessonsRemaining: 12,
+    });
+    expect(wa.templateName).toBe("gran_reengagement_v1");
+    expect(wa.bodyParameters).toEqual(["Jane", "Commercial Avocado Farming", "3", "12"]);
+    expect(parseWhatsAppOutboxBody(serializeWhatsAppOutboxBody(wa))?.templateName).toBe(
+      "gran_reengagement_v1"
     );
   });
 

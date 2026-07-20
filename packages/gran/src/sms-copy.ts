@@ -149,6 +149,13 @@ export type CertificateDeliveryTemplatePayload = {
   preview: string;
 };
 
+export type ReengagementTemplatePayload = {
+  templateName: "gran_reengagement_v1";
+  languageCode: "en";
+  bodyParameters: [string, string, string, string];
+  preview: string;
+};
+
 export type WhatsAppTemplatePayload =
   | LessonDeliveryTemplatePayload
   | LessonReminderTemplatePayload
@@ -156,7 +163,8 @@ export type WhatsAppTemplatePayload =
   | QuizResultPassTemplatePayload
   | QuizResultFailTemplatePayload
   | QuizReminderTemplatePayload
-  | CertificateDeliveryTemplatePayload;
+  | CertificateDeliveryTemplatePayload
+  | ReengagementTemplatePayload;
 
 export function serializeWhatsAppOutboxBody(payload: WhatsAppTemplatePayload): string {
   return JSON.stringify(payload);
@@ -226,6 +234,14 @@ export function parseWhatsAppOutboxBody(body: string): WhatsAppTemplatePayload |
     if (obj.templateName === "gran_certificate_delivery_v1" && params.length === 4) {
       return {
         templateName: "gran_certificate_delivery_v1",
+        languageCode: "en",
+        bodyParameters: params as [string, string, string, string],
+        preview,
+      };
+    }
+    if (obj.templateName === "gran_reengagement_v1" && params.length === 4) {
+      return {
+        templateName: "gran_reengagement_v1",
         languageCode: "en",
         bodyParameters: params as [string, string, string, string],
         preview,
@@ -413,6 +429,25 @@ export function buildCertificateDeliveryTemplatePayload(input: {
     templateName: "gran_certificate_delivery_v1",
     languageCode: "en",
     bodyParameters: [name, input.courseTitle, input.certificateCode, input.pdfUrl],
+    preview,
+  };
+}
+
+/** gran_reengagement_v1: {{1}} name, {{2}} course, {{3}} week, {{4}} lessons remaining. */
+export function buildReengagementTemplatePayload(input: {
+  fullName: string;
+  courseName: string;
+  weekNumber: number;
+  lessonsRemaining: number;
+}): ReengagementTemplatePayload {
+  const name = firstNameFromFullName(input.fullName);
+  const week = String(input.weekNumber);
+  const remaining = String(Math.max(0, input.lessonsRemaining));
+  const preview = `We miss you ${name}! Continue ${input.courseName} — Week ${week}, ${remaining} lessons to go. Dial *384#.`;
+  return {
+    templateName: "gran_reengagement_v1",
+    languageCode: "en",
+    bodyParameters: [name, input.courseName, week, remaining],
     preview,
   };
 }

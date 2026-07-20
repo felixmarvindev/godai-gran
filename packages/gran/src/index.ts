@@ -120,6 +120,7 @@ export {
   buildCertificateDeliverySms,
   buildCertificateDeliveryTemplatePayload,
   buildCertificateRemedialSms,
+  buildReengagementTemplatePayload,
   serializeWhatsAppOutboxBody,
   parseWhatsAppOutboxBody,
   WHATSAPP_LESSON_BODY_MAX,
@@ -135,6 +136,7 @@ export {
   type QuizResultFailTemplatePayload,
   type QuizReminderTemplatePayload,
   type CertificateDeliveryTemplatePayload,
+  type ReengagementTemplatePayload,
   type WhatsAppTemplatePayload,
 } from "./sms-copy.js";
 export {
