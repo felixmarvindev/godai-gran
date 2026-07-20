@@ -1,5 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
-import { ForbiddenError, UnauthorizedError, isAdminRole } from "@godai/platform-kernel";
+import {
+  ForbiddenError,
+  UnauthorizedError,
+  isAdminRole,
+  isConsoleRole,
+} from "@godai/platform-kernel";
 
 /**
  * Production gate used by admin/manual ops (S4-07 / S6-10+).
@@ -28,7 +33,7 @@ export function requireAdminDispatchKey(deps: {
 
 /**
  * S8-02 — require access JWT with `role=admin` (from `users.user_type`).
- * Use after `createAuthMiddleware` + `requireAccessToken` on `/v1/admin/*`.
+ * Use after `createAuthMiddleware` + `requireAccessToken` on full-admin `/v1/admin/*`.
  */
 export function requireAdminRole(req: Request, _res: Response, next: NextFunction): void {
   if (!req.auth || req.auth.purpose !== "access") {
@@ -37,6 +42,22 @@ export function requireAdminRole(req: Request, _res: Response, next: NextFunctio
   }
   if (!isAdminRole(req.auth.role)) {
     next(new ForbiddenError("Admin role required"));
+    return;
+  }
+  next();
+}
+
+/**
+ * S10-04 — require access JWT with `role=admin` or `role=field_agent`.
+ * Cohort routes still scope field agents to assigned learners.
+ */
+export function requireConsoleRole(req: Request, _res: Response, next: NextFunction): void {
+  if (!req.auth || req.auth.purpose !== "access") {
+    next(new UnauthorizedError("Access token required"));
+    return;
+  }
+  if (!isConsoleRole(req.auth.role)) {
+    next(new ForbiddenError("Console role required"));
     return;
   }
   next();

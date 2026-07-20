@@ -81,7 +81,7 @@ S10-01 INDEX + exit stub
 ### S10-04 — Field-agent role + cohort console
 
 - **Epic:** E-31
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend + Frontend
 - **Size:** L
 - **Priority:** P1
@@ -89,6 +89,7 @@ S10-01 INDEX + exit stub
 - **Depends on:** S8-02, S9-04
 - **Spec refs:** field-agent-playbook.md; `user_type=field_agent` (schema-ready, unused); risk triage queue (S9-04)
 - **Done when:** Agent role (subset of admin RBAC) sees only assigned learners: risk queue, progress, last activity, contact log; agent assignment model added (agent ↔ learners); playbook updated to console-first SOPs
+- **Signed:** 2026-07-20 — `agent_learners` + `requireConsoleRole`; scoped risk/users; Admin Cohorts UI; playbook console-first
 
 ### S10-05 — Assisted / group registration for agents
 

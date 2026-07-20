@@ -3,7 +3,8 @@ import { z } from "zod";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import type { JwtService } from "@godai/platform-kernel";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
-import { requireAdminDispatchKey, requireAdminRole } from "../middleware/admin-access.js";
+import { requireAdminDispatchKey, requireConsoleRole } from "../middleware/admin-access.js";
+import { resolveCohortLearnerIds } from "../middleware/cohort-scope.js";
 
 const levelSchema = z.enum(["low", "medium", "high"]);
 
@@ -201,15 +202,24 @@ const scoreInclude = {
   },
 } as const;
 
-function buildWhere(query: {
-  level: Array<"low" | "medium" | "high">;
-  countyId?: number;
-}): Prisma.EngagementRiskScoreWhereInput {
+function buildWhere(
+  query: {
+    level: Array<"low" | "medium" | "high">;
+    countyId?: number;
+  },
+  cohortLearnerIds: string[] | null
+): Prisma.EngagementRiskScoreWhereInput {
   const where: Prisma.EngagementRiskScoreWhereInput = {
     level: { in: query.level },
   };
+  if (cohortLearnerIds) {
+    where.userId = { in: cohortLearnerIds };
+  }
   if (query.countyId) {
-    where.user = { countyId: query.countyId };
+    where.user = {
+      ...(typeof where.user === "object" && where.user !== null ? where.user : {}),
+      countyId: query.countyId,
+    };
   }
   return where;
 }
@@ -231,12 +241,13 @@ export function createAdminRiskQueueRouter(deps: {
     nodeEnv: deps.nodeEnv,
     dispatchKey: deps.dispatchKey,
   });
-  const admin = [auth, requireAccessToken, requireAdminRole, gate] as const;
+  const admin = [auth, requireAccessToken, requireConsoleRole, gate] as const;
 
   router.get("/", ...admin, async (req, res, next) => {
     try {
       const query = listQuerySchema.parse(req.query);
-      const where = buildWhere(query);
+      const cohort = await resolveCohortLearnerIds(deps.prisma, req.auth);
+      const where = buildWhere(query, cohort);
       const skip = (query.page - 1) * query.pageSize;
 
       const [total, rows, grouped] = await Promise.all([
@@ -250,6 +261,7 @@ export function createAdminRiskQueueRouter(deps: {
         }),
         deps.prisma.engagementRiskScore.groupBy({
           by: ["level"],
+          where,
           _count: { _all: true },
         }),
       ]);
@@ -276,7 +288,8 @@ export function createAdminRiskQueueRouter(deps: {
   router.get("/export", ...admin, async (req, res, next) => {
     try {
       const query = exportQuerySchema.parse(req.query);
-      const where = buildWhere(query);
+      const cohort = await resolveCohortLearnerIds(deps.prisma, req.auth);
+      const where = buildWhere(query, cohort);
       const rows = await deps.prisma.engagementRiskScore.findMany({
         where,
         orderBy: [{ score: "desc" }, { scoredAt: "desc" }],

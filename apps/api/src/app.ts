@@ -58,6 +58,7 @@ import { createAdminAssignmentsRouter } from "./routes/admin-assignments.js";
 import { createAdminQuizzesRouter } from "./routes/admin-quizzes.js";
 import { createAdminUsersRouter } from "./routes/admin-users.js";
 import { createAdminRiskQueueRouter } from "./routes/admin-risk-queue.js";
+import { createAdminAgentLearnersRouter } from "./routes/admin-agent-learners.js";
 import { createAdminUnitEconomicsRouter } from "./routes/admin-unit-economics.js";
 import { createAdminCertificateVerificationsRouter } from "./routes/admin-certificate-verifications.js";
 import { parseChannelCostRates } from "./admin/unit-economics.js";
@@ -318,6 +319,15 @@ export function createApp(envOverride?: Partial<Env>, options?: CreateAppOptions
   v1.use(
     "/admin/users",
     createAdminUsersRouter({
+      prisma,
+      jwtService,
+      nodeEnv: env.NODE_ENV,
+      dispatchKey: env.LESSON_DISPATCH_KEY,
+    })
+  );
+  v1.use(
+    "/admin/agent-learners",
+    createAdminAgentLearnersRouter({
       prisma,
       jwtService,
       nodeEnv: env.NODE_ENV,

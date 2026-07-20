@@ -7,6 +7,7 @@ export type TokenPurpose = "access" | "registration";
 export type UserRole = "smallholder" | "commercial" | "agri_youth" | "field_agent" | "admin";
 
 export const ADMIN_ROLE: UserRole = "admin";
+export const FIELD_AGENT_ROLE: UserRole = "field_agent";
 
 const USER_ROLES: readonly UserRole[] = [
   "smallholder",
@@ -22,6 +23,15 @@ export function isUserRole(value: unknown): value is UserRole {
 
 export function isAdminRole(role: UserRole | undefined): boolean {
   return role === ADMIN_ROLE;
+}
+
+/** Admin console + field-agent cohort console (S10-04). */
+export function isConsoleRole(role: UserRole | undefined): boolean {
+  return role === ADMIN_ROLE || role === FIELD_AGENT_ROLE;
+}
+
+export function isFieldAgentRole(role: UserRole | undefined): boolean {
+  return role === FIELD_AGENT_ROLE;
 }
 
 export interface AuthTokenPayload {

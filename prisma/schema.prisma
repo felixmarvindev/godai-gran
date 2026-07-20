@@ -172,6 +172,8 @@ model User {
   engagementRiskScores  EngagementRiskScore[]
   remediationPlans      RemediationPlan[]
   mediaAssets           MediaAsset[]
+  agentAssignments      AgentLearner[] @relation("AgentAssignments")
+  learnerAssignments    AgentLearner[] @relation("LearnerAssignments")
 
   @@map("users")
 }
@@ -444,6 +446,24 @@ model MediaAsset {
   @@index([status])
   @@index([assignmentId])
   @@map("media_assets")
+}
+
+/** Field agent ↔ learner cohort membership (S10-04). */
+model AgentLearner {
+  id         String   @id @default(uuid())
+  agentId    String   @map("agent_id")
+  learnerId  String   @map("learner_id")
+  assignedAt DateTime @default(now()) @map("assigned_at")
+  assignedBy String?  @map("assigned_by")
+  active     Boolean  @default(true)
+
+  agent   User @relation("AgentAssignments", fields: [agentId], references: [id])
+  learner User @relation("LearnerAssignments", fields: [learnerId], references: [id])
+
+  @@unique([agentId, learnerId])
+  @@index([agentId, active])
+  @@index([learnerId])
+  @@map("agent_learners")
 }
 
 model Certificate {

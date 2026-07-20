@@ -2,20 +2,27 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { clearSession, getAccessToken } from "@/lib/session";
-import { useEffect, useState } from "react";
+import { clearSession, getAccessToken, readConsoleRole } from "@/lib/session";
+import { useEffect, useMemo, useState } from "react";
 
-const NAV = [
+const ADMIN_NAV = [
   { href: "/", label: "Overview" },
   { href: "/assignments", label: "Assignments" },
   { href: "/lessons", label: "Lessons" },
   { href: "/quizzes", label: "Quizzes" },
   { href: "/learners", label: "Learners" },
   { href: "/risk", label: "Risk triage" },
+  { href: "/cohort", label: "Cohorts" },
   { href: "/economics", label: "Economics" },
   { href: "/certificates", label: "Certificates" },
   { href: "/verifications", label: "Verifications" },
   { href: "/outbox", label: "Outbox" },
+] as const;
+
+const AGENT_NAV = [
+  { href: "/", label: "Overview" },
+  { href: "/learners", label: "My learners" },
+  { href: "/risk", label: "Risk triage" },
 ] as const;
 
 function isPublicPath(pathname: string): boolean {
@@ -26,14 +33,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [authed, setAuthed] = useState<boolean | null>(null);
+  const [role, setRole] = useState<"admin" | "field_agent" | null>(null);
 
   useEffect(() => {
     const token = getAccessToken();
     setAuthed(Boolean(token));
+    setRole(readConsoleRole(token));
     if (!token && !isPublicPath(pathname)) {
       router.replace("/login");
     }
   }, [pathname, router]);
+
+  const nav = useMemo(() => (role === "field_agent" ? AGENT_NAV : ADMIN_NAV), [role]);
 
   if (isPublicPath(pathname)) {
     return <>{children}</>;
@@ -57,9 +68,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-baseline gap-3">
             <Link href="/" className="text-lg font-semibold tracking-tight text-emerald-800">
-              GRAN Admin
+              {role === "field_agent" ? "GRAN Agent" : "GRAN Admin"}
             </Link>
-            <span className="hidden text-xs text-stone-400 sm:inline">Phase 2 · S0-28</span>
+            <span className="hidden text-xs text-stone-400 sm:inline">
+              {role === "field_agent" ? "Cohort console · S10-04" : "Phase 2 · S0-28"}
+            </span>
           </div>
           <button
             type="button"
@@ -73,7 +86,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
         <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2">
-          {NAV.map((item) => {
+          {nav.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
               <Link

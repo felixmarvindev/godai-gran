@@ -6,13 +6,24 @@ See also: [pilot-runbook.md](./pilot-runbook.md), [ADR-002](../adr/ADR-002-ident
 
 ## Role
 
-| Responsibility           | Detail                                                                     |
-| ------------------------ | -------------------------------------------------------------------------- |
-| Bulk assist registration | Help farmers complete USSD *384# or agent-assisted signup                  |
-| Identity vouch           | Verify National ID in person for SIM swap recovery                         |
-| L2 support               | Troubleshoot lesson delivery, quiz access, OTP issues                      |
-| Dropout outreach         | Call farmers inactive 14+ days from **Risk triage** CSV (not manual pulls) |
-| Progress monitoring      | Weekly check: registrations, Week 1 confirm rate                           |
+| Responsibility           | Detail                                                                   |
+| ------------------------ | ------------------------------------------------------------------------ |
+| Bulk assist registration | Help farmers complete USSD *384# or agent-assisted signup                |
+| Identity vouch           | Verify National ID in person for SIM swap recovery                       |
+| L2 support               | Troubleshoot lesson delivery, quiz access, OTP issues                    |
+| Dropout outreach         | Call farmers inactive 14+ days from **Risk triage** in the Agent console |
+| Progress monitoring      | Weekly check: registrations, Week 1 confirm rate via **My learners**     |
+
+## Console-first SOPs (S10-04)
+
+1. Sign in to **GRAN Agent** console with your `field_agent` account (OTP)
+2. Open **Risk triage** — scoped to your assigned cohort only (medium/high by default)
+3. Call / visit in score order; prioritize **high** and **≥14d inactive**
+4. Log outcomes in **Agent notes** (saved on the learner) — this is the contact log
+5. Use **My learners** for progress (week/lesson) and last-activity context from risk rows
+6. CSV export remains available but is optional; prefer the live queue
+
+Admins assign your cohort under **Admin → Cohorts** (`POST /v1/admin/agent-learners`).
 
 ## Agent-assisted registration
 
@@ -20,10 +31,11 @@ Use when farmer cannot complete USSD alone (literacy, shared phone, OTP failure)
 
 1. Confirm farmer identity with National ID (physical card)
 2. Collect: name, ID, county, sub-county, ward, user type
-3. Register via admin UI or field-agent API (Phase 1: admin UI minimum)
+3. Register via admin UI or field-agent API (Phase 1: admin UI minimum; assisted flow S10-05)
 4. Set `registration_channel = field_agent`
 5. Confirm WhatsApp opt-in or SMS path with farmer
 6. Walk through first enrolment in Commercial Avocado Farming
+7. Ask admin to add the learner to your cohort if not auto-assigned
 
 ## Onboarding script (English / Swahili)
 
@@ -54,7 +66,7 @@ Use when farmer cannot complete USSD alone (literacy, shared phone, OTP failure)
 
 ### L2 dropout flow (use Risk triage queue)
 
-1. Open **GRAN Admin → Risk triage** (or ask PM for the day’s CSV from `GET /v1/admin/risk-queue/export`)
+1. Open **GRAN Agent → Risk triage** (cohort-scoped; admins see all)
 2. Filter **medium + high** (default); optional county filter for your assignment
 3. Call / visit in score order; prioritize **high** and **≥14d inactive**
 4. Log outcome in the **Agent notes** column (saved on the learner)

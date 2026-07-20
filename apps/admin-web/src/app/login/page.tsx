@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { assertAdminAccessToken, setAccessToken, setDispatchKey } from "@/lib/session";
+import { assertConsoleAccessToken, setAccessToken, setDispatchKey } from "@/lib/session";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -46,10 +46,10 @@ export default function LoginPage() {
         method: "POST",
         body: JSON.stringify({ msisdn, otp }),
       });
-      if (res.purpose !== "access" || res.role !== "admin") {
-        throw new Error("Admin role required. Sign in with an admin userType account.");
+      if (res.purpose !== "access" || (res.role !== "admin" && res.role !== "field_agent")) {
+        throw new Error("Console role required. Sign in with an admin or field_agent account.");
       }
-      assertAdminAccessToken(res.token);
+      assertConsoleAccessToken(res.token);
       setAccessToken(res.token);
       setDispatchKey(dispatchKey);
       router.push("/");
@@ -67,9 +67,9 @@ export default function LoginPage() {
       return;
     }
     try {
-      assertAdminAccessToken(pasteToken.trim());
+      assertConsoleAccessToken(pasteToken.trim());
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Invalid admin token");
+      setError(e instanceof Error ? e.message : "Invalid console token");
       return;
     }
     setAccessToken(pasteToken.trim());

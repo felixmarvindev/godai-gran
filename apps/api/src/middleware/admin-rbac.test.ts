@@ -4,6 +4,7 @@ import request from "supertest";
 import type { PrismaClient } from "@prisma/client";
 import type { JwtService } from "@godai/platform-kernel";
 import { createAdminLessonsRouter } from "../routes/admin-lessons.js";
+import { createAdminRiskQueueRouter } from "../routes/admin-risk-queue.js";
 import { errorHandler } from "./error-handler.js";
 
 describe("requireAdminRole (S8-02)", () => {
@@ -44,6 +45,43 @@ describe("requireAdminRole (S8-02)", () => {
 
     expect(res.body.error.code).toBe("FORBIDDEN");
     expect(res.body.error.message).toMatch(/admin/i);
+    expect(prisma.lesson.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("returns 403 when field_agent hits full-admin CMS routes (S10-04)", async () => {
+    const jwtService = {
+      verifyToken: vi.fn().mockResolvedValue({
+        sub: "agent-1",
+        msisdn: "+254700000088",
+        purpose: "access",
+        role: "field_agent",
+      }),
+    } as unknown as JwtService;
+
+    const prisma = {
+      lesson: { findUnique: vi.fn() },
+    } as unknown as PrismaClient;
+
+    const app = express();
+    app.use(express.json());
+    app.use(
+      "/v1/admin/lessons",
+      createAdminLessonsRouter({
+        prisma,
+        jwtService,
+        smsAdapter: null,
+        allowlistPolicy: { nodeEnv: "test", allowlist: [] },
+        nodeEnv: "test",
+      })
+    );
+    app.use(errorHandler);
+
+    await request(app)
+      .patch("/v1/admin/lessons/lesson-1")
+      .set("Authorization", "Bearer agent-tok")
+      .send({ title: "Nope" })
+      .expect(403);
+
     expect(prisma.lesson.findUnique).not.toHaveBeenCalled();
   });
 
@@ -110,5 +148,59 @@ describe("requireAdminRole (S8-02)", () => {
       .expect(200);
 
     expect(prisma.lesson.update).toHaveBeenCalled();
+  });
+});
+
+describe("requireConsoleRole cohort scope (S10-04)", () => {
+  it("scopes risk queue to assigned learners for field_agent", async () => {
+    const jwtService = {
+      verifyToken: vi.fn().mockResolvedValue({
+        sub: "agent-1",
+        msisdn: "+254700000088",
+        purpose: "access",
+        role: "field_agent",
+      }),
+    } as unknown as JwtService;
+
+    const prisma = {
+      agentLearner: {
+        findMany: vi.fn().mockResolvedValue([{ learnerId: "learner-1" }]),
+      },
+      engagementRiskScore: {
+        count: vi.fn().mockResolvedValue(0),
+        findMany: vi.fn().mockResolvedValue([]),
+        groupBy: vi.fn().mockResolvedValue([]),
+      },
+    } as unknown as PrismaClient;
+
+    const app = express();
+    app.use(express.json());
+    app.use(
+      "/v1/admin/risk-queue",
+      createAdminRiskQueueRouter({
+        prisma,
+        jwtService,
+        nodeEnv: "test",
+      })
+    );
+    app.use(errorHandler);
+
+    await request(app)
+      .get("/v1/admin/risk-queue")
+      .set("Authorization", "Bearer agent-tok")
+      .expect(200);
+
+    expect(prisma.agentLearner.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { agentId: "agent-1", active: true },
+      })
+    );
+    expect(prisma.engagementRiskScore.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          userId: { in: ["learner-1"] },
+        }),
+      })
+    );
   });
 });

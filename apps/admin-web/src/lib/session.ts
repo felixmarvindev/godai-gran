@@ -47,10 +47,28 @@ export function readTokenClaims(token: string): {
   }
 }
 
-/** Admin console accepts only access JWTs with role=admin. */
-export function assertAdminAccessToken(token: string): void {
+/** Admin / field-agent console accepts access JWTs with console roles (S10-04). */
+export function assertConsoleAccessToken(token: string): void {
   const claims = readTokenClaims(token);
-  if (!claims || claims.purpose !== "access" || claims.role !== "admin") {
-    throw new Error("Admin role required. Sign in with an admin userType account.");
+  if (
+    !claims ||
+    claims.purpose !== "access" ||
+    (claims.role !== "admin" && claims.role !== "field_agent")
+  ) {
+    throw new Error("Console role required. Sign in with an admin or field_agent account.");
   }
+}
+
+/** @deprecated use assertConsoleAccessToken */
+export function assertAdminAccessToken(token: string): void {
+  assertConsoleAccessToken(token);
+}
+
+export function readConsoleRole(token: string | null): "admin" | "field_agent" | null {
+  if (!token) return null;
+  const claims = readTokenClaims(token);
+  if (claims?.role === "admin" || claims?.role === "field_agent") {
+    return claims.role;
+  }
+  return null;
 }

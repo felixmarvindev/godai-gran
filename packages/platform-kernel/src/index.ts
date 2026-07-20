@@ -16,8 +16,11 @@ export {
 export { normalizeMsisdn, isValidMsisdn } from "./msisdn.js";
 export {
   ADMIN_ROLE,
+  FIELD_AGENT_ROLE,
   JwtService,
   isAdminRole,
+  isConsoleRole,
+  isFieldAgentRole,
   isUserRole,
   type AuthTokenPayload,
   type AuthTokenResult,

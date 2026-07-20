@@ -4,7 +4,8 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 import type { JwtService } from "@godai/platform-kernel";
 import { NotFoundError } from "@godai/platform-kernel";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
-import { requireAdminDispatchKey, requireAdminRole } from "../middleware/admin-access.js";
+import { requireAdminDispatchKey, requireConsoleRole } from "../middleware/admin-access.js";
+import { assertLearnerInCohort, resolveCohortLearnerIds } from "../middleware/cohort-scope.js";
 
 const listQuerySchema = z.object({
   q: z.string().trim().min(1).max(100).optional(),
@@ -38,14 +39,18 @@ export function createAdminUsersRouter(deps: {
     nodeEnv: deps.nodeEnv,
     dispatchKey: deps.dispatchKey,
   });
-  const admin = [auth, requireAccessToken, requireAdminRole, gate] as const;
+  const admin = [auth, requireAccessToken, requireConsoleRole, gate] as const;
 
   router.get("/", ...admin, async (req, res, next) => {
     try {
       const query = listQuerySchema.parse(req.query);
+      const cohort = await resolveCohortLearnerIds(deps.prisma, req.auth);
       const where: Prisma.UserWhereInput = {
-        userType: { not: "admin" },
+        userType: { notIn: ["admin", "field_agent"] },
       };
+      if (cohort) {
+        where.id = { in: cohort };
+      }
 
       if (query.status) {
         where.status = query.status;
@@ -139,6 +144,7 @@ export function createAdminUsersRouter(deps: {
   router.get("/:userId/consents", ...admin, async (req, res, next) => {
     try {
       const userId = String(req.params.userId);
+      await assertLearnerInCohort(deps.prisma, req.auth, userId);
       const user = await deps.prisma.user.findUnique({
         where: { id: userId },
         select: { id: true },
@@ -177,6 +183,7 @@ export function createAdminUsersRouter(deps: {
   router.patch("/:userId/notes", ...admin, async (req, res, next) => {
     try {
       const userId = String(req.params.userId);
+      await assertLearnerInCohort(deps.prisma, req.auth, userId);
       const body = notesBodySchema.parse(req.body);
       const existing = await deps.prisma.user.findUnique({
         where: { id: userId },
@@ -211,6 +218,7 @@ export function createAdminUsersRouter(deps: {
   router.get("/:userId", ...admin, async (req, res, next) => {
     try {
       const userId = String(req.params.userId);
+      await assertLearnerInCohort(deps.prisma, req.auth, userId);
       const user = await deps.prisma.user.findUnique({
         where: { id: userId },
         select: {
