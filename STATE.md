@@ -4,10 +4,10 @@
 
 ## Current Status
 
-- **Phase:** Phase 1.5 — next-evolution track (Sprint 8 **exited**; Sprint 9 Intelligence & Credential)
-- **Active sprint:** Sprint 9 — Intelligence & Credential (`wiki/sprints/sprint-9/tasks.md`)
+- **Phase:** Phase 1.5 — next-evolution track (Sprint 9 **exited**; Sprint 10 Pilot Superpowers + prod resume)
+- **Active sprint:** Sprint 10 — Pilot Superpowers (`wiki/sprints/sprint-10/tasks.md`)
 - **Last updated:** 2026-07-20
-- **Last agent:** Cursor — S9-11 Gate 5 `test:evolution`
+- **Last agent:** Cursor — S9-12 engineering exit → Sprint 10
 
 ## Completed
 
@@ -157,11 +157,13 @@
 - [x] **S9-09** — Certificate verification analytics (`gran.certificate.verified` + admin UI)
 - [x] **S9-10 (eng)** — Weeks 3–10 lessons expanded + published (160–300); W1–10 MCQ bank seeded (agronomist field sign-off still pending)
 - [x] **S9-11** — Gate 5 `npm run test:evolution` (risk / re-engage / remediation / QR)
+- [x] **S9-12** — Sprint 9 engineering exit signed; GA-003 agronomist carry to Sprint 10
 - [x] **Ops** — `prisma migrate deploy` + `db:seed` + W1–2 lesson import/publish (Docker Postgres)
 
 ## In Progress
 
-- **Sprint 9** — Intelligence & Credential (**S9-12** exit checklist; **S9-10** agronomist review)
+- **Sprint 10** — Pilot Superpowers + prod resume (**S10-02** next)
+- **S9-10 / GA-003** — Agronomist field sign-off (carry)
 - **S7** parallel — Meta templates / soft-launch content (S7-06+)
 
 ## Blockers
@@ -171,11 +173,12 @@
 
 ## Next Actions (ordered)
 
-1. **S9-12** Sprint 9 exit checklist
-2. **Agronomist review** Weeks 3–10 lessons + MCQs (closes S9-10 / S7-04 / S7-05)
-3. **Wasender smoke** + field re-review W1–2
+1. **S10-02** WA media ingest (image/audio) + storage
+2. **Agronomist review** Weeks 1–10 lessons + MCQs (closes S9-10 / S7-04 / S7-05 / GA-003)
+3. **Wasender smoke** + field re-review
 4. **S7-06** Meta template tracking (parallel)
 5. Fill Economics snapshot after live traffic
+6. Re-run Gates 1–4 + `test:e2e` with Postgres
 
 ## Decisions Log
 
@@ -249,6 +252,27 @@
 | 2026-07-19 | **Sprint 8 exited** — Foundations & Trust; carryovers in `sprint-8-exit.md` (DB import, cert unit flake, field agronomist, Wasender smoke) | Unlocks Sprint 9 |
 | 2026-07-19 | **S9-02 risk thresholds** — defaults Day 3/14/21; env-overridable; inactive ≥14d forces high (FR-08) | Documented in engagement-risk.md |
 | 2026-07-19 | **S9-03 re-engagement** — once per inactivity episode via outbox idempotency; STOP/paused skipped | FR-08 wired on RISK_CRON |
+
+### Session 2026-07-20 (S9-12 exit → Sprint 10)
+
+**Agent:** Cursor
+
+**Worked on:** S9-12 Sprint 9 engineering exit
+
+**Completed:**
+
+- [x] `npm run test` — 421 passed / 27 skipped
+- [x] Sprint 9 exit checklist signed (eng); GA-003 carry logged
+- [x] S9-12 done; Sprint 10 active
+
+**In progress:**
+
+- [ ] S10-02 WA media ingest
+- [ ] Agronomist sign-off (S9-10 / GA-003)
+
+**Next actions:**
+
+1. S10-02
 
 ### Session 2026-07-20 (S9-11 Gate 5)
 

@@ -183,7 +183,7 @@ S9-01 INDEX + exit stub
 ### S9-12 — Sprint 9 exit checklist
 
 - **Epic:** E-28
-- **Status:** pending
+- **Status:** done
 - **Owner:** Integration / QA / Product
 - **Size:** S
 - **Priority:** P1
@@ -191,6 +191,7 @@ S9-01 INDEX + exit stub
 - **Depends on:** S9-02–S9-11
 - **Spec refs:** `wiki/verification/sprint-exit-checklists/sprint-9-exit.md`
 - **Done when:** Checklist signed; GA-003 closure recorded in STATE; Sprint 10 (pilot superpowers + resumed production track) scoped
+- **Signed:** 2026-07-20 — engineering exit; GA-003 agronomist carry to Sprint 10; Sprint 10 already scoped
 
 ---
 
