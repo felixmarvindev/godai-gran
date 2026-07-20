@@ -157,7 +157,7 @@ S9-01 INDEX + exit stub
 ### S9-10 — Content completion — 50 lessons + 50 MCQs via studio
 
 - **Epic:** E-27
-- **Status:** pending
+- **Status:** in_progress
 - **Owner:** Content + Backend
 - **Size:** XL
 - **Priority:** P1
@@ -165,6 +165,7 @@ S9-01 INDEX + exit stub
 - **Depends on:** S8-12, S8-13
 - **Spec refs:** GA-003; S7-04/S7-05; learning-science 160–300 words; agronomist review gate
 - **Done when:** All 50 lessons published at 160–300 words and all 10 quizzes have 5 reviewed MCQs, produced through the studio with agronomist sign-off per week; `--allow-short` unused anywhere; S7-04/S7-05 closed in INDEX
+- **Progress (2026-07-20):** All 50 lessons published at 160–300 (W3–10 studio-expanded); W1–10 MCQ banks in wiki + seed. **Blocked on agronomist per-week sign-off** before closing S7-04/05 and retiring `--allow-short`.
 
 ### S9-11 — Gate 5 automated suite (risk / remediation / credential)
 

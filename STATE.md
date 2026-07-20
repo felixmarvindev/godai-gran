@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprint 8 **exited**; Sprint 9 Intelligence & Credential)
 - **Active sprint:** Sprint 9 — Intelligence & Credential (`wiki/sprints/sprint-9/tasks.md`)
 - **Last updated:** 2026-07-20
-- **Last agent:** Cursor — S9-09 certificate verify analytics
+- **Last agent:** Cursor — S9-10 content expand + MCQ bank; reengagement export fix
 
 ## Completed
 
@@ -155,25 +155,26 @@
 - [x] **S9-07** — Signed QR certificate + public verifier (OQ-23)
 - [x] **S9-08** — S3/MinIO certificate storage + migrate script
 - [x] **S9-09** — Certificate verification analytics (`gran.certificate.verified` + admin UI)
+- [x] **S9-10 (eng)** — Weeks 3–10 lessons expanded + published (160–300); W1–10 MCQ bank seeded (agronomist field sign-off still pending)
 - [x] **Ops** — `prisma migrate deploy` + `db:seed` + W1–2 lesson import/publish (Docker Postgres)
 
 ## In Progress
 
-- **Sprint 9** — Intelligence & Credential (S9-10 next)
+- **Sprint 9** — Intelligence & Credential (**S9-10** agronomist review; **S9-11** Gate 5 next for eng)
 - **S7** parallel — Meta templates / soft-launch content (S7-06+)
 
 ## Blockers
 
-- **GA-003** Weeks 3–10 still stub/incomplete — owned by **S9-10**; Weeks 1–2 studio-published in DB.
+- **GA-003 / S9-10** — Lessons + MCQs are studio-complete in wiki/DB; **agronomist per-week sign-off** still required before closing S7-04/S7-05 and retiring `--allow-short`.
 - **S0-22** Meta WA templates not approved — Phase 1 default is Wasender; Meta cutover via `WHATSAPP_PROVIDER=meta` (**S7-06**).
 
 ## Next Actions (ordered)
 
-1. **S9-10** Content completion (Weeks 3–10 lessons + MCQs via studio)
-2. **Wasender smoke** + field agronomist re-review W1–2
-3. **S7-06** Meta template tracking (parallel)
-4. Fill Economics snapshot after live traffic
-5. **S9-11** Gate 5 automated suite
+1. **S9-11** Gate 5 automated suite (`test:evolution`)
+2. **Agronomist review** Weeks 3–10 lessons + MCQs (closes S9-10 / S7-04 / S7-05)
+3. **Wasender smoke** + field re-review W1–2
+4. **S7-06** Meta template tracking (parallel)
+5. Fill Economics snapshot after live traffic
 
 ## Decisions Log
 
@@ -247,6 +248,28 @@
 | 2026-07-19 | **Sprint 8 exited** — Foundations & Trust; carryovers in `sprint-8-exit.md` (DB import, cert unit flake, field agronomist, Wasender smoke) | Unlocks Sprint 9 |
 | 2026-07-19 | **S9-02 risk thresholds** — defaults Day 3/14/21; env-overridable; inactive ≥14d forces high (FR-08) | Documented in engagement-risk.md |
 | 2026-07-19 | **S9-03 re-engagement** — once per inactivity episode via outbox idempotency; STOP/paused skipped | FR-08 wired on RISK_CRON |
+
+### Session 2026-07-20 (S9-10 content + reengagement fix)
+
+**Agent:** Cursor
+
+**Worked on:** fix reengagement WA payload export; S9-10 lesson expand + MCQ bank
+
+**Completed:**
+
+- [x] `buildReengagementTemplatePayload` export (dev crash fix)
+- [x] Expand + publish Weeks 3–10 lessons (40) without `--allow-short`
+- [x] `REVIEWED_MCQ_BANK` Weeks 3–10; seed + wiki quiz sync
+
+**In progress:**
+
+- [ ] Agronomist sign-off (blocks full S9-10 / S7-04/05 close)
+- [ ] S9-11 Gate 5 suite
+
+**Next actions:**
+
+1. S9-11 Gate 5
+2. Agronomist review W3–10
 
 ### Session 2026-07-20 (S9-09 verify analytics)
 

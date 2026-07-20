@@ -1,7 +1,7 @@
 # Week 1 Quiz
 
-- **Topic:** Avocado Value Chain
-- **Questions:** 5 MCQ (reviewed S8-13)
+- **Topic:** Introduction to the Avocado Value Chain
+- **Questions:** 5 MCQ (reviewed S9-10 studio bank; agronomist field review pending)
 - **Pass mark:** 80% (4/5 correct) to advance to next week
 - **Retakes:** Max 1 retake per week
 
@@ -54,4 +54,4 @@
 
 ## CMS note
 
-Seeded and available via admin Generate MCQs (deterministic reviewed bank / LLM). Expert edit rate logged on PATCH (`admin.quiz.mcq_reviewed`).
+Seeded via `REVIEWED_MCQ_BANK` / `npm run db:seed`. Expert edit rate logged on PATCH (`admin.quiz.mcq_reviewed`). Agronomist sign-off still required before treating as field-final.
