@@ -10,7 +10,7 @@
 
 - [ ] `npm run test` PASS (unit)
 - [ ] Gates 1–4 suites + `test:e2e` still green
-- [ ] `npm run test:evolution` (S9-11) PASS — risk transitions, re-engagement idempotency, block→recap→retest→unblock, QR verify valid + tampered
+- [x] `npm run test:evolution` (S9-11) PASS — risk transitions, re-engagement idempotency, block→recap→retest→unblock, QR verify valid + tampered
 
 ## Engagement intelligence
 

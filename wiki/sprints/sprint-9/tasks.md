@@ -170,7 +170,7 @@ S9-01 INDEX + exit stub
 ### S9-11 — Gate 5 automated suite (risk / remediation / credential)
 
 - **Epic:** E-28
-- **Status:** pending
+- **Status:** done
 - **Owner:** QA / Integration
 - **Size:** M
 - **Priority:** P1
@@ -178,6 +178,7 @@ S9-01 INDEX + exit stub
 - **Depends on:** S9-03, S9-05, S9-07
 - **Spec refs:** test-strategy.md; Gates 1–4 suite patterns
 - **Done when:** `npm run test:evolution` (documented alias) covers: risk score transitions, 14-day re-engagement idempotency, block → recap → retest → unblock, QR signature verify (valid + tampered); green in CI
+- **Signed:** 2026-07-20 — `npm run test:evolution` / `test:gate5` + `gate5.evolution.test.ts`
 
 ### S9-12 — Sprint 9 exit checklist
 

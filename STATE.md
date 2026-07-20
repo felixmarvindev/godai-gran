@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprint 8 **exited**; Sprint 9 Intelligence & Credential)
 - **Active sprint:** Sprint 9 — Intelligence & Credential (`wiki/sprints/sprint-9/tasks.md`)
 - **Last updated:** 2026-07-20
-- **Last agent:** Cursor — S9-10 content expand + MCQ bank; reengagement export fix
+- **Last agent:** Cursor — S9-11 Gate 5 `test:evolution`
 
 ## Completed
 
@@ -156,11 +156,12 @@
 - [x] **S9-08** — S3/MinIO certificate storage + migrate script
 - [x] **S9-09** — Certificate verification analytics (`gran.certificate.verified` + admin UI)
 - [x] **S9-10 (eng)** — Weeks 3–10 lessons expanded + published (160–300); W1–10 MCQ bank seeded (agronomist field sign-off still pending)
+- [x] **S9-11** — Gate 5 `npm run test:evolution` (risk / re-engage / remediation / QR)
 - [x] **Ops** — `prisma migrate deploy` + `db:seed` + W1–2 lesson import/publish (Docker Postgres)
 
 ## In Progress
 
-- **Sprint 9** — Intelligence & Credential (**S9-10** agronomist review; **S9-11** Gate 5 next for eng)
+- **Sprint 9** — Intelligence & Credential (**S9-12** exit checklist; **S9-10** agronomist review)
 - **S7** parallel — Meta templates / soft-launch content (S7-06+)
 
 ## Blockers
@@ -170,7 +171,7 @@
 
 ## Next Actions (ordered)
 
-1. **S9-11** Gate 5 automated suite (`test:evolution`)
+1. **S9-12** Sprint 9 exit checklist
 2. **Agronomist review** Weeks 3–10 lessons + MCQs (closes S9-10 / S7-04 / S7-05)
 3. **Wasender smoke** + field re-review W1–2
 4. **S7-06** Meta template tracking (parallel)
@@ -248,6 +249,25 @@
 | 2026-07-19 | **Sprint 8 exited** — Foundations & Trust; carryovers in `sprint-8-exit.md` (DB import, cert unit flake, field agronomist, Wasender smoke) | Unlocks Sprint 9 |
 | 2026-07-19 | **S9-02 risk thresholds** — defaults Day 3/14/21; env-overridable; inactive ≥14d forces high (FR-08) | Documented in engagement-risk.md |
 | 2026-07-19 | **S9-03 re-engagement** — once per inactivity episode via outbox idempotency; STOP/paused skipped | FR-08 wired on RISK_CRON |
+
+### Session 2026-07-20 (S9-11 Gate 5)
+
+**Agent:** Cursor
+
+**Worked on:** S9-11 Gate 5 evolution suite
+
+**Completed:**
+
+- [x] `npm run test:evolution` / `test:gate5` + `gate5.evolution.test.ts` (39 tests)
+
+**In progress:**
+
+- [ ] S9-12 sprint exit
+- [ ] Agronomist sign-off (S9-10)
+
+**Next actions:**
+
+1. S9-12
 
 ### Session 2026-07-20 (S9-10 content + reengagement fix)
 
