@@ -1,10 +1,14 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { Prisma, PrismaClient } from "@prisma/client";
-import type { JwtService } from "@godai/platform-kernel";
+import type { JwtService, IdentityService } from "@godai/platform-kernel";
 import { NotFoundError } from "@godai/platform-kernel";
 import { createAuthMiddleware, requireAccessToken } from "../middleware/auth.js";
-import { requireAdminDispatchKey, requireConsoleRole } from "../middleware/admin-access.js";
+import {
+  requireAdminDispatchKey,
+  requireAdminRole,
+  requireConsoleRole,
+} from "../middleware/admin-access.js";
 import { assertLearnerInCohort, resolveCohortLearnerIds } from "../middleware/cohort-scope.js";
 
 const listQuerySchema = z.object({
@@ -20,6 +24,13 @@ const notesBodySchema = z.object({
   adminNotes: z.string().max(4000).nullable(),
 });
 
+const msisdnBodySchema = z.object({
+  newMsisdn: z.string().min(8),
+  reason: z.string().max(500).optional(),
+  recoveryLogId: z.string().min(1).optional(),
+  method: z.enum(["field_agent_vouch", "admin_override"]).optional(),
+});
+
 /**
  * Admin learners: list + detail + consent ledger (S8-05 / S8-09).
  * GET /v1/admin/users
@@ -32,6 +43,7 @@ export function createAdminUsersRouter(deps: {
   jwtService: JwtService;
   nodeEnv: string;
   dispatchKey?: string;
+  identity?: IdentityService;
 }): Router {
   const router = Router();
   const auth = createAuthMiddleware(deps.jwtService);
@@ -40,6 +52,7 @@ export function createAdminUsersRouter(deps: {
     dispatchKey: deps.dispatchKey,
   });
   const admin = [auth, requireAccessToken, requireConsoleRole, gate] as const;
+  const fullAdmin = [auth, requireAccessToken, requireAdminRole, gate] as const;
 
   router.get("/", ...admin, async (req, res, next) => {
     try {
@@ -336,6 +349,36 @@ export function createAdminUsersRouter(deps: {
           courseTitle: c.course.title,
           issuedAt: c.issuedAt.toISOString(),
         })),
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  /** Admin MSISDN change after identity recovery vouch (ADR-002 / S10-05). */
+  router.patch("/:userId/msisdn", ...fullAdmin, async (req, res, next) => {
+    try {
+      if (!deps.identity) {
+        res.status(501).json({ error: "identity_service_unavailable" });
+        return;
+      }
+      const userId = String(req.params.userId);
+      const body = msisdnBodySchema.parse(req.body);
+      const changedBy = typeof req.auth?.sub === "string" ? req.auth.sub : "admin";
+      const user = await deps.identity.changeMsisdn({
+        userId,
+        newMsisdn: body.newMsisdn,
+        changedBy,
+        reason: body.reason,
+        recoveryLogId: body.recoveryLogId,
+        method: body.method,
+      });
+      res.json({
+        user: {
+          id: user.id,
+          msisdn: user.msisdn,
+          fullName: user.fullName,
+        },
       });
     } catch (error) {
       next(error);

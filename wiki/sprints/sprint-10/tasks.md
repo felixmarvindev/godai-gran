@@ -94,7 +94,7 @@ S10-01 INDEX + exit stub
 ### S10-05 — Assisted / group registration for agents
 
 - **Epic:** E-31
-- **Status:** pending
+- **Status:** done
 - **Owner:** Backend + Frontend
 - **Size:** M
 - **Priority:** P1
@@ -102,6 +102,7 @@ S10-01 INDEX + exit stub
 - **Depends on:** S10-04, S8-05
 - **Spec refs:** ADR-002 (agent vouch); `registration_channel=field_agent` (enum exists); `identity_recovery_logs`; GA I-02 cooperative enrolment
 - **Done when:** Agent console registers a learner (OTP to the learner's phone confirms ownership) and enrols them; batch flow handles a co-op list; consent captured per learner (S8-05); `identity_recovery_logs` written for agent-vouch recoveries; TC for assisted registration added
+- **Signed:** 2026-07-20 — `/v1/console/assisted-register` (+ batch) + vouch + admin MSISDN patch; TC-27
 
 ### S10-06 — GRAN Tutor closed beta (RAG on lesson corpus)
 

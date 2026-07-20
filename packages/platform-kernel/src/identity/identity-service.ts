@@ -119,6 +119,102 @@ export class IdentityService {
     return dto;
   }
 
+  /**
+   * Agent-vouch identity recovery (ADR-002 / S10-05).
+   * Records in-person National ID verification by a field agent.
+   */
+  async recordAgentVouch(input: {
+    userId: string;
+    agentId: string;
+  }): Promise<{ id: string; userId: string; agentId: string; method: string; verifiedAt: Date }> {
+    const user = await this.prisma.user.findUnique({ where: { id: input.userId } });
+    if (!user) {
+      throw new NotFoundError("User not found");
+    }
+    const agent = await this.prisma.user.findUnique({ where: { id: input.agentId } });
+    if (!agent || (agent.userType !== "field_agent" && agent.userType !== "admin")) {
+      throw new ValidationError("agentId must be a field_agent or admin user");
+    }
+
+    const row = await this.prisma.identityRecoveryLog.create({
+      data: {
+        userId: input.userId,
+        agentId: input.agentId,
+        method: "field_agent_vouch",
+      },
+    });
+
+    return {
+      id: row.id,
+      userId: row.userId,
+      agentId: row.agentId ?? input.agentId,
+      method: row.method,
+      verifiedAt: row.verifiedAt,
+    };
+  }
+
+  /**
+   * Admin MSISDN change after recovery vouch (ADR-002 / S10-05).
+   * Writes msisdn_history and ensures an identity_recovery_logs row.
+   */
+  async changeMsisdn(input: {
+    userId: string;
+    newMsisdn: string;
+    changedBy: string;
+    reason?: string;
+    recoveryLogId?: string;
+    method?: "field_agent_vouch" | "admin_override";
+  }): Promise<UserDto> {
+    const newMsisdn = normalizeMsisdn(input.newMsisdn);
+    const user = await this.prisma.user.findUnique({ where: { id: input.userId } });
+    if (!user) {
+      throw new NotFoundError("User not found");
+    }
+    if (user.msisdn === newMsisdn) {
+      throw new ValidationError("newMsisdn matches current MSISDN");
+    }
+    const taken = await this.prisma.user.findUnique({ where: { msisdn: newMsisdn } });
+    if (taken) {
+      throw new ConflictError("MSISDN already registered");
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      if (input.recoveryLogId) {
+        const log = await tx.identityRecoveryLog.findUnique({
+          where: { id: input.recoveryLogId },
+        });
+        if (!log || log.userId !== input.userId) {
+          throw new ValidationError("recoveryLogId does not match user");
+        }
+      } else {
+        await tx.identityRecoveryLog.create({
+          data: {
+            userId: input.userId,
+            agentId: input.method === "field_agent_vouch" ? input.changedBy : null,
+            method: input.method ?? "admin_override",
+          },
+        });
+      }
+
+      await tx.msisdnHistory.create({
+        data: {
+          userId: input.userId,
+          oldMsisdn: user.msisdn,
+          newMsisdn,
+          changedBy: input.changedBy,
+          reason: input.reason?.trim() || "identity_recovery",
+        },
+      });
+
+      return tx.user.update({
+        where: { id: input.userId },
+        data: { msisdn: newMsisdn },
+      });
+    });
+
+    return toUserDto(updated, this.nationalIdCrypto);
+  }
+
   async getByMsisdn(rawMsisdn: string): Promise<UserDto> {
     const msisdn = normalizeMsisdn(rawMsisdn);
     const user = await this.prisma.user.findUnique({ where: { msisdn } });

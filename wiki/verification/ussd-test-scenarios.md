@@ -28,5 +28,6 @@
 | TC-26 | Invalid county number                 | Type `48` → no match → retry           | P2       |
 | TC-19 | SMS fallback user                     | SMS lesson not WA                      | P1       |
 | TC-20 | Real SIM Safaricom + Airtel           | OTP works both                         | P1       |
+| TC-27 | Agent assisted register + enrol       | OTP to learner phone; consent; cohort  | P1       |
 
 Gate 4 UAT: ≥95% pass; zero P1/P2 open.

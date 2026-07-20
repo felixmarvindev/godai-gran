@@ -11,6 +11,7 @@ const ADMIN_NAV = [
   { href: "/lessons", label: "Lessons" },
   { href: "/quizzes", label: "Quizzes" },
   { href: "/learners", label: "Learners" },
+  { href: "/register", label: "Assisted reg" },
   { href: "/risk", label: "Risk triage" },
   { href: "/cohort", label: "Cohorts" },
   { href: "/economics", label: "Economics" },
@@ -21,6 +22,7 @@ const ADMIN_NAV = [
 
 const AGENT_NAV = [
   { href: "/", label: "Overview" },
+  { href: "/register", label: "Register" },
   { href: "/learners", label: "My learners" },
   { href: "/risk", label: "Risk triage" },
 ] as const;
