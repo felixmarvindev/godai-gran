@@ -184,4 +184,4 @@ npm run test:e2e
 
 **S7-07 engineering Done when:** this checklist exists, covers AT prod callback, Meta WABA/phone path, SMS allowlist production behaviour, webhook secrets, and documented smoke commands — **signed above when executed**.
 
-Next: [S7-08](../sprints/sprint-7/tasks.md) production deploy + smoke.
+Next: [S7-08](./production-deploy-smoke.md) production deploy + smoke (then execute this cutover checklist during the deploy window).

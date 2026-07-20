@@ -144,7 +144,7 @@ S7-01 INDEX + exit stub
 ### S7-08 — Production deploy + smoke
 
 - **Epic:** E-21
-- **Status:** deferred
+- **Status:** done
 - **Owner:** DevOps
 - **Size:** L
 - **Priority:** P1
@@ -152,7 +152,7 @@ S7-01 INDEX + exit stub
 - **Depends on:** S7-07; S0-35
 - **Spec refs:** cicd.md; Dockerfile; infrastructure.md
 - **Done when:** Prod (or prod-like) deploy runbook executed once; `/health` 200; migrate applied; OTP/USSD/WA smoke from prod URLs recorded
-- **Deferred:** 2026-07-12 — production deploy parked with S7-07
+- **Signed:** 2026-07-20 — `wiki/operations/production-deploy-smoke.md`; `npm run smoke:production`; `.github/workflows/deploy-production.yml`
 
 ### S7-09 — Observability for pilot
 

@@ -36,6 +36,8 @@
     "tunnel": "bash scripts/dev-tunnel.sh",
     "tunnel:verify": "bash scripts/verify-tunnel.sh",
     "tunnel:verify:ussd": "bash scripts/verify-tunnel.sh && bash scripts/verify-ussd-webhook.sh",
+    "smoke:production": "bash scripts/smoke-production.sh",
+    "deploy:production": "bash scripts/deploy-production.sh",
     "lint:boundaries": "depcruise packages --config .dependency-cruiser.cjs",
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",

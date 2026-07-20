@@ -7,7 +7,7 @@
 - **Phase:** Phase 1.5 — next-evolution track (Sprint 9 **exited**; Sprint 10 Pilot Superpowers + prod resume)
 - **Active sprint:** Sprint 10 — Pilot Superpowers (`wiki/sprints/sprint-10/tasks.md`)
 - **Last updated:** 2026-07-20
-- **Last agent:** Cursor — S7-07 production cutover checklist
+- **Last agent:** Cursor — S7-08 production deploy + smoke runbook
 
 ## Completed
 
@@ -165,11 +165,12 @@
 - [x] **S10-05** — Assisted + batch registration; identity vouch + admin MSISDN patch
 - [x] **S10-06** — GRAN Tutor closed beta (corpus-grounded WA Q/A + kill switch)
 - [x] **S7-07** — Production channel cutover checklist (`wiki/operations/production-channel-cutover.md`)
+- [x] **S7-08** — Production deploy + smoke runbook, `smoke:production`, deploy-production CI
 - [x] **Ops** — `prisma migrate deploy` + `db:seed` + W1–2 lesson import/publish (Docker Postgres)
 
 ## In Progress
 
-- **Sprint 10** — Pilot Superpowers + prod resume (**S7-08** deploy/smoke next)
+- **Sprint 10** — Pilot Superpowers + prod resume (**S7-09** observability next)
 - **S9-10 / GA-003** — Agronomist field sign-off (carry)
 - **S7** parallel — Meta templates / soft-launch content (S7-06+)
 
@@ -180,7 +181,7 @@
 
 ## Next Actions (ordered)
 
-1. **S7-08** Production deploy + smoke
+1. **S7-09** Observability for pilot
 2. **Agronomist review** Weeks 1–10 lessons + MCQs (closes S9-10 / S7-04 / S7-05 / GA-003)
 3. **Wasender smoke** + field re-review
 4. **S7-06** Meta template tracking (parallel)
@@ -260,6 +261,28 @@
 | 2026-07-19 | **Sprint 8 exited** — Foundations & Trust; carryovers in `sprint-8-exit.md` (DB import, cert unit flake, field agronomist, Wasender smoke) | Unlocks Sprint 9 |
 | 2026-07-19 | **S9-02 risk thresholds** — defaults Day 3/14/21; env-overridable; inactive ≥14d forces high (FR-08) | Documented in engagement-risk.md |
 | 2026-07-19 | **S9-03 re-engagement** — once per inactivity episode via outbox idempotency; STOP/paused skipped | FR-08 wired on RISK_CRON |
+
+### Session 2026-07-20 (S7-08 production deploy)
+
+**Agent:** Cursor
+
+**Worked on:** S7-08 Production deploy + smoke
+
+**Completed:**
+
+- [x] `wiki/operations/production-deploy-smoke.md` (ECS + VPS paths, secrets, sign-off)
+- [x] `scripts/smoke-production.sh` + `scripts/deploy-production.sh`
+- [x] `.github/workflows/deploy-production.yml` + `.env.production.example`
+- [x] `npm run smoke:production` / `deploy:production`; INDEX/tasks marked done
+
+**In progress:**
+
+- [ ] Execute deploy window against live prod (ops sign-off table)
+- [ ] S7-09 observability for pilot
+
+**Next actions:**
+
+1. S7-09
 
 ### Session 2026-07-20 (S7-07 cutover checklist)
 

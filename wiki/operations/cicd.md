@@ -96,6 +96,34 @@ See [infrastructure.md](./infrastructure.md) for IaC and [environment-runbook.md
 
 ---
 
+## CD pipeline (production)
+
+```yaml
+# .github/workflows/deploy-production.yml
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs: verify → migrate (PRODUCTION_DATABASE_URL) → deploy ECS → smoke:production
+```
+
+Requires GitHub **production** environment approval. Gate: `PRODUCTION_DEPLOY_ENABLED=true`.
+
+Full runbook: [production-deploy-smoke.md](./production-deploy-smoke.md) (S7-08).
+
+| Name                        | Type     | Purpose                                           |
+| --------------------------- | -------- | ------------------------------------------------- |
+| `PRODUCTION_DEPLOY_ENABLED` | variable | Set `true` when AWS ECS production exists         |
+| `PRODUCTION_API_URL`        | variable | Smoke target (default `https://api.godai.africa`) |
+| `PRODUCTION_DATABASE_URL`   | secret   | RDS URL for migration gate                        |
+| `AWS_DEPLOY_ROLE_ARN`       | secret   | OIDC IAM role                                     |
+| `ECS_CLUSTER`               | variable | Default `godai-production`                        |
+| `ECS_SERVICE`               | variable | Default `godai-api-production`                    |
+
+VPS interim: `scripts/deploy-production.sh` + `.env.production.example`.
+
+---
+
 ## Staging deploy gate (GitHub)
 
 ### VPS (interim — Sprint 0)

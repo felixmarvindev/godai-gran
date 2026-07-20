@@ -10,7 +10,7 @@
 
 - [ ] `npm run test` PASS (unit)
 - [ ] All prior gate suites + `test:e2e` + `test:evolution` green
-- [ ] Production smoke (`/health`, OTP, USSD webhook, WA/SMS outbox) from prod URLs (S7-08)
+- [ ] Production smoke (`/health`, OTP, USSD webhook, WA/SMS outbox) from prod URLs — runbook + script ready (S7-08); execute at go-live
 
 ## Pilot superpowers
 
@@ -23,7 +23,7 @@
 ## Production resume (deferred S7 track)
 
 - [ ] S7-07 production channel cutover checklist executed
-- [ ] S7-08 production deploy + smoke green
+- [ ] S7-08 production deploy + smoke green (runbook signed at go-live)
 - [ ] S7-09 observability dashboards/alerts live
 - [ ] S7-11 Gate 4 UAT scorecard ≥95%; zero open P1/P2
 - [ ] S7-12 soft launch ≥50 active enrolments; Day-1 confirm rate logged
